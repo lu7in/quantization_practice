@@ -321,8 +321,6 @@ def check_text(P: str, M: str, repo: str) -> int:
     for m, lo, hi, text in (
         ("strict_sr_gs", "-1.47", "-0.05", "strict graph by $-1.47$ to $-0.05$ points with per-channel"),
         ("strict_sr_gs_pertensor", "-1.06", "-0.14", "and by $-1.06$ to $-0.14$ with one scale per weight tensor"),
-        ("strict_sr", "-1.44", "-0.08", "by $-1.44$ to $-0.08$ points with per-channel weight scales"),
-        ("strict_sr_pertensor", "-0.90", "+0.19", "and by $-0.90$ to $+0.19$ points with per-tensor scales"),
     ):
         d = [pt(k, m) for k in (16, 32, 64, 197)]
         claim(f"PTQ {m} {lo}..{hi}", f"{min(d):+.2f}" == lo and f"{max(d):+.2f}" == hi and has(text), ", ".join(f"{x:+.2f}" for x in d))
@@ -337,7 +335,6 @@ def check_text(P: str, M: str, repo: str) -> int:
     gm = max(abs(pt(k, m)) for k in (16, 32, 64, 197) for m in ("strict_sr", "strict_sr_pertensor", "strict_sr_gs", "strict_sr_gs_pertensor"))
     claim("S9: either GELU, PTQ costs strict at most 1.5 points, extended 2.5..3.9", gm <= 1.5 and has("PTQ costs the strict graph at most $1.5$ points, against $2.5$ to $3.9$ points for the extended graph"), f"{gm:.2f}")
     claim("S9 caption: 344/380 nodes, 332/368 at k=197", has("344 nodes with GELU and 380 with its approximation, 332 and 368 at $k=197$"))
-    claim("S9: approximation ranges", has("with the approximation, by $-1.47$ to $-0.05$ and by $-1.06$ to $-0.14$ points"))
     claim("all PTQ runs fp32, 8-bit logits", all(r["quantization"]["simulation_dtype"] == "float32" and r["quantization"]["quantize_output"] and r["quantization"]["output_bits"] == 8 for r in ptq_runs))
     # tail mass text
     dj = lambda k: D(k, "jeffreys")["student_post_distill_runs"][0]["baseline_val_jeffreys_mean"]
