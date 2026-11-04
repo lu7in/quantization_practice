@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import asdict
-from typing import Any, Dict, Mapping, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 import torch
 import torch.nn as nn
@@ -37,6 +37,7 @@ from transformer_surgery.internal.util import (
     set_surgery_dtype,
     torch_dtype_from_name,
 )
+from transformer_surgery.internal.weight_transforms import KeyProjection
 from transformer_surgery.ops import GibbsTopKSoftmax, NLGELU, RewrittenLayerNorm, SigmoidGELU
 
 
@@ -46,6 +47,8 @@ class SurgeryModelAdapter:
     dataset_name: str = "unknown"
     # The DeiT-Tiny graph implements hadamard=True and the norm-expansion strict products.
     strict_graph_options: bool = False
+    # Softmax output head that fold_output_mean centers; None for models without one (regression).
+    output_head: Optional[str] = None
 
     def reference_checkpoint_path(self, cfg: Any) -> str:
         if not cfg.reference_checkpoint:
@@ -73,6 +76,10 @@ class SurgeryModelAdapter:
 
     def copy_reference_weights(self, student: nn.Module, reference: nn.Module) -> Dict[str, str]:
         return copy_matching_weights(student, reference.state_dict(), self.reference_key)
+
+    def key_projections(self, model: nn.Module) -> List[KeyProjection]:
+        """Score nodes and the fused qkv rows of their keys, for fold_key_mean."""
+        raise ValueError(f"fold_key_mean is not implemented for model adapter {self.key!r}")
 
     def freeze_surgery_parameters(self, model: nn.Module) -> None:
         """Freeze the calibrated tail mass where the exact runtime tail mass replaces it."""

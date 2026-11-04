@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Dict, Literal, Optional, Sequence
+from dataclasses import dataclass, field
+from typing import Dict, List, Literal, Optional, Sequence
 
 from transformer_surgery.cli.common import AdapterRunConfig, parse_cli_config
 
@@ -43,6 +43,11 @@ class SurgeryConfig(AdapterRunConfig):
     routing_seed: int = 0
     routing_eval_batches: Optional[int] = None
     calibration_seed: Optional[int] = 0
+    fold_key_mean: bool = False
+    key_mean_calibration_batches: Optional[int] = 16
+    fold_output_mean: bool = False
+    weight_bits: Optional[int] = None
+    weight_quant_exclude: List[str] = field(default_factory=list)
     surgery_dtype: str = "bfloat16"
     disable_layernorm_replacement: bool = False
     disable_attention_surgery: bool = False
@@ -85,6 +90,21 @@ FIELD_HELP_SURGERY: Dict[str, str] = {
         "Seed set before the loaders are built, so calibration batches and their augmentation repeat; "
         "JSON null leaves the run unseeded."
     ),
+    "fold_key_mean": (
+        "Subtract the calibrated mean key from the key bias on the head dims RoPE leaves unrotated. Every score row "
+        "shifts by a constant, so the softmax is unchanged and the scores lose their common offset (needed for "
+        "Pythia-70M in bf16 or fp16)."
+    ),
+    "key_mean_calibration_batches": "Training batches for the mean key of fold_key_mean; JSON null uses all.",
+    "fold_output_mean": (
+        "Subtract the mean row and mean bias of the softmax output head (classifier or unembedding). Every logit row "
+        "shifts by a constant, so softmax, cross-entropy and argmax are unchanged."
+    ),
+    "weight_bits": (
+        "Per-output-channel symmetric integer weights with this many bits for every Linear / Conv2d at compile time, "
+        "stored dequantized (scale max|w| / (2^(bits-1) - 1) per channel); null keeps float weights."
+    ),
+    "weight_quant_exclude": "Module-name substrings whose weights weight_bits leaves in float (e.g. lm_head).",
     "disable_layernorm_replacement": "Debug: use nn.LayerNorm instead of RewrittenLayerNorm.",
     "disable_attention_surgery": "Debug: use dense scaled-dot attention instead of attention surgery modules.",
     "disable_softmax_replacement": "Debug: when attention surgery is on, use full softmax @ V.",

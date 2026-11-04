@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Mapping, Optional, Tuple
+from typing import Any, List, Mapping, Optional, Tuple
 
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
 from transformer_surgery.cli.surgery_config import SurgeryConfig
 from transformer_surgery.internal.util import DEFAULT_MODEL_KEY
+from transformer_surgery.internal.weight_transforms import KeyProjection, key_rows
 from transformer_surgery.models.adapters import SurgeryModelAdapter
 from transformer_surgery.models.pet import (
     PET_NUM_CLASSES,
@@ -25,6 +26,7 @@ class DeiTTinyPetAdapter(SurgeryModelAdapter):
     dataset_name = "Oxford-IIIT Pet"
     num_classes = PET_NUM_CLASSES
     strict_graph_options = True
+    output_head = "head"
 
     def build_loaders(self, cfg: Any) -> Tuple[DataLoader, DataLoader]:
         return build_pet_loaders(cfg)
@@ -43,6 +45,10 @@ class DeiTTinyPetAdapter(SurgeryModelAdapter):
     def reference_key(self, key: str) -> str:
         # The student's final norm is timm's ``norm`` (timm's ``fc_norm`` is an identity for token pooling).
         return re.sub(r"^fc_norm\.", "norm.", super().reference_key(key))
+
+    def key_projections(self, model: nn.Module) -> List[KeyProjection]:
+        attns = [b.attn for b in model.blocks if hasattr(b.attn, "dot")]
+        return [KeyProjection(a.dot, a.qkv, key_rows(a.num_heads, a.head_dim, heads_first=False)) for a in attns]
 
 
 class DeiTTinyImageNetAdapter(DeiTTinyPetAdapter):

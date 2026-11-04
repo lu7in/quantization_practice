@@ -355,6 +355,69 @@ class PackageSmokeTests(unittest.TestCase):
         finally:
             set_surgery_dtype(torch.bfloat16)
 
+    def test_weight_transforms_keep_the_function(self) -> None:
+        # The key and output folds shift score and logit rows by constants; integer weights sit on the channel grid.
+        import torch
+        import torch.nn.functional as F
+
+        from transformer_surgery.cli.surgery_config import SurgeryConfig
+        from transformer_surgery.internal.util import set_surgery_dtype
+        from transformer_surgery.internal.weight_transforms import apply_weight_transforms, key_rows
+        from transformer_surgery.models import DeiTTinySurgeryModel
+        from transformer_surgery.models.adapters import get_model_adapter
+        from transformer_surgery.models.pythia.surgery_model import PythiaArch, PythiaSurgeryModel
+
+        self.assertEqual(key_rows(2, 3, heads_first=False).tolist(), [[6, 7, 8], [9, 10, 11]])
+        self.assertEqual(key_rows(2, 3, heads_first=True).tolist(), [[3, 4, 5], [12, 13, 14]])
+        folds = dict(fold_key_mean=True, fold_output_mean=True, key_mean_calibration_batches=None)
+        set_surgery_dtype(torch.float32)
+        try:
+            torch.manual_seed(0)
+            cfg = SurgeryConfig(top_k=16, gibbs_tail_prob_eps=0.0, allow_matmul=True, context_length=16, **folds)
+            arch = PythiaArch(vocab_size=128, hidden_size=32, num_hidden_layers=2, num_attention_heads=4,
+                              intermediate_size=64)
+            model = PythiaSurgeryModel(cfg, arch).eval()
+            qkv, rot = model.layers[1].attention.query_key_value, model.layers[1].attention.rotary_ndims
+            rows = key_rows(4, 8, heads_first=True)
+            with torch.no_grad():
+                qkv.bias[rows] += 30.0  # a common key offset, as in Pythia-70M blocks 3-5
+            bias = qkv.bias.detach().clone()
+            ids = torch.randint(0, 128, (2, 16))
+            pythia = get_model_adapter("pythia_70m_wikitext2")
+            with torch.no_grad():
+                before = F.log_softmax(model(ids), -1)
+                record = apply_weight_transforms(model, pythia, [(ids, ids)] * 2, cfg)
+                after = F.log_softmax(model(ids), -1)
+            self.assertTrue(torch.allclose(before, after, atol=1e-4))
+            self.assertEqual(record.key_mean_batches, 2)
+            self.assertTrue(record.output_mean_folded)
+            folded = qkv.bias.detach()
+            self.assertTrue(torch.equal(folded[rows[:, :rot]], bias[rows[:, :rot]]))  # RoPE dims stay
+            self.assertGreater(float((bias[rows[:, rot:]] - folded[rows[:, rot:]]).min()), 20.0)
+            self.assertLess(float(model.lm_head.weight.detach().mean(0).abs().max()), 1e-6)
+
+            head = model.lm_head.weight.detach().clone()
+            record = apply_weight_transforms(model, pythia, [], SurgeryConfig(weight_bits=4, weight_quant_exclude=["lm_head"]))
+            self.assertEqual((record.weight_quantized_modules, record.weight_float_modules), (8, ["lm_head"]))
+            w = model.layers[0].mlp.dense_h_to_4h.weight.detach()
+            codes = w / (w.abs().amax(1, keepdim=True) / 7)
+            self.assertTrue(torch.allclose(codes, codes.round(), atol=1e-4))
+            self.assertTrue(torch.equal(model.lm_head.weight, head))
+
+            deit = DeiTTinySurgeryModel(SurgeryConfig(allow_matmul=True, **folds), num_classes=37, depth=1).eval()
+            x = torch.randn(2, 3, 224, 224)
+            with torch.no_grad():
+                deit.head.bias.add_(3.0)
+                before = F.log_softmax(deit(x), -1)
+                apply_weight_transforms(deit, get_model_adapter("deit_tiny_pet"), [(x, None)], SurgeryConfig(**folds))
+                after = F.log_softmax(deit(x), -1)
+            self.assertTrue(torch.allclose(before, after, atol=1e-4))
+            self.assertLess(float(deit.head.bias.detach().mean().abs()), 1e-6)
+            with self.assertRaisesRegex(ValueError, "no softmax output head"):
+                apply_weight_transforms(deit, get_model_adapter("mambair_lightsr"), [], SurgeryConfig(fold_output_mean=True))
+        finally:
+            set_surgery_dtype(torch.bfloat16)
+
     def test_kmeans_repeats_bitwise_under_one_seed(self) -> None:
         # The centroid update must not use float atomics (CUDA scatter_add_), so a seeded routed run repeats.
         import torch

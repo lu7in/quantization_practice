@@ -26,6 +26,7 @@ from transformer_surgery.internal.reporting import (
 )
 from transformer_surgery.internal.routing import calibrate_support_routing, log_support_routing
 from transformer_surgery.internal.util import get_device, get_surgery_dtype, save_model_checkpoint, set_seed
+from transformer_surgery.internal.weight_transforms import apply_weight_transforms, log_weight_transforms
 from transformer_surgery.models.adapters import SurgeryModelAdapter, get_model_adapter
 
 if TYPE_CHECKING:
@@ -142,9 +143,16 @@ def surgery(cfg: "SurgeryConfig") -> None:
         f"allow_matmul={cfg.allow_matmul} "
         f"use_exact_tail_mass={cfg.use_exact_tail_mass}"
     )
-    model = adapter.build_surgery_model(cfg).to(device=device, dtype=dtype)
-    mapping = adapter.copy_reference_weights(model, ref)
+    # The weights are copied from the fp32 reference and transformed in fp32, then cast to the surgery dtype once: a fold
+    # after the cast keeps the rounding of the uncentered weights (Pythia-70M lm_head in bf16: +0.011 NLL). Compile-time
+    # transforms come first, so calibration, routing and the checkpoint see the final weights.
+    model = adapter.build_surgery_model(cfg).to(device=device, dtype=torch.float32)
+    mapping = adapter.copy_reference_weights(model, adapter.load_reference_checkpoint(reference_path).float())
     adapter.freeze_surgery_parameters(model)
+    transforms = apply_weight_transforms(model, adapter, train_loader, cfg)
+    if transforms is not None:
+        log_weight_transforms(transforms)
+    model = model.to(dtype=dtype)
 
     tail = adapter.calibrate_after_build(model, train_loader, cfg) or tail
     if tail is not None:
@@ -181,6 +189,7 @@ def surgery(cfg: "SurgeryConfig") -> None:
     )
 
     calibration = {
+        **_record(transforms),
         **_record(tail),
         **_record(applied),
         **_record(routing),

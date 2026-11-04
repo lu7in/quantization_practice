@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import os
 from dataclasses import asdict, replace
-from typing import Any, Dict, Mapping, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 import torch
 import torch.nn as nn
@@ -20,6 +20,7 @@ from transformer_surgery.internal.util import (
     get_surgery_dtype,
     maybe_surgery_cuda_autocast,
 )
+from transformer_surgery.internal.weight_transforms import KeyProjection, key_rows
 from transformer_surgery.models.adapters import SurgeryModelAdapter
 from transformer_surgery.models.pythia.surgery_model import PythiaArch, PythiaSurgeryModel
 
@@ -28,6 +29,7 @@ class Pythia70MWikiText2Adapter(SurgeryModelAdapter):
     key = "pythia_70m_wikitext2"
     patient_name = "Pythia-70M"
     dataset_name = "WikiText-2"
+    output_head = "lm_head"
 
     def reference_checkpoint_path(self, cfg: Any) -> str:
         """Local checkpoint (absolute path) or Hugging Face hub id; defaults to ``cfg.hf_model_id``."""
@@ -59,6 +61,13 @@ class Pythia70MWikiText2Adapter(SurgeryModelAdapter):
     def reference_key(self, key: str) -> str:
         key = super().reference_key(key)
         return key if key.startswith("lm_head.") else f"gpt_neox.{key}"
+
+    def key_projections(self, model: nn.Module) -> List[KeyProjection]:
+        attns = [layer.attention for layer in model.layers if hasattr(layer.attention, "dot")]
+        return [
+            KeyProjection(a.dot, a.query_key_value, key_rows(a.num_heads, a.head_dim, heads_first=True), a.rotary_ndims)
+            for a in attns
+        ]
 
     def calibrate_reference(
         self, reference: nn.Module, loader: DataLoader, cfg: SurgeryConfig

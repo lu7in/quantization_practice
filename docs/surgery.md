@@ -293,6 +293,8 @@ Graph options that change the compiled model (not debug flags):
   batches, their order and their augmentation, and with them the tail mass and the centroids, repeat run to run.
   `null` leaves a run unseeded, as were all runs before 2026-10-11: two unseeded runs of one strict config differ by
   up to 0.5 points with top-k and 1.5 points with routed support.
+- `fold_key_mean`, `fold_output_mean`, `weight_bits` (with `weight_quant_exclude`) - compile-time weight transforms:
+  the two exact folds of per-row constants and per-channel integer weights (section "Compile-time weight transforms").
 
 `build_module_mapping` records the replacement of every LayerNorm, attention and MLP activation
 module into the surgery metadata.
@@ -438,5 +440,41 @@ JSON is kept as `dtype_check_pre_sync.json`. DeiT-Tiny and Pythia numbers repeat
 up to 0.0064 dB between two identical runs (its kernels are not deterministic). In fp32 every exact-GELU graph reproduces
 its reference (DeiT-Tiny/Pet: 91.33%, loss 0.3180 for all; ImageNet 72.02; Pythia 4.5496), MambaIR within that
 variation. bf16 moves DeiT-Tiny by at most 0.46 points and MambaIR by at most 0.04 dB; Pythia-70M needs fp32 (its
-configs set `surgery_dtype=float32`). The old 91.74% (2026-10-09) of the extended Pet graph came from the gathered
-full-support mix used before 2026-10-10 (`artifacts/logs/sync_fullsupport_2026-10-17/NOTES.md`).
+configs set `surgery_dtype=float32`) unless both folds of the next section are on. The old 91.74% (2026-10-09) of the
+extended Pet graph came from the gathered full-support mix used before 2026-10-10
+(`artifacts/logs/sync_fullsupport_2026-10-17/NOTES.md`).
+
+## Compile-time weight transforms (2026-11-04)
+
+Three `SurgeryConfig` options, applied right after the reference weights are copied
+(`internal/weight_transforms.py`), so tail calibration, routing and the checkpoint see the final weights:
+
+- `fold_key_mean`: subtracts the calibrated mean key (`key_mean_calibration_batches` training batches) from the key
+  bias on the head dims RoPE leaves unrotated. Every score row shifts by `q_i . kbar / sqrt(d)`, a constant over the
+  keys, so softmax, top-k, the exact tail and the router selection are unchanged. Each adapter gives its fused qkv
+  layout (`key_projections`): DeiT-Tiny and the MambaIR window attention `[3, H, D]`, Pythia `[H, 3, D]` with 16 of 64
+  dims rotated.
+- `fold_output_mean`: subtracts the mean row and mean bias of the softmax output head (`head`, `lm_head`; MambaIR has
+  none). Every logit row shifts by a constant, so softmax, cross-entropy and argmax are unchanged.
+- `weight_bits`: per-output-channel symmetric integer weights for every Linear / Conv2d outside `weight_quant_exclude`,
+  scale `max|w| / (2^(bits-1) - 1)` per channel, stored dequantized in the surgery dtype.
+
+Both folds compute the same function in exact arithmetic. Only Pythia-70M needs them: its largest score in blocks 3-5
+is 5.6e4 to 1.8e5 (fp16 overflows at 65504) and 40 to 312 after the key fold. DeiT-Tiny and MambaIR scores stay below
+45 with or without it.
+
+Pythia-70M, WikiText-2 validation (252,544 tokens), k = 128, bf16 under CUDA autocast:
+
+| Run | NLL | PPL |
+|---|---:|---:|
+| fp32 reference | 4.5496 | 94.59 |
+| bf16 reference | 6.6807 | 796.88 |
+| surgery graph, both folds (`pythia_70m_topk128_fast_bf16_fold`) | 4.5519 | 94.81 |
+| surgery graph, both folds, 8-bit weights except `lm_head` (`pythia_70m_topk128_fast_bf16_fold_w8`) | 4.5585 | 95.44 |
+
+The reference (Hugging Face GPT-NeoX code) with both folds reaches 4.5514 in bf16 and 4.5497 in fp16 autocast (fp16
+without them: NaN). The driver copies the weights from the fp32 reference, transforms them in fp32 and casts the student
+to the surgery dtype once. Folding after the cast gave 4.5625: the `lm_head` rows share a large common component, so
+rounding them before centering keeps an error relative to that component (fp32 islands on every elementwise node group
+left that gap unchanged). Without transforms both orders give bitwise the same student (DeiT-Tiny fast and strict,
+MambaIR).
