@@ -187,6 +187,12 @@ coefficients, not extra modules:
 - `attn_tail_sum` - `AffineContract("i,...i->...", [1, N/(N-K)])` over a stack of the sparse-mix
   result and the scaled `mean_V`.
 
+With `K >= N` no key is dropped, `q_tail` is 0, and both tail coefficients are 0 (since 2026-11-05). Before, `N-K` was
+clamped to 1, so `attn_tail_sum` read `[1, N]`; a per-tensor int8 contract then rounds the 1 to 0 once `N > 254`, which
+cost MambaIR (N = 256, K = 256) 3.6 dB of PTQ PSNR (`docs/ptq.md`, RK3588 configs). The six k = 256 MambaIR
+checkpoints were patched to `[1, 0]`. The DeiT k = 197 checkpoints keep `[1, 197]`: int8 rounds the 1 to 1 there, and
+their PTQ result is the same with either.
+
 All three coefficients are pure-number constants from `seq_len` and `top_k`; the only learned
 scalar in this branch remains `gibbs_tail_prob_eps`. Without this correction the attention output
 would lose the `q_tail` mass entirely, attenuating each block's output by `(1 - q_tail)` and
@@ -254,7 +260,12 @@ exposes four debug flags that selectively bypass the rewrites:
 
 Graph options that change the compiled model (not debug flags):
 
-- `gelu` - `"exact"` GELU or `"sigmoid"` `x*sigmoid(1.702x)` (a model change).
+- `gelu` - `"tanh"` (default since 2026-11-05) `0.5 x (1 + tanh(sqrt(2/pi) (x + 0.044715 x^3)))`, `"exact"` GELU
+  (erf, the default before), or `"sigmoid"` `x*sigmoid(1.702x)` (a model change). A checkpoint whose record names its
+  GELU keeps it; the 41 surgery, distill and PTQ checkpoints written before the `gelu` field rebuild with tanh until
+  they are rerun. The tanh form avoids erf, which RK3588 runs on the CPU; it is the tanh mode of
+  the NPU's exGelu and otherwise Pow, Mul, Add and Tanh, all NPU ops. Pythia-70M (full validation): exact and tanh
+  94.59 PPL in fp32 and 94.58 in fp16, sigmoid 95.24.
 - `support_routing` - `"topk"` or `"query_centroids"` (see `docs/cluster_routing.md`).
 - `strict_product` - products of two activations in the DeiT-Tiny strict graph. `"norm"` (default, the
   strict construction since 2026-10-10) uses the norm expansion `ab = ((a+b)^2 - a^2 - b^2)/2` wherever a square of a
@@ -293,8 +304,9 @@ Graph options that change the compiled model (not debug flags):
   batches, their order and their augmentation, and with them the tail mass and the centroids, repeat run to run.
   `null` leaves a run unseeded, as were all runs before 2026-10-11: two unseeded runs of one strict config differ by
   up to 0.5 points with top-k and 1.5 points with routed support.
-- `fold_key_mean`, `fold_output_mean`, `weight_bits` (with `weight_quant_exclude`) - compile-time weight transforms:
-  the two exact folds of per-row constants and per-channel integer weights (section "Compile-time weight transforms").
+- `fold_key_mean`, `fold_output_mean` (with `fold_calibration_batches`), `weight_bits` (with `weight_quant_exclude`) -
+  compile-time weight transforms: two exact folds and per-channel integer weights (section "Compile-time weight
+  transforms"); the int8-only folds are PTQ options.
 
 `build_module_mapping` records the replacement of every LayerNorm, attention and MLP activation
 module into the surgery metadata.
@@ -446,22 +458,33 @@ extended Pet graph came from the gathered full-support mix used before 2026-10-1
 
 ## Compile-time weight transforms (2026-11-04)
 
-Three `SurgeryConfig` options, applied right after the reference weights are copied
-(`internal/weight_transforms.py`), so tail calibration, routing and the checkpoint see the final weights:
+`SurgeryConfig` options applied in fp32 right after the reference weights are copied, in this order
+(`internal/weight_transforms.py`), so tail calibration, routing and the checkpoint see the final weights. They serve every
+number format; the folds that only serve int8 activations (q/k balance, Linear input split) are PTQ options
+(`docs/ptq.md`). The key fold reads `fold_calibration_batches` training batches in fp32 without autocast: before it,
+Pythia's scores overflow fp16, and an fp16 calibration pass gave NaN key means.
 
-- `fold_key_mean`: subtracts the calibrated mean key (`key_mean_calibration_batches` training batches) from the key
-  bias on the head dims RoPE leaves unrotated. Every score row shifts by `q_i . kbar / sqrt(d)`, a constant over the
-  keys, so softmax, top-k, the exact tail and the router selection are unchanged. Each adapter gives its fused qkv
-  layout (`key_projections`): DeiT-Tiny and the MambaIR window attention `[3, H, D]`, Pythia `[H, 3, D]` with 16 of 64
-  dims rotated.
-- `fold_output_mean`: subtracts the mean row and mean bias of the softmax output head (`head`, `lm_head`; MambaIR has
-  none). Every logit row shifts by a constant, so softmax, cross-entropy and argmax are unchanged.
-- `weight_bits`: per-output-channel symmetric integer weights for every Linear / Conv2d outside `weight_quant_exclude`,
-  scale `max|w| / (2^(bits-1) - 1)` per channel, stored dequantized in the surgery dtype.
+- `fold_key_mean`: subtracts the calibrated mean key from the key bias on the head dims RoPE leaves unrotated. Every
+  score row shifts by `q_i . kbar / sqrt(d)`, a constant over the keys, so softmax, top-k, the exact tail and the
+  router selection are unchanged.
+- `fold_output_mean`: subtracts the mean row and mean bias of the softmax head. Every logit row shifts by a constant, so
+  softmax, cross-entropy and argmax are unchanged.
+- `weight_bits`: symmetric integer weights for every Linear / Conv2d (one scale per output channel) and Embedding (one
+  scale per row; a lookup, so every row keeps its own scale) outside `weight_quant_exclude`, scale
+  `max|w| / (2^(bits-1) - 1)`, stored dequantized in the surgery dtype. Pythia-70M int8 embedding table: +0.0012 NLL
+  alone, +0.002 in the int8 PTQ build; weights 140.9 MB in fp16 -> 70.4 MB with every Linear and the table in int8.
 
-Both folds compute the same function in exact arithmetic. Only Pythia-70M needs them: its largest score in blocks 3-5
-is 5.6e4 to 1.8e5 (fp16 overflows at 65504) and 40 to 312 after the key fold. DeiT-Tiny and MambaIR scores stay below
-45 with or without it.
+No transform names an architecture. They read fold contracts of the op vocabulary (`ops.py`): a module declares its q,
+k, v rows with `qkv_projections()` (`QKVProjection`: the fused Linear, the `[3, H, D]` or `[H, 3, D]` layout, the RoPE
+dims) and which Linear reads which producer with `linear_inputs()` (`LinearInput`); a model names its softmax head with
+`softmax_head()`. The surgery attention ops declare their own q/k/v and output projection; blocks and MLPs declare their
+LayerNorm and activation inputs. MambaIR's surgery model declares the inputs of the reference `AttentiveLayer`, whose
+fused `wqkv` sits outside the window attention op.
+
+Every fold computes the same function in exact arithmetic. Only Pythia-70M needs the key and output folds: its largest
+score in blocks 3-5 is 5.6e4 to 1.8e5 (fp16 overflows at 65504) and 40 to 312 after the key fold. DeiT-Tiny and
+MambaIR scores stay below 45 with or without it, and the folds change their int8 results by noise only (DeiT PTQ
+-0.68 to +0.55 points, MambaIR window attention -0.01 dB).
 
 Pythia-70M, WikiText-2 validation (252,544 tokens), k = 128, bf16 under CUDA autocast:
 
@@ -478,3 +501,15 @@ to the surgery dtype once. Folding after the cast gave 4.5625: the `lm_head` row
 rounding them before centering keeps an error relative to that component (fp32 islands on every elementwise node group
 left that gap unchanged). Without transforms both orders give bitwise the same student (DeiT-Tiny fast and strict,
 MambaIR).
+
+Final surgery options for an int8-weight build (`fold_key_mean`, `fold_output_mean`, `gelu="tanh"`; surgery CLI, full
+validation, 2026-11-05):
+
+| Run | NLL | PPL |
+|---|---:|---:|
+| fp32 | 4.5495 | 94.59 |
+| fp16 | 4.5496 | 94.59 |
+| fp16, 8-bit weights (every Linear and the embedding table) except `lm_head` | 4.5570 | 95.29 |
+| bf16, 8-bit weights (every Linear and the embedding table) except `lm_head` | 4.5593 | 95.52 |
+
+int8 activations are a PTQ run on this checkpoint (`docs/ptq.md`, section "Folds for int8 activations").

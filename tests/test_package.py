@@ -231,7 +231,9 @@ class PackageSmokeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 RewrittenLayerNorm(8, eps=1e-6, allow_matmul=True, hadamard=True)
             # Unary maps of the whole Hadamard graph: sigmoid and inverse square root, plus GELU unless replaced.
-            for gelu, expected in (("exact", {"NLGELU", "NLRsqrtPlusEps", "NLSigmoid"}), ("sigmoid", {"NLRsqrtPlusEps", "NLSigmoid"})):
+            for gelu, expected in (("exact", {"NLGELU", "NLRsqrtPlusEps", "NLSigmoid"}),
+                                   ("tanh", {"NLGELU", "NLRsqrtPlusEps", "NLSigmoid"}),
+                                   ("sigmoid", {"NLRsqrtPlusEps", "NLSigmoid"})):
                 model = DeiTTinySurgeryModel(
                     SurgeryConfig(top_k=3, hadamard=True, gelu=gelu),
                     num_classes=3, img_size=32, patch_size=16, embed_dim=12, depth=1, num_heads=2, drop_path_rate=0.0,
@@ -356,65 +358,114 @@ class PackageSmokeTests(unittest.TestCase):
             set_surgery_dtype(torch.bfloat16)
 
     def test_weight_transforms_keep_the_function(self) -> None:
-        # The key and output folds shift score and logit rows by constants; integer weights sit on the channel grid.
+        # Every fold keeps the function (score and logit rows shift by constants, products and Linear outputs stay);
+        # the folds read the op contracts only; integer weights sit on the channel grid; gelu="tanh" is the tanh form.
         import torch
+        import torch.nn as nn
         import torch.nn.functional as F
 
+        from transformer_surgery.cli.ptq_config import PTQSurgeryConfig
         from transformer_surgery.cli.surgery_config import SurgeryConfig
-        from transformer_surgery.internal.util import set_surgery_dtype
-        from transformer_surgery.internal.weight_transforms import apply_weight_transforms, key_rows
+        from transformer_surgery.internal.util import matches_ops, set_surgery_dtype
+        from transformer_surgery.internal.weight_transforms import (
+            OUTPUT_SCALE,
+            apply_ptq_folds,
+            apply_weight_transforms,
+            install_output_scales,
+        )
         from transformer_surgery.models import DeiTTinySurgeryModel
-        from transformer_surgery.models.adapters import get_model_adapter
         from transformer_surgery.models.pythia.surgery_model import PythiaArch, PythiaSurgeryModel
+        from transformer_surgery.ops import qkv_rows
+        from transformer_surgery.ptq import _build_node_selection
 
-        self.assertEqual(key_rows(2, 3, heads_first=False).tolist(), [[6, 7, 8], [9, 10, 11]])
-        self.assertEqual(key_rows(2, 3, heads_first=True).tolist(), [[3, 4, 5], [12, 13, 14]])
-        folds = dict(fold_key_mean=True, fold_output_mean=True, key_mean_calibration_batches=None)
+        self.assertEqual(qkv_rows(2, 3, 1, heads_first=False).tolist(), [[6, 7, 8], [9, 10, 11]])
+        self.assertEqual(qkv_rows(2, 3, 1, heads_first=True).tolist(), [[3, 4, 5], [12, 13, 14]])
+        self.assertEqual(qkv_rows(2, 3, 0, heads_first=True).tolist(), [[0, 1, 2], [9, 10, 11]])
+        folds = dict(fold_key_mean=True, fold_output_mean=True, fold_calibration_batches=None)  # surgery
+        ptq_folds = PTQSurgeryConfig(fold_qk_balance=True, fold_linear_split_alpha=0.8, fold_calibration_batches=None)
+        arch = PythiaArch(vocab_size=128, hidden_size=32, num_hidden_layers=2, num_attention_heads=4,
+                          intermediate_size=64)
+        ids = torch.randint(0, 128, (2, 16), generator=torch.Generator().manual_seed(1))
         set_surgery_dtype(torch.float32)
         try:
             torch.manual_seed(0)
-            cfg = SurgeryConfig(top_k=16, gibbs_tail_prob_eps=0.0, allow_matmul=True, context_length=16, **folds)
-            arch = PythiaArch(vocab_size=128, hidden_size=32, num_hidden_layers=2, num_attention_heads=4,
-                              intermediate_size=64)
-            model = PythiaSurgeryModel(cfg, arch).eval()
+            base = dict(top_k=16, gibbs_tail_prob_eps=0.0, allow_matmul=True, context_length=16)
+            # Key fold alone: the common offset leaves the unrotated key bias, the RoPE dims stay.
+            model = PythiaSurgeryModel(SurgeryConfig(**base), arch).eval()
             qkv, rot = model.layers[1].attention.query_key_value, model.layers[1].attention.rotary_ndims
-            rows = key_rows(4, 8, heads_first=True)
+            rows = qkv_rows(4, 8, 1, heads_first=True)
             with torch.no_grad():
                 qkv.bias[rows] += 30.0  # a common key offset, as in Pythia-70M blocks 3-5
             bias = qkv.bias.detach().clone()
-            ids = torch.randint(0, 128, (2, 16))
-            pythia = get_model_adapter("pythia_70m_wikitext2")
+            record = apply_weight_transforms(model, [(ids, ids)] * 2, SurgeryConfig(fold_key_mean=True))
+            folded = qkv.bias.detach()
+            self.assertEqual(record.fold_batches, 2)
+            self.assertTrue(torch.equal(folded[rows[:, :rot]], bias[rows[:, :rot]]))
+            self.assertGreater(float((bias[rows[:, rot:]] - folded[rows[:, rot:]]).min()), 20.0)
+
+            # Surgery and PTQ folds with the tanh GELU: same log-probabilities; the split reaches every declared
+            # Linear input.
+            cfg = SurgeryConfig(**base, gelu="tanh", **folds)
+            model = PythiaSurgeryModel(cfg, arch).eval()
+            x = torch.linspace(-3.0, 3.0, 9)
+            self.assertTrue(torch.equal(model.layers[0].mlp.act(x), F.gelu(x, approximate="tanh")))
             with torch.no_grad():
+                model.layers[1].attention.query_key_value.bias[rows] += 30.0
+                model.layers[0].post_attention_layernorm.affine.weight[3] *= 50.0  # an outlier input channel
                 before = F.log_softmax(model(ids), -1)
-                record = apply_weight_transforms(model, pythia, [(ids, ids)] * 2, cfg)
+                record = apply_weight_transforms(model, [(ids, ids)] * 2, cfg)
+                self.assertTrue(record.output_mean_folded)
+                record = apply_ptq_folds(model, [(ids, ids)] * 2, ptq_folds)
                 after = F.log_softmax(model(ids), -1)
             self.assertTrue(torch.allclose(before, after, atol=1e-4))
-            self.assertEqual(record.key_mean_batches, 2)
-            self.assertTrue(record.output_mean_folded)
-            folded = qkv.bias.detach()
-            self.assertTrue(torch.equal(folded[rows[:, :rot]], bias[rows[:, :rot]]))  # RoPE dims stay
-            self.assertGreater(float((bias[rows[:, rot:]] - folded[rows[:, rot:]]).min()), 20.0)
+            self.assertEqual(len(record.qk_balance_alpha_range_by_node), 2)
+            absorbed = sorted(v.split(" of ")[0] for v in record.linear_split_producer.values())
+            self.assertEqual(absorbed, ["LayerNorm gamma, beta"] * 5 + ["output scale node"] * 2 + ["v rows"] * 2)
             self.assertLess(float(model.lm_head.weight.detach().mean(0).abs().max()), 1e-6)
+            # The output scale nodes come back from a checkpoint state dict.
+            state = model.state_dict()
+            self.assertEqual(sum(k.endswith(OUTPUT_SCALE) for k in state), 2)
+            rebuilt = PythiaSurgeryModel(cfg, arch).eval()
+            install_output_scales(rebuilt, state)
+            rebuilt.load_state_dict(state, strict=True)
+            with torch.no_grad():
+                self.assertTrue(torch.allclose(rebuilt(ids), model(ids), atol=1e-6))
+            # Without per-layer ops the nonlinear producers are left to a per-channel output quantizer.
+            plain = PythiaSurgeryModel(SurgeryConfig(**base), arch).eval()
+            record = apply_ptq_folds(plain, [(ids, ids)], PTQSurgeryConfig(fold_linear_split_alpha=0.8, per_layer_ops=[]))
+            self.assertEqual(sum(v.startswith("skipped") for v in record.linear_split_producer.values()), 2)
+
+            # Op lists match class names, enclosing ops and path components.
+            self.assertTrue(matches_ops(model, "layers.0.input_layernorm.mean_u", ["RewrittenLayerNorm"]))
+            self.assertTrue(matches_ops(model, "layers.0.residual_contract", ["residual_contract"]))
+            self.assertTrue(matches_ops(model, "layers.0.mlp.dense_4h_to_h", ["*"]))
+            self.assertFalse(matches_ops(model, "layers.0.attention.query_key_value", ["dense"]))
+            selected = _build_node_selection(model, PTQSurgeryConfig(
+                wrap_affine=True, wrap_matmul=True, float_ops=["RewrittenLayerNorm", "residual_contract"]))
+            self.assertTrue(selected)
+            self.assertFalse([n for n in selected if "layernorm" in n or n.endswith("residual_contract")])
 
             head = model.lm_head.weight.detach().clone()
-            record = apply_weight_transforms(model, pythia, [], SurgeryConfig(weight_bits=4, weight_quant_exclude=["lm_head"]))
-            self.assertEqual((record.weight_quantized_modules, record.weight_float_modules), (8, ["lm_head"]))
-            w = model.layers[0].mlp.dense_h_to_4h.weight.detach()
-            codes = w / (w.abs().amax(1, keepdim=True) / 7)
-            self.assertTrue(torch.allclose(codes, codes.round(), atol=1e-4))
+            record = apply_weight_transforms(model, [], SurgeryConfig(weight_bits=4, weight_quant_exclude=["lm_head"]))
+            self.assertEqual((record.weight_quantized_modules, record.weight_float_modules), (9, ["lm_head"]))
+            for w in (model.layers[0].mlp.dense_h_to_4h.weight.detach(), model.embed_in.weight.detach()):
+                codes = w / (w.abs().amax(1, keepdim=True) / 7)  # output channels, embedding rows
+                self.assertTrue(torch.allclose(codes, codes.round(), atol=1e-4))
             self.assertTrue(torch.equal(model.lm_head.weight, head))
 
-            deit = DeiTTinySurgeryModel(SurgeryConfig(allow_matmul=True, **folds), num_classes=37, depth=1).eval()
+            deit = DeiTTinySurgeryModel(SurgeryConfig(allow_matmul=True, gelu="tanh"), num_classes=37, depth=1).eval()
             x = torch.randn(2, 3, 224, 224)
             with torch.no_grad():
                 deit.head.bias.add_(3.0)
                 before = F.log_softmax(deit(x), -1)
-                apply_weight_transforms(deit, get_model_adapter("deit_tiny_pet"), [(x, None)], SurgeryConfig(**folds))
+                apply_weight_transforms(deit, [(x, None)], SurgeryConfig(**folds))
+                record = apply_ptq_folds(deit, [(x, None)], ptq_folds)
                 after = F.log_softmax(deit(x), -1)
             self.assertTrue(torch.allclose(before, after, atol=1e-4))
+            self.assertEqual(len(record.linear_split_producer), 5)  # qkv, fc1, proj, fc2, head
             self.assertLess(float(deit.head.bias.detach().mean().abs()), 1e-6)
-            with self.assertRaisesRegex(ValueError, "no softmax output head"):
-                apply_weight_transforms(deit, get_model_adapter("mambair_lightsr"), [], SurgeryConfig(fold_output_mean=True))
+            with self.assertRaisesRegex(ValueError, "declares no softmax head"):
+                apply_weight_transforms(nn.Sequential(nn.Linear(2, 2)), [], SurgeryConfig(fold_output_mean=True))
         finally:
             set_surgery_dtype(torch.bfloat16)
 
@@ -525,6 +576,20 @@ class PackageSmokeTests(unittest.TestCase):
         for allow_matmul in (False, True):
             out = SparseWeightedSumBySquare(allow_matmul=allow_matmul)(probs, idx, v)
             self.assertTrue(torch.allclose(out, expected, atol=1e-10))
+
+    def test_full_support_attention_has_no_tail_terms(self) -> None:
+        from transformer_surgery.cli.surgery_config import SurgeryConfig
+        from transformer_surgery.ops import SurgeryAttention
+
+        # k < N spreads q_tail over the N - k dropped keys; k >= N drops none, so the tail terms take coefficient 0
+        # (a clamped N / 1 = 256 would round the top-key 1 to 0 in a per-tensor int8 contract).
+        attn = SurgeryAttention(12, 2, 7, SurgeryConfig(top_k=3))
+        self.assertEqual(attn.adj_probs_contract.coeff.tolist(), [1.0, -0.25])
+        self.assertEqual(attn.attn_tail_sum.coeff.tolist(), [1.0, 1.75])
+        for k in (7, 9):
+            attn = SurgeryAttention(12, 2, 7, SurgeryConfig(top_k=k))
+            self.assertEqual(attn.adj_probs_contract.coeff.tolist(), [1.0, 0.0])
+            self.assertEqual(attn.attn_tail_sum.coeff.tolist(), [1.0, 0.0])
 
     def test_ptq_per_tensor_weights_keep_per_channel_bias(self) -> None:
         import torch
@@ -710,6 +775,65 @@ class PackageSmokeTests(unittest.TestCase):
         step = (built.module.out_scale * 127).item()  # output step per code: the identity's weight code is 127
         self.assertLess((out - ref).abs().max().item(), 0.51 * step + 1e-6)
 
+    def test_ptq_biased_and_clipped_output_codes(self) -> None:
+        # Biased codes cover [min, max] with 2^bits levels (code 0 is the value 0); a clip range keeps [max - R, max]
+        # of the model output; masks pass through; the wrapper reloads from its saved shapes.
+        import torch
+        import torch.nn as nn
+
+        from transformer_surgery.cli.ptq_config import PTQSurgeryConfig
+        from transformer_surgery.internal.calibration import (
+            PTQReloadConfig,
+            build_ptq_node_setup,
+            build_ptq_wrapper,
+            gather_ptq_dequant_moments,
+            gather_ptq_range_moments,
+            ptq_wrapper_from_reload_config,
+        )
+        from transformer_surgery.ops import OutputIdentity, PTQInputQuantizer, ptq_biased_code_range
+        from transformer_surgery.ptq import _build_node_selection, attach_output_identity
+
+        scale, (cmin, cmax) = ptq_biased_code_range(-1.0, 3.0, 8)
+        self.assertAlmostEqual(scale, 4.0 / 255)
+        self.assertEqual((cmin, cmax), (-64.0, 191.0))  # 256 levels, zero point 64
+        self.assertEqual(ptq_biased_code_range(2.0, 5.0, 8)[1], (0.0, 255.0))  # the range is widened to hold 0
+        q = PTQInputQuantizer(8, torch.tensor([scale]), torch.tensor([[cmin, cmax]]))
+        x = torch.tensor([-5.0, -1.0, 0.0, 1.234, 3.0, 9.0, -torch.inf])
+        codes = q(x)[0]
+        self.assertTrue(torch.isneginf(codes[-1]))  # a mask stays a mask
+        self.assertEqual(codes[:-1].tolist(), [-64.0, -64.0, 0.0, round(1.234 / scale), 191.0, 191.0])
+
+        torch.manual_seed(0)
+        model = nn.Sequential(nn.Linear(8, 50))
+        x = torch.randn(64, 8)
+        with torch.no_grad():
+            model[0].bias[:25] -= 40.0  # a far negative tail, as the logits of unlikely tokens
+            ref = model(x)
+        attach_output_identity(model)
+        cfg = PTQSurgeryConfig(wrap_linear_conv=False, wrap_affine=False, wrap_matmul=False, quantize_output=True,
+                               output_clip_range=8.0)
+        selected = _build_node_selection(model, cfg)
+        loader = [(x, torch.zeros(64, dtype=torch.long))]
+        stats = gather_ptq_range_moments(model, loader, selected, [0])
+        setup = build_ptq_node_setup("ptq_output", model.ptq_output, stats["ptq_output"], cfg)
+        hi = float(stats["ptq_output"].input_max[0])
+        self.assertAlmostEqual(float(setup.input_scale[0]) * 255, max(hi, 0.0) - min(hi - 8.0, 0.0), places=4)
+        gather_ptq_dequant_moments(model, loader, selected, stats, {"ptq_output": setup}, [0])
+        built = build_ptq_wrapper(model.ptq_output, setup, stats["ptq_output"], dequant_var_eps=1e-8)
+        model.set_submodule("ptq_output", built.module)
+        with torch.no_grad():
+            out = model(x)
+        kept = ref >= hi - 8.0 + 0.5  # inside the band the output is within half a step of the float output
+        self.assertLess((out - ref)[kept].abs().max().item(), 0.51 * float(setup.input_scale[0]) + 1e-4)
+        self.assertGreater(out[~kept].min().item(), hi - 8.0 - float(setup.input_scale[0]))  # the tail is clipped
+        reload = PTQReloadConfig(name="ptq_output", kind="output_identity", activation_bits=8, out_bcast_shape=None,
+                                 skip_out_scale=False,
+                                 state_shapes={k: list(v.shape) for k, v in built.module.state_dict().items()})
+        skeleton = ptq_wrapper_from_reload_config(reload, OutputIdentity())
+        skeleton.load_state_dict(built.module.state_dict(), strict=True)
+        with torch.no_grad():
+            self.assertTrue(torch.equal(skeleton(ref), built.module(ref)))
+
     def test_traceable_artifact_names(self) -> None:
         from transformer_surgery.internal.reporting import (
             metadata_path_for_checkpoint,
@@ -859,7 +983,7 @@ class PackageSmokeTests(unittest.TestCase):
         self.assertIsInstance(model.blocks[0].attn, SurgeryAttention)
         self.assertEqual(sum(p.numel() for p in model.blocks[0].mlp.act.parameters()), 0)
         x = torch.linspace(-3.0, 3.0, 9)
-        self.assertTrue(torch.equal(model.blocks[0].mlp.act(x), F.gelu(x)))
+        self.assertTrue(torch.equal(model.blocks[0].mlp.act(x), F.gelu(x, approximate="tanh")))  # default
         tail_prob = model.blocks[0].attn.gibbs.gibbs_tail_prob_eps
         self.assertIsInstance(tail_prob, nn.Parameter)
         self.assertEqual(tuple(tail_prob.shape), ())

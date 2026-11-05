@@ -1,0 +1,37 @@
+{
+  "model_key": "mambair_lightsr",
+  "scale": 2,
+  "data_dir": "./data",
+  "sr_download": true,
+  "train_hr": null,
+  "train_lr": null,
+  "val_hr": null,
+  "val_lr": null,
+  "patch_size": 64,
+  "batch_size": 8,
+  "workers": 4,
+  "reference_checkpoint": "mambal/softmax/mambairv2_lightSR_x2.pth",
+  "device": "cuda",
+  "fp_checkpoint": "artifacts/checkpoints/ts_distill_mambair_x2_topk256.pt",
+  "output": "artifacts/checkpoints/ts_ptq_rk3588_mambair_x2_topk256.pt",
+  "log_dir": "artifacts/logs",
+  "wrap_linear_conv": true,
+  "wrap_affine": true,
+  "wrap_matmul": true,
+  "include_names": [],
+  "exclude_names": [],
+  "float_ops": [
+    "RewrittenLayerNorm"
+  ],
+  "weight_bits": 8,
+  "activation_bits": 8,
+  "compiled_affine_input_bits": 8,
+  "matmul_activation_bits": 8,
+  "per_output_channel": true,
+  "biased_activations": true,
+  "quantize_output": true,
+  "output_bits": 8,
+  "per_layer_ops": [
+    "*"
+  ]
+}

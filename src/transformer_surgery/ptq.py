@@ -53,11 +53,20 @@ from transformer_surgery.internal.util import (
     dataclass_from_record,
     get_device,
     get_surgery_dtype,
+    matches_ops,
     save_model_checkpoint,
     set_seed,
     set_surgery_dtype,
 )
+from transformer_surgery.internal.weight_transforms import (
+    PTQFolds,
+    apply_ptq_folds,
+    install_output_scales,
+    log_ptq_folds,
+    quantize_per_dim0,
+)
 from transformer_surgery.models.adapters import (
+    SurgeryModelAdapter,
     build_surgery_student,
     get_model_adapter,
     load_surgery_student_checkpoint,
@@ -75,6 +84,7 @@ class PTQSelection:
     wrap_matmul: bool
     include_names: List[str]
     exclude_names: List[str]
+    float_ops: List[str]
     selected_nodes: List[str]
 
 
@@ -88,6 +98,9 @@ class PTQQuantization:
     dequant_var_eps: float
     quantize_output: bool
     output_bits: Optional[int]
+    biased_activations: bool = False
+    quantize_embeddings: bool = False
+    output_clip_range: Optional[float] = None
     simulation_dtype: Literal["float32"] = "float32"
 
 
@@ -135,6 +148,7 @@ class PTQSummary:
     calibration: PTQCalibration
     metrics: PTQMetrics
     ptq_nodes: List[PTQNodeMeta]
+    folds: Optional[PTQFolds] = None
 
 
 def _name_matches(name: str, patterns: Sequence[str]) -> bool:
@@ -142,7 +156,7 @@ def _name_matches(name: str, patterns: Sequence[str]) -> bool:
 
 
 def _build_node_selection(model: nn.Module, cfg: "PTQSurgeryConfig") -> Dict[str, PTQKind]:
-    """PTQ kind of each selected node: by group switch or ``include_names``, minus ``exclude_names``."""
+    """PTQ kind of each selected node: by group switch or ``include_names``, minus ``exclude_names`` and ``float_ops``."""
     wrap: Dict[ActivationGroup, bool] = {
         "linear": cfg.wrap_linear_conv,
         "affine": cfg.wrap_affine,
@@ -152,7 +166,7 @@ def _build_node_selection(model: nn.Module, cfg: "PTQSurgeryConfig") -> Dict[str
     selected: Dict[str, PTQKind] = {}
     for name, module in model.named_modules():
         kind = ptq_module_kind(module)
-        if not name or kind is None or _name_matches(name, cfg.exclude_names):
+        if not name or kind is None or _name_matches(name, cfg.exclude_names) or matches_ops(model, name, cfg.float_ops):
             continue
         if wrap[ptq_activation_group(kind)] or _name_matches(name, cfg.include_names):
             selected[name] = kind
@@ -175,9 +189,13 @@ def _filter_unobserved_nodes(
     return {name: kind for name, kind in selected.items() if name not in skipped}
 
 
-def _validate(model: nn.Module, loader: Any) -> Tuple[float, float]:
-    """Top-1 accuracy and mean cross-entropy (computed in float32)."""
-    return accuracy_and_loss(model, loader, lambda logits, y: F.cross_entropy(logits.float(), y))
+def _validate(adapter: SurgeryModelAdapter, model: nn.Module, loader: Any, cfg: Any) -> Tuple[float, float]:
+    """The adapter's primary metric and loss. Classification keeps the float32 cross-entropy of every PTQ run so far;
+    other tasks use the adapter's own evaluation."""
+    if type(adapter).evaluate is SurgeryModelAdapter.evaluate:
+        return accuracy_and_loss(model, loader, lambda logits, y: F.cross_entropy(logits.float(), y))
+    primary, loss, _extra = adapter.evaluate(model, loader, cfg)
+    return primary, loss
 
 
 def attach_output_identity(model: nn.Module) -> None:
@@ -204,6 +222,7 @@ def load_ptq_checkpoint(path: str, cfg: Any) -> Tuple[nn.Module, Dict[str, Any]]
     set_inplace_eval(False)
     payload = torch.load(path, map_location=get_device(), weights_only=False)
     model, extra = build_surgery_student(payload["extra"], cfg)
+    install_output_scales(model, payload["model_state_dict"])
     if extra.get("ptq_output_identity", False):
         attach_output_identity(model)
     for record in extra["ptq_wrappers"]:
@@ -282,8 +301,19 @@ def run_ptq(cfg: "PTQSurgeryConfig") -> None:
         raise SystemExit("No training batches available for PTQ calibration.")
     log_line(f"PTQ calibration batches: full train loader ({len(calibration_batches)} batch(es), aggregated stats).")
 
-    fp_acc, fp_loss = _validate(fp_model, val_loader)
-    log_line(f"Float model ({describe_dtype(get_surgery_dtype())}) val acc={fp_acc:.4f} loss={fp_loss:.4f}")
+    metric = adapter.primary_metric_name()
+    fp_acc, fp_loss = _validate(adapter, fp_model, val_loader, cfg)
+    log_line(f"Float model ({describe_dtype(get_surgery_dtype())}) val {metric}={fp_acc:.4f} loss={fp_loss:.4f}")
+    # Folds that serve int8 activations only: applied in fp32, then the float model returns to its dtype (the folded
+    # weights are rounded to it once). The deltas stay against the float model without them.
+    folds = None
+    if cfg.fold_qk_balance or cfg.fold_linear_split_alpha is not None:
+        surgery_dtype = get_surgery_dtype()
+        folds = apply_ptq_folds(fp_model.float(), train_loader, cfg)
+        fp_model = fp_model.to(dtype=surgery_dtype)
+        log_ptq_folds(folds)
+        folds.fp_val_acc, folds.fp_val_loss = _validate(adapter, fp_model, val_loader, cfg)
+        log_line(f"Float model with the PTQ folds val {metric}={folds.fp_val_acc:.4f} loss={folds.fp_val_loss:.4f}")
     if cfg.quantize_output:
         attach_output_identity(fp_model)
         log_line("Model output routed through ptq_output (OutputIdentity), so PTQ quantizes it.")
@@ -305,8 +335,8 @@ def run_ptq(cfg: "PTQSurgeryConfig") -> None:
         if not lams:
             raise SystemExit("brent_scaling=true but the model has no norm-expansion Mix or LayerNorm.")
         log_line("Brent scaling lam by site: " + ", ".join(f"{n}={v:g}" for n, v in lams.items()))
-        folded_acc, folded_loss = _validate(fp_model, val_loader)
-        log_line(f"Float model with folded lam val acc={folded_acc:.4f} loss={folded_loss:.4f}")
+        folded_acc, folded_loss = _validate(adapter, fp_model, val_loader, cfg)
+        log_line(f"Float model with folded lam val {metric}={folded_acc:.4f} loss={folded_loss:.4f}")
         calibration.brent_sites = list(cfg.brent_sites)
         calibration.lambda_by_site = lams
         calibration.fp_val_acc_folded, calibration.fp_val_loss_folded = folded_acc, folded_loss
@@ -325,6 +355,14 @@ def run_ptq(cfg: "PTQSurgeryConfig") -> None:
 
     # Only the quantized model moves to fp32; calibration above used the float reference in its surgery dtype.
     ptq_model = to_fp32_simulation(copy.deepcopy(fp_model))
+    if cfg.quantize_embeddings:
+        tables = [n for n, m in ptq_model.named_modules() if isinstance(m, nn.Embedding)
+                  and not _name_matches(n, cfg.exclude_names) and not matches_ops(ptq_model, n, cfg.float_ops)]
+        with torch.no_grad():
+            for n in tables:
+                table = ptq_model.get_submodule(n).weight
+                table.copy_(quantize_per_dim0(table, cfg.weight_bits))
+        log_line(f"{cfg.weight_bits}-bit embedding table(s), one scale per row: {', '.join(tables) or 'none'}")
     node_meta: List[PTQNodeMeta] = []
     reload_configs: List[PTQReloadConfig] = []
     for name in selected:
@@ -353,16 +391,16 @@ def run_ptq(cfg: "PTQSurgeryConfig") -> None:
     del ptq_model
     reloaded_model, _ = load_ptq_checkpoint(out_abs, cfg)
     log_line("reloaded PTQ checkpoint from disk for validation")
-    ptq_acc, ptq_loss = _validate(reloaded_model, val_loader)
-    log_line(f"PTQ model val acc={ptq_acc:.4f} loss={ptq_loss:.4f}")
-    log_line(f"Delta acc={ptq_acc - fp_acc:+.4f} loss={ptq_loss - fp_loss:+.4f}")
+    ptq_acc, ptq_loss = _validate(adapter, reloaded_model, val_loader, cfg)
+    log_line(f"PTQ model val {metric}={ptq_acc:.4f} loss={ptq_loss:.4f}")
+    log_line(f"Delta {metric}={ptq_acc - fp_acc:+.4f} loss={ptq_loss - fp_loss:+.4f}")
     open_acc = open_loss = None
     if cfg.quantize_output:
         output_wrapper = reloaded_model.ptq_output
         reloaded_model.ptq_output = nn.Identity()
-        open_acc, open_loss = _validate(reloaded_model, val_loader)
+        open_acc, open_loss = _validate(adapter, reloaded_model, val_loader, cfg)
         reloaded_model.ptq_output = output_wrapper
-        log_line(f"PTQ model with the output not quantized val acc={open_acc:.4f} loss={open_loss:.4f}")
+        log_line(f"PTQ model with the output not quantized val {metric}={open_acc:.4f} loss={open_loss:.4f}")
 
     summary = PTQSummary(
         source_checkpoint=os.path.abspath(cfg.fp_checkpoint),
@@ -373,6 +411,7 @@ def run_ptq(cfg: "PTQSurgeryConfig") -> None:
             wrap_matmul=cfg.wrap_matmul,
             include_names=list(cfg.include_names),
             exclude_names=list(cfg.exclude_names),
+            float_ops=list(cfg.float_ops),
             selected_nodes=list(selected),
         ),
         quantization=PTQQuantization(
@@ -384,6 +423,9 @@ def run_ptq(cfg: "PTQSurgeryConfig") -> None:
             dequant_var_eps=cfg.dequant_var_eps,
             quantize_output=cfg.quantize_output,
             output_bits=ptq_activation_bits("output_identity", cfg) if cfg.quantize_output else None,
+            biased_activations=cfg.biased_activations,
+            quantize_embeddings=cfg.quantize_embeddings,
+            output_clip_range=cfg.output_clip_range if cfg.quantize_output else None,
         ),
         calibration=calibration,
         metrics=PTQMetrics(
@@ -395,6 +437,7 @@ def run_ptq(cfg: "PTQSurgeryConfig") -> None:
             ptq_val_loss_unquantized_output=open_loss,
         ),
         ptq_nodes=node_meta,
+        folds=folds,
     )
     write_json(meta_abs, asdict(summary))
     log_wrote(meta_abs)

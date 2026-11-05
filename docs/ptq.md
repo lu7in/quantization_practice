@@ -38,9 +38,10 @@ fields are:
   (``extra["surgery_dtype"]`` on the checkpoint).
 - calibration uses the full training loader (aggregated streaming statistics; no sampled-batch cache).
 - selection fields: `wrap_linear_conv`, `wrap_affine`, `wrap_matmul`, `include_names`,
-  `exclude_names`.
+  `exclude_names`, `float_ops`.
 - quantization fields: `weight_bits`, `activation_bits`, `compiled_affine_input_bits`,
-  `matmul_activation_bits`, `per_output_channel`, `dequant_var_eps`.
+  `matmul_activation_bits`, `per_output_channel`, `dequant_var_eps`, `biased_activations`, `output_clip_range`
+  (section "Biased codes and a clipped output").
   Bit widths of the integer codes entering each quantized node, in three groups: `activation_bits` for the
   `Linear`/`Conv2d` layers inherited from the source model; `compiled_affine_input_bits` for the fixed affine nodes
   (`AffineScale`, `AffineScaleBias`, `AffineFixedMix`, `AffineContract` and its subclasses): the nodes that
@@ -59,6 +60,8 @@ fields are:
   range pass, `lam^2 = max|v| / max|p|` (inputs of `sub_vp`) and `lam^2 = max|a| / max|u|` (inputs of
   `add_u_invstd`), rounded to a power of two, are folded into the `AffineCombine` coefficients
   (`ptq.apply_brent_scaling`); the float graph computes the same function, and the ranges are measured again.
+- `fold_qk_balance`, `fold_linear_split_alpha`, `per_layer_ops`, `fold_calibration_batches`: folds that serve int8
+  activations only, applied to the float model in fp32 before calibration (section "Folds for int8 activations").
 - optional architecture overrides: `top_k`, `eps`.
 - `output`: desired checkpoint directory/name. The final filename is normalized from the tool and
   config name.
@@ -70,8 +73,13 @@ constructs wrappers, reloads the saved wrapped checkpoint, and evaluates that ch
 ## Node Selection
 
 `_build_node_selection` walks `model.named_modules()` and selects supported modules by type and
-substring filters. `exclude_names` wins first. A node is selected when either its type is enabled by
+substring filters. `exclude_names` and `float_ops` win first. A node is selected when either its type is enabled by
 the wrap flags or its name contains one of the `include_names` substrings.
+
+`float_ops` names ops that stay in float (fp16 or bf16 on the target), for any model built from the op vocabulary: a
+node is left unquantized when an entry equals its class name, the class name of an enclosing op, or a component of its
+module path (`util.matches_ops`). `["RewrittenLayerNorm", "residual_contract"]` keeps every LayerNorm node and every
+residual sum in float.
 
 Supported node kinds:
 
@@ -229,6 +237,122 @@ The metadata JSON records:
 adds the output identity when `ptq_output_identity` is set, installs skeleton `CalibratedAffinePTQWrapper` modules from
 `ptq_wrappers`, moves the model to fp32, and then loads the checkpoint state dict strictly. The PTQ run validates this reloaded checkpoint, so saved artifacts
 are checked through the same path downstream code uses.
+
+## Folds for int8 activations, float ops and masks (2026-11-05)
+
+Two folds serve int8 activations only (no effect in bf16 or fp16), so they are PTQ options; the compile-time folds that
+serve every format (`fold_key_mean`, `fold_output_mean`) stay in the surgery (`docs/surgery.md`). PTQ applies them to the
+float model in fp32 before calibration (`weight_transforms.apply_ptq_folds`), returns the model to its dtype, and records
+them with the float metrics of the folded model in the metadata key `folds`; the deltas stay against the float model
+without them.
+
+- `fold_qk_balance`: q by `alpha_d`, k by `1/alpha_d` in every head dimension, `alpha_d = sqrt(max|k_d| / max|q_d|)`, one
+  alpha per RoPE pair, folded into the query and key rows. Scores are unchanged; q and k get equal per-dimension ranges
+  under one int8 scale.
+- `fold_linear_split_alpha`: the Linear input split (SmoothQuant) on every Linear input the ops declare,
+  `s_c = max|X_c|^alpha / max|W_:,c|^(1-alpha)`. The Linear input columns are multiplied by `s`, and the producer's
+  output is divided by it: LayerNorm gamma and beta, the v rows of an attention op (its output is linear in v), or a
+  Linear's output rows. A per-input-channel activation scale cannot factor out of an integer matmul; the split balances
+  the channels under one per-tensor scale instead.
+- `per_layer_ops` (default `["*"]`): ops whose output quantizer on the target cannot scale per channel. A nonlinear
+  producer in this list (GELU, a gate) gets a fixed per-channel output scale: buffer `output_channel_scale` and a forward
+  hook, a Mul that stays in float, re-attached on reload (`install_output_scales`).
+- `float_ops`: ops kept in float (section "Node Selection").
+
+The folds find what they act on through op contracts, not model paths: modules declare `qkv_projections()` and
+`linear_inputs()`, the model `softmax_head()` (`ops.QKVProjection`, `ops.LinearInput`).
+
+PTQ also runs on language models now. Validation uses the adapter's own evaluation (classification keeps the float32
+cross-entropy of every earlier run; the DeiT-Tiny k=197 per-channel run reproduces 88.74% and loss 0.4397). Non-finite
+inputs, the -inf of a causal mask, pass through every quantizer and output map unchanged and are left out of the input
+ranges, the integer-sum bound and the dequant fits; the target applies a mask as its own op. Before, a Pythia run gave
+NaN.
+
+Pythia-70M, WikiText-2 validation, k = 128, checkpoint from the surgery with the key and output folds and the tanh GELU
+(fp32 NLL 4.5495); PTQ in fp32 simulation, 8-bit inputs and per-channel 8-bit weights on 151 nodes, `float_ops` =
+`RewrittenLayerNorm`, `residual_contract`, `fold_qk_balance`, `fold_linear_split_alpha` = 0.8, calibration on 1,024
+training windows:
+
+| Run | NLL | delta |
+|---|---:|---:|
+| float model, with the PTQ folds | 4.5495 | 0.0000 |
+| PTQ, float logits | 4.5774 | +0.0279 |
+| PTQ, 8-bit logits (`quantize_output`) | 5.7592 | +1.2096 |
+
+One 8-bit scale cannot hold the logits of a 50,304-token vocabulary: language-model logits stay in float. The attention
+core alone (simulated, one scale per head) costs +0.120 NLL without `fold_qk_balance` and +0.007 with it.
+
+## Biased codes and a clipped output (2026-11-05)
+
+- `biased_activations`: every quantized input covers its calibrated `[min, max]` with `2^bits` levels instead of
+  `[-max|x|, max|x|]` with `2^bits - 1`: biased (asymmetric, zero-point) codes, the per-layer activation quantization
+  of NPUs such as RK3588. The range is widened to hold 0, so the zero point `zp` is an integer and the codes run over
+  `[-zp, 2^bits - 1 - zp]` with code 0 the value 0 (`ops.ptq_biased_code_range`); accumulators, integer-sum checks and
+  output maps are those of signed codes. Weights stay symmetric per channel.
+- `output_clip_range` (with `quantize_output`): biased codes for the model output over `[max - R, max]`, `max` the
+  calibrated output maximum; values below clip to `max - R` (a Conv+Clip fusion). Its output map is analytical
+  (`s_in * s_w`): a least-squares fit bends toward the clipped tail.
+
+Clipping helps only at the output. Every other input carries information in its outliers: on the Pythia-70M int8 plan
+(simulated), clipping each input at the 99.99th percentile of its values costs +0.09 NLL and at the 99.9th +1.0, against
++0.03 at max-abs. Logits are the exception: the far negative tail (down to -837) carries no probability mass, while the
+largest logit of a token ranges from 13.8 to 165.5, so a band of R = 160 keeps every token's top logits.
+
+DeiT-Tiny / Pet, fast graph, 8-bit (Jeffreys checkpoints, per-channel weights, 8-bit logits), top-1 change against the
+bf16 float model:
+
+| k | symmetric (published) | `biased_activations` |
+|---:|---:|---:|
+| 16 | -2.45 | -1.47 |
+| 64 | -3.33 | -1.39 |
+| 197 | -2.62 (rerun: same) | -1.69 |
+
+Pythia-70M (setup of the previous section), NLL change:
+
+| Run | float logits | 8-bit logits, `output_clip_range` = 160 |
+|---|---:|---:|
+| symmetric | +0.0279 | +0.0437 |
+| `biased_activations` | +0.0244 | +0.0391 |
+
+## RK3588 configs (2026-11-05)
+
+`configs/ptq/rk3588_*.json` set the PTQ options to the RK3588 NPU op list (RKNN v2.3.2, `docs/npu/rockchip_rk3588/sources`):
+
+| RK3588 | PTQ option |
+|---|---|
+| activations int8 per layer, asymmetric (zero point) | `biased_activations`, `activation_bits` = 8, `per_layer_ops` = `["*"]` |
+| Conv / MatMul weights int8 per output channel, symmetric | `weight_bits` = 8, `per_output_channel` |
+| exMatMul, Add, Mul int8 per layer | every node kind wrapped (`wrap_linear_conv`, `wrap_affine`, `wrap_matmul`) |
+| exNorm fp16 only | `float_ops` = `["RewrittenLayerNorm"]` |
+| model output int8 | `quantize_output`, `output_bits` = 8 |
+
+Pythia adds `residual_contract` to `float_ops` (the residual stream feeds exNorm in fp16), `quantize_embeddings` (Gather
+reads an int8 table: per-row 8-bit codes, applied to the PTQ model only), `output_clip_range` = 160 and the two PTQ
+folds. Its PTQ starts from the RK surgery config `configs/surgery/pythia_70m_topk128_fast_rk3588.json` (fp16, tanh
+GELU, `fold_key_mean`, `fold_output_mean`), so run that surgery first. DeiT adds the two PTQ folds. MambaIR runs without
+them: they move its PSNR by -0.06 dB (x2) and +0.01 dB (x4). The MambaIR selective scan is not a PTQ op and stays float.
+
+Results, fp32 simulation, against the float model of each checkpoint:
+
+| Model | float | RK3588 PTQ | change |
+|---|---:|---:|---:|
+| Pythia-70M k=128, WikiText-2 NLL (PPL) | 4.5496 (94.59) | 4.5913 (98.62) | +0.0417 |
+| Pythia-70M, logits left float | | 4.5759 (97.12) | +0.0263 |
+| DeiT-Tiny/Pet k=197 fast Jeffreys, top-1 | 91.36 | 90.54 | -0.82 |
+| DeiT-Tiny, without the PTQ folds | | 90.16 | -1.20 |
+| MambaIRv2-Light x2 k=256, Set5 PSNR dB | 38.24 | 37.94 | -0.29 |
+| MambaIRv2-Light x4 k=256, Set5 PSNR dB | 32.50 | 32.37 | -0.13 |
+
+The DeiT gain over the earlier biased run (-1.69) comes from LayerNorm in float. Every Pythia matmul MAC is int8; about
+0.2% of its operations (LayerNorm, residual adds, output-scale Muls) stay fp16.
+
+The MambaIR rows use checkpoints with the k >= N tail fix of the surgery (`docs/surgery.md`, sparse tail). Before it,
+`attn_tail_sum` was `[1, 256]`; the per-tensor int8 contract rounds the 1 to 0, so every window attention output becomes
+a per-channel constant: -3.87 dB (x2) and -2.88 dB (x4). The six k = 256 MambaIR surgery and distill checkpoints were
+patched to the new coefficients; their float PSNR is unchanged (38.239 and 32.498 dB). Leaving node groups float
+located it: rounding all activations costs 0.11 dB, rounding all weights 0.004 dB, and the four tail nodes of each
+window attention 3.6 dB. MambaIR k = 1 and 2 hold `adj_probs_contract` = `[1, -1/255]`, whose second coefficient also
+rounds to 0 in int8.
 
 ## Results (Pet, 2026-10-18: fp32 simulation, bf16 reference, 8-bit logits, new Pet reference)
 

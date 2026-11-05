@@ -7,7 +7,7 @@ import functools
 import random
 from contextlib import nullcontext
 from dataclasses import fields
-from typing import Any, Callable, Dict, Mapping, Optional, Tuple, Type, TypeVar
+from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Set, Tuple, Type, TypeVar
 
 import numpy as np
 import torch
@@ -97,6 +97,20 @@ def accuracy_and_loss(
         correct += (logits.argmax(dim=-1) == y).sum()
         n += y.size(0)
     return correct.item() / n, loss_sum.item() / n
+
+
+def op_names(model: nn.Module, name: str) -> Set[str]:
+    """Names an op list matches for the module at ``name``: its class name, the class names of every enclosing
+    module, and the components of its path (attribute names)."""
+    parts = name.split(".") if name else []
+    names = {type(model.get_submodule(".".join(parts[:i]))).__name__ for i in range(len(parts) + 1)}
+    return names | set(parts)
+
+
+def matches_ops(model: nn.Module, name: str, ops: Sequence[str]) -> bool:
+    """Whether the module at ``name`` matches an op list entry (``"*"`` matches every op)."""
+    wanted = {o.strip() for o in ops if o.strip()}
+    return "*" in wanted or bool(op_names(model, name) & wanted)
 
 
 def dataclass_from_record(cls: Type[TRecord], record: Mapping[str, Any]) -> TRecord:

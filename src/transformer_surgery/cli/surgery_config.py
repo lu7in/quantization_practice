@@ -9,8 +9,8 @@ from transformer_surgery.cli.common import AdapterRunConfig, parse_cli_config
 
 # Products of two activations in the DeiT-Tiny strict graph (see FIELD_HELP_SURGERY).
 StrictProduct = Literal["norm", "polarization"]
-# MLP activation: exact GELU or x*sigmoid(1.702x).
-GeluMode = Literal["exact", "sigmoid"]
+# MLP activation: exact GELU, its tanh form, or x*sigmoid(1.702x).
+GeluMode = Literal["exact", "tanh", "sigmoid"]
 # Sparse support: top-k exact scores or the top-k keys of the nearest fixed query centroid.
 SupportRouting = Literal["topk", "query_centroids"]
 
@@ -19,20 +19,13 @@ SupportRouting = Literal["topk", "query_centroids"]
 class SurgeryConfig(AdapterRunConfig):
     """Surgery transform + calibration run; also the architecture record of a surgery checkpoint."""
 
-    # Causal LM (Pythia) fields; ignored by vision / SR adapters.
-    context_length: int = 128
-    hf_model_id: str = "EleutherAI/pythia-70m"
-    dataset_name: str = "wikitext"
-    dataset_config: str = "wikitext-2-raw-v1"
-    max_train_tokens: Optional[int] = None
-    max_val_tokens: Optional[int] = None
     top_k: int = 32
     eps: float = 1e-5
     gibbs_tail_prob_eps: float = 1e-5
     gibbs_tail_calibration_batches: Optional[int] = 10
     disable_calib_gibbs_tail_prob: bool = False
     use_exact_tail_mass: bool = False
-    gelu: GeluMode = "exact"
+    gelu: GeluMode = "tanh"
     hadamard: bool = False
     strict_product: StrictProduct = "norm"
     support_routing: SupportRouting = "topk"
@@ -44,8 +37,8 @@ class SurgeryConfig(AdapterRunConfig):
     routing_eval_batches: Optional[int] = None
     calibration_seed: Optional[int] = 0
     fold_key_mean: bool = False
-    key_mean_calibration_batches: Optional[int] = 16
     fold_output_mean: bool = False
+    fold_calibration_batches: Optional[int] = 16
     weight_bits: Optional[int] = None
     weight_quant_exclude: List[str] = field(default_factory=list)
     surgery_dtype: str = "bfloat16"
@@ -66,7 +59,11 @@ FIELD_HELP_SURGERY: Dict[str, str] = {
         "Compute omitted-tail mass at runtime from dense softmax via the centroid partition trick "
         "(N * mean(exp)) instead of using the calibrated/fixed gibbs_tail_prob_eps scalar."
     ),
-    "gelu": "MLP activation: 'exact' GELU or 'sigmoid' x*sigmoid(1.702x) (a model change for NPUs without GELU).",
+    "gelu": (
+        "MLP activation: 'tanh' (default) 0.5x(1+tanh(sqrt(2/pi)(x+0.044715x^3))), which needs no erf (RK3588 runs erf "
+        "on the CPU; exGelu tanh mode), 'exact' GELU (erf), or 'sigmoid' x*sigmoid(1.702x) (a model change for NPUs "
+        "without GELU). A checkpoint keeps the GELU of its own record."
+    ),
     "strict_product": (
         "DeiT-Tiny strict graph products of two activations: 'norm' (default; ((a+b)^2 - a^2 - b^2)/2 where a "
         "square is shared: QK^T, PV, LayerNorm and the exact tail term; polarization elsewhere) or 'polarization' "
@@ -95,14 +92,17 @@ FIELD_HELP_SURGERY: Dict[str, str] = {
         "shifts by a constant, so the softmax is unchanged and the scores lose their common offset (needed for "
         "Pythia-70M in bf16 or fp16)."
     ),
-    "key_mean_calibration_batches": "Training batches for the mean key of fold_key_mean; JSON null uses all.",
     "fold_output_mean": (
         "Subtract the mean row and mean bias of the softmax output head (classifier or unembedding). Every logit row "
         "shifts by a constant, so softmax, cross-entropy and argmax are unchanged."
     ),
+    "fold_calibration_batches": (
+        "Training batches for the mean key of fold_key_mean; JSON null uses all."
+    ),
     "weight_bits": (
-        "Per-output-channel symmetric integer weights with this many bits for every Linear / Conv2d at compile time, "
-        "stored dequantized (scale max|w| / (2^(bits-1) - 1) per channel); null keeps float weights."
+        "Symmetric integer weights with this many bits at compile time for every Linear / Conv2d (one scale per output "
+        "channel) and Embedding (one scale per row), stored dequantized (scale max|w| / (2^(bits-1) - 1)); null keeps "
+        "float weights. Pythia-70M int8 embedding table: +0.0012 NLL."
     ),
     "weight_quant_exclude": "Module-name substrings whose weights weight_bits leaves in float (e.g. lm_head).",
     "disable_layernorm_replacement": "Debug: use nn.LayerNorm instead of RewrittenLayerNorm.",
@@ -111,12 +111,6 @@ FIELD_HELP_SURGERY: Dict[str, str] = {
     "allow_matmul": "Fast graph: matmul and Hadamard products of activations.",
     "surgery_dtype": "torch dtype name for surgery compute, e.g. bfloat16, float16, or float32.",
     "log_dir": "Directory for model structure dumps.",
-    "context_length": "Fixed token window length for causal-LM surgery (Pythia).",
-    "hf_model_id": "Hugging Face model id or local path for the causal-LM reference.",
-    "dataset_name": "HF datasets name for LM evaluation (default wikitext).",
-    "dataset_config": "HF datasets config name (default wikitext-2-raw-v1).",
-    "max_train_tokens": "Optional cap on concatenated train tokens before windowing.",
-    "max_val_tokens": "Optional cap on concatenated validation tokens before windowing.",
 }
 
 CLI_SURGERY_CONFIG_DEFAULT = "configs/surgery/topk64_fast.json"

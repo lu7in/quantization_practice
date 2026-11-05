@@ -37,7 +37,7 @@ from transformer_surgery.internal.util import (
     set_surgery_dtype,
     torch_dtype_from_name,
 )
-from transformer_surgery.internal.weight_transforms import KeyProjection
+from transformer_surgery.internal.weight_transforms import install_output_scales
 from transformer_surgery.ops import GibbsTopKSoftmax, NLGELU, RewrittenLayerNorm, SigmoidGELU
 
 
@@ -47,8 +47,6 @@ class SurgeryModelAdapter:
     dataset_name: str = "unknown"
     # The DeiT-Tiny graph implements hadamard=True and the norm-expansion strict products.
     strict_graph_options: bool = False
-    # Softmax output head that fold_output_mean centers; None for models without one (regression).
-    output_head: Optional[str] = None
 
     def reference_checkpoint_path(self, cfg: Any) -> str:
         if not cfg.reference_checkpoint:
@@ -76,10 +74,6 @@ class SurgeryModelAdapter:
 
     def copy_reference_weights(self, student: nn.Module, reference: nn.Module) -> Dict[str, str]:
         return copy_matching_weights(student, reference.state_dict(), self.reference_key)
-
-    def key_projections(self, model: nn.Module) -> List[KeyProjection]:
-        """Score nodes and the fused qkv rows of their keys, for fold_key_mean."""
-        raise ValueError(f"fold_key_mean is not implemented for model adapter {self.key!r}")
 
     def freeze_surgery_parameters(self, model: nn.Module) -> None:
         """Freeze the calibrated tail mass where the exact runtime tail mass replaces it."""
@@ -128,7 +122,7 @@ class SurgeryModelAdapter:
             elif hasattr(m, "use_surgery_softmax"):
                 mapping[name] = "AffineMean uniform key-mean @ V" if getattr(m, "uniform", False) else attn
             elif isinstance(m, (NLGELU, SigmoidGELU)):
-                mapping[name] = type(m).__name__
+                mapping[name] = f"{type(m).__name__}({m.extra_repr()})" if m.extra_repr() else type(m).__name__
         return mapping
 
     def _run_record(self, cfg: SurgeryConfig) -> Dict[str, Any]:
@@ -247,6 +241,7 @@ def load_surgery_student_checkpoint(
     payload = torch.load(path, map_location=get_device(), weights_only=False)
     model, extra = build_surgery_student(payload["extra"], cfg, surgery_dtype)
     install_routers_from_state_dict(model, payload["model_state_dict"])
+    install_output_scales(model, payload["model_state_dict"])
     model.load_state_dict(payload["model_state_dict"], strict=True)
     get_model_adapter(extra["model_key"]).freeze_surgery_parameters(model)
     return model, extra

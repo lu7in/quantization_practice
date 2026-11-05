@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import math
-from typing import TYPE_CHECKING, Optional, Tuple, get_args
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, List, Optional, Tuple, get_args
 
 import torch
 import torch.nn as nn
@@ -194,10 +195,18 @@ class NLSigmoid(nn.Module):
 
 
 class NLGELU(nn.Module):
-    """Exact GELU as a unary basis op (MLP nonlinearity)."""
+    """GELU as a unary basis op (MLP nonlinearity): exact (erf) or ``approximate="tanh"``
+    ``0.5 x (1 + tanh(sqrt(2/pi) (x + 0.044715 x^3)))``, which NPUs without erf run natively (RK3588 exGelu tanh mode)."""
+
+    def __init__(self, approximate: str = "none") -> None:
+        super().__init__()
+        self.approximate = approximate
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return F.gelu(x)
+        return F.gelu(x, approximate=self.approximate)
+
+    def extra_repr(self) -> str:
+        return "" if self.approximate == "none" else f"approximate={self.approximate!r}"
 
 
 GELU_MODES = get_args(GeluMode)
@@ -989,6 +998,64 @@ def surgery_layer_norm(dim: int, cfg: "SurgeryConfig") -> nn.Module:
     )
 
 
+# ---------------------------------------------------------------------------
+# Fold contracts: ops and composites declare where their q, k, v rows and Linear inputs come from, so the
+# compile-time folds (internal/weight_transforms.py) work on any model built from these ops. A module declares them
+# with ``qkv_projections()`` and ``linear_inputs()``; a model names its softmax output head with ``softmax_head()``.
+# ---------------------------------------------------------------------------
+
+
+def qkv_rows(heads: int, head_dim: int, part: int, *, heads_first: bool) -> torch.Tensor:
+    """Output rows ``[heads, head_dim]`` of part 0 (q), 1 (k) or 2 (v) of a fused qkv projection laid out
+    ``[3, H, D]`` (timm, MambaIR) or ``[H, 3, D]`` (GPT-NeoX)."""
+    h = torch.arange(heads).view(-1, 1)
+    d = torch.arange(head_dim).view(1, -1)
+    if heads_first:
+        return h * 3 * head_dim + part * head_dim + d
+    return part * heads * head_dim + h * head_dim + d
+
+
+@dataclass
+class QKVProjection:
+    """Attention op ``op`` scores q against k in ``dot`` (None when it forms no scores) and mixes v; q, k and v are
+    output rows ``q_index`` / ``k_index`` / ``v_index`` ([heads, head_dim]) of the fused ``linear``, and the first
+    ``rotary_ndims`` dims of each head of q and k are rotated after the projection. The op output channel
+    ``h * head_dim + d`` is linear in v row ``v_index[h, d]``."""
+
+    op: nn.Module
+    dot: Optional[nn.Module]
+    linear: nn.Linear
+    q_index: torch.Tensor
+    k_index: torch.Tensor
+    v_index: torch.Tensor
+    rotary_ndims: int = 0
+
+    @classmethod
+    def fused(
+        cls, op: nn.Module, linear: nn.Linear, heads: int, head_dim: int, *, heads_first: bool, rotary_ndims: int = 0
+    ) -> "QKVProjection":
+        rows = [qkv_rows(heads, head_dim, part, heads_first=heads_first) for part in range(3)]
+        return cls(op, getattr(op, "dot", None), linear, *rows, rotary_ndims)
+
+
+@dataclass
+class LinearInput:
+    """``linear`` reads the output of ``producer`` channel for channel, and nothing else reads it: a LayerNorm, an
+    attention op (through its v rows), a Linear, or a nonlinear op."""
+
+    linear: nn.Linear
+    producer: nn.Module
+
+
+def surgery_gelu(cfg: "SurgeryConfig") -> nn.Module:
+    """MLP activation of a surgery student: exact GELU, its tanh form, or ``x * sigmoid(1.702 x)`` (``cfg.gelu``)."""
+    if cfg.gelu not in GELU_MODES:
+        raise ValueError(f"gelu must be one of {GELU_MODES}, got {cfg.gelu!r}")
+    if cfg.gelu == "sigmoid":
+        return SigmoidGELU(allow_matmul=cfg.allow_matmul, hadamard=cfg.hadamard)
+    return NLGELU("tanh" if cfg.gelu == "tanh" else "none")
+
+
 class SparseTailAttention(nn.Module):
     """
     Gibbs top-k attention with the omitted tail mass reinjected through the mean of ``V``:
@@ -1010,7 +1077,10 @@ class SparseTailAttention(nn.Module):
         self.sparse_mix = SparseWeightedSumBySquare(
             allow_matmul=cfg.allow_matmul, hadamard=hadamard, strict_product=strict_product
         )
-        n_dropped = max(seq_len - min(cfg.top_k, seq_len), 1)
+        # With no dropped key (top_k >= seq_len) q_tail is 0 and the tail terms take coefficient 0. A clamped N / 1
+        # would sit next to the 1 of the top keys, and an int8 contract rounds that 1 to 0 once N > 254.
+        n_dropped = seq_len - min(cfg.top_k, seq_len)
+        inv_dropped = 1.0 / n_dropped if n_dropped else 0.0
         self.mean_v = AffineMean(dim=-2, keepdim=True)
         # The exact tail mass is an activation: in the strict graph q_tail * mean(V) is a product of two activations.
         if cfg.use_exact_tail_mass and not cfg.allow_matmul:
@@ -1020,8 +1090,8 @@ class SparseTailAttention(nn.Module):
                 self.scale_mean_v_by_tail = ElementwiseProduct(hadamard=hadamard)
         else:
             self.scale_mean_v_by_tail = AffineHadamard()
-        self.adj_probs_contract = AffineContract.stacked(1.0, -1.0 / n_dropped)
-        self.attn_tail_sum = AffineContract.stacked(1.0, seq_len / n_dropped)
+        self.adj_probs_contract = AffineContract.stacked(1.0, -inv_dropped)
+        self.attn_tail_sum = AffineContract.stacked(1.0, seq_len * inv_dropped)
 
     def _sparse_tail_mix(
         self, probs: torch.Tensor, idx: torch.Tensor, q_tail: torch.Tensor, v: torch.Tensor
@@ -1069,6 +1139,12 @@ class SurgeryAttention(SparseTailAttention):
         else:
             self.attn_drop = nn.Dropout(attn_drop)
             self.matmul = AffineMatMul() if cfg.allow_matmul else None
+
+    def qkv_projections(self) -> List[QKVProjection]:
+        return [QKVProjection.fused(self, self.qkv, self.num_heads, self.head_dim, heads_first=False)]
+
+    def linear_inputs(self) -> List[LinearInput]:
+        return [LinearInput(self.proj, self)]
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         b, n, c = x.shape
@@ -1186,6 +1262,17 @@ class SurgeryCausalAttention(nn.Module):
         self.rope_sin_mul = AffineHadamard()
         self.rope_sum = AffineContract.stacked(1.0, 1.0)
 
+    def qkv_projections(self) -> List[QKVProjection]:
+        return [
+            QKVProjection.fused(
+                self, self.query_key_value, self.num_heads, self.head_dim, heads_first=True,
+                rotary_ndims=self.rotary_ndims,
+            )
+        ]
+
+    def linear_inputs(self) -> List[LinearInput]:
+        return [LinearInput(self.dense, self)]
+
     def _rope(self, x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
         rd = self.rotary_ndims
         x_rot, x_pass = x[..., :rd], x[..., rd:]
@@ -1263,10 +1350,26 @@ def ptq_signed_qrange(bits: int) -> Tuple[int, int]:
     return qmin, qmax
 
 
-def ptq_quantize_proxy(x: torch.Tensor, scale: torch.Tensor, bits: int) -> torch.Tensor:
-    qmin, qmax = ptq_signed_qrange(bits)
+def ptq_quantize_proxy(
+    x: torch.Tensor, scale: torch.Tensor, bits: int, code_range: Optional[Tuple[float, float]] = None
+) -> torch.Tensor:
+    """Integer codes of ``x`` in ``code_range`` (default: the signed range of ``bits``); non-finite entries (an
+    additive -inf mask) pass through as they are."""
+    qmin, qmax = ptq_signed_qrange(bits) if code_range is None else code_range
     s = scale.to(device=x.device, dtype=torch.float32)
-    return torch.clamp(torch.round(x.to(dtype=torch.float32) / s), qmin, qmax)
+    x = x.to(dtype=torch.float32)
+    return torch.where(torch.isfinite(x), torch.clamp(torch.round(x / s), qmin, qmax), x)
+
+
+def ptq_biased_code_range(lo: float, hi: float, bits: int) -> Tuple[float, Tuple[float, float]]:
+    """Scale and integer code range of biased (asymmetric) codes covering ``[lo, hi]``: ``2^bits`` levels, step
+    ``(hi - lo) / (2^bits - 1)``, integer zero point ``zp`` so that codes run over ``[-zp, 2^bits - 1 - zp]`` and code 0
+    is the value 0. As unsigned codes ``q = c + zp`` with offset ``-zp * scale`` this is the usual zero-point form."""
+    levels = (1 << int(bits)) - 1
+    lo, hi = min(float(lo), 0.0), max(float(hi), 0.0)  # the range holds 0, so the zero point is a code
+    scale = max(hi - lo, 1e-8) / levels
+    zp = min(max(round(-lo / scale), 0), levels)
+    return scale, (float(-zp), float(levels - zp))
 
 
 # fp32 holds every integer of magnitude at most 2^24 exactly, so an integer sum whose partial sums stay within it is
@@ -1286,21 +1389,30 @@ def ptq_check_fp32(where: str, *tensors: torch.Tensor) -> None:
 
 
 class PTQInputQuantizer(nn.Module):
-    """Signed integer codes of each input on its own grid ``input_scale[i]`` at this node's width."""
+    """Integer codes of each input on its own grid ``input_scale[i]`` at this node's width: signed codes, or biased
+    codes in ``input_code_range[i]`` (``ptq_biased_code_range``; code 0 is the value 0, so accumulators and output maps
+    are those of signed codes). Non-finite entries (an additive -inf mask, as the causal mask of a language model) pass
+    through as they are: the target applies a mask as its own op, not as an integer code."""
 
-    def __init__(self, activation_bits: int, input_scale: torch.Tensor) -> None:
+    def __init__(
+        self, activation_bits: int, input_scale: torch.Tensor, input_code_range: Optional[torch.Tensor] = None
+    ) -> None:
         super().__init__()
         self.activation_bits = int(activation_bits)
         self._qmin, self._qmax = ptq_signed_qrange(self.activation_bits)
         self.register_buffer("input_scale", input_scale.to(dtype=torch.float32))
         self.register_buffer("input_inv_scale", input_scale.reciprocal().to(dtype=torch.float32))
+        if input_code_range is not None:
+            self.register_buffer("input_code_range", input_code_range.to(dtype=torch.float32))  # [inputs, 2]
 
     def forward(self, *inputs: torch.Tensor) -> Tuple[torch.Tensor, ...]:
         ptq_check_fp32("quantizer input", *inputs)
-        return tuple(
-            torch.clamp(torch.round(x.float() * self.input_inv_scale[i]), self._qmin, self._qmax)
-            for i, x in enumerate(inputs)
-        )
+        biased = getattr(self, "input_code_range", None)
+        out = []
+        for i, x in enumerate(inputs):
+            lo, hi = (self._qmin, self._qmax) if biased is None else (biased[i, 0], biased[i, 1])
+            out.append(torch.where(torch.isfinite(x), torch.clamp(torch.round(x * self.input_inv_scale[i]), lo, hi), x))
+        return tuple(out)
 
 
 class CalibratedAffinePTQWrapper(nn.Module):
@@ -1325,10 +1437,11 @@ class CalibratedAffinePTQWrapper(nn.Module):
         out_bias: torch.Tensor,
         skip_out_scale: bool = False,
         out_bcast_shape: Optional[Tuple[int, ...]] = None,
+        input_code_range: Optional[torch.Tensor] = None,
     ) -> None:
         super().__init__()
         self.skip_out_scale = bool(skip_out_scale)
-        self.quantizer = PTQInputQuantizer(activation_bits, input_scale)
+        self.quantizer = PTQInputQuantizer(activation_bits, input_scale, input_code_range)
         self.accumulator = accumulator
         self.register_buffer("out_scale", out_scale.to(dtype=torch.float32))
         self.register_buffer("out_bias", out_bias.to(dtype=torch.float32))
@@ -1343,4 +1456,5 @@ class CalibratedAffinePTQWrapper(nn.Module):
         scale, bias = self.out_scale, self.out_bias
         if self.out_bcast_shape is not None:
             scale, bias = scale.view(self.out_bcast_shape), bias.view(self.out_bcast_shape)
-        return acc + bias if self.skip_out_scale else scale * acc + bias
+        out = acc + bias if self.skip_out_scale else scale * acc + bias
+        return torch.where(torch.isfinite(acc), out, acc)  # masked entries stay masked

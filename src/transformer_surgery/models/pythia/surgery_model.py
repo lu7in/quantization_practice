@@ -3,12 +3,19 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, List
 
 import torch
 import torch.nn as nn
 
-from transformer_surgery.ops import NLGELU, AffineContract, RoutingStack, SurgeryCausalAttention, surgery_layer_norm
+from transformer_surgery.ops import (
+    AffineContract,
+    LinearInput,
+    RoutingStack,
+    SurgeryCausalAttention,
+    surgery_gelu,
+    surgery_layer_norm,
+)
 
 if TYPE_CHECKING:
     from transformer_surgery.cli.surgery_config import SurgeryConfig
@@ -49,11 +56,14 @@ class PythiaArch:
 
 
 class SurgeryPythiaMLP(nn.Module):
-    def __init__(self, hidden_size: int, intermediate_size: int) -> None:
+    def __init__(self, hidden_size: int, intermediate_size: int, cfg: "SurgeryConfig") -> None:
         super().__init__()
         self.dense_h_to_4h = nn.Linear(hidden_size, intermediate_size)
         self.dense_4h_to_h = nn.Linear(intermediate_size, hidden_size)
-        self.act = NLGELU()
+        self.act = surgery_gelu(cfg)
+
+    def linear_inputs(self) -> List[LinearInput]:
+        return [LinearInput(self.dense_4h_to_h, self.act)]
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.dense_4h_to_h(self.act(self.dense_h_to_4h(x)))
@@ -76,7 +86,7 @@ class SurgeryPythiaBlock(nn.Module):
             attn_bias=arch.attention_bias,
             attn_drop=arch.attention_dropout,
         )
-        self.mlp = SurgeryPythiaMLP(hidden, arch.intermediate_size)
+        self.mlp = SurgeryPythiaMLP(hidden, arch.intermediate_size, cfg)
         self.post_attention_dropout = nn.Dropout(arch.hidden_dropout)
         self.post_mlp_dropout = nn.Dropout(arch.hidden_dropout)
         if self.use_parallel_residual:
@@ -84,6 +94,12 @@ class SurgeryPythiaBlock(nn.Module):
         else:
             self.attn_residual_contract = AffineContract.stacked(1.0, 1.0)
             self.mlp_residual_contract = AffineContract.stacked(1.0, 1.0)
+
+    def linear_inputs(self) -> List[LinearInput]:
+        return [
+            LinearInput(self.attention.query_key_value, self.input_layernorm),
+            LinearInput(self.mlp.dense_h_to_4h, self.post_attention_layernorm),
+        ]
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         attn_out = self.post_attention_dropout(self.attention(self.input_layernorm(x)))
@@ -110,6 +126,12 @@ class PythiaSurgeryModel(nn.Module):
         )
         self.final_layer_norm = surgery_layer_norm(arch.hidden_size, cfg)
         self.lm_head = nn.Linear(arch.hidden_size, arch.vocab_size, bias=False)
+
+    def softmax_head(self) -> nn.Linear:
+        return self.lm_head
+
+    def linear_inputs(self) -> List[LinearInput]:
+        return [LinearInput(self.lm_head, self.final_layer_norm)]
 
     def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
         if input_ids.is_floating_point():

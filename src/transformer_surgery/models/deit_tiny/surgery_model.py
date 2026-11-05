@@ -4,21 +4,20 @@ DeiT-Tiny rewritten in the pseudo-hardware basis: explicit affine + nonlinear un
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, List, Optional
 
 import torch
 import torch.nn as nn
 
 from transformer_surgery.ops import (
-    GELU_MODES,
     AffineContract,
-    NLGELU,
+    LinearInput,
     RoutingBroadcastTensors,
     RoutingCat,
     RoutingDropPath,
     RoutingStack,
-    SigmoidGELU,
     SurgeryAttention,
+    surgery_gelu,
     surgery_layer_norm,
 )
 
@@ -39,16 +38,14 @@ class PatchEmbed(nn.Module):
 class SurgeryMlp(nn.Module):
     def __init__(self, in_features: int, hidden_features: int, cfg: "SurgeryConfig", drop: float = 0.0) -> None:
         super().__init__()
-        if cfg.gelu not in GELU_MODES:
-            raise ValueError(f"gelu must be one of {GELU_MODES}, got {cfg.gelu!r}")
         self.fc1 = nn.Linear(in_features, hidden_features)
-        # "sigmoid": x * sigmoid(1.702 x), a model change used for NPUs without a GELU unit.
-        if cfg.gelu == "exact":
-            self.act = NLGELU()
-        else:
-            self.act = SigmoidGELU(allow_matmul=cfg.allow_matmul, hadamard=cfg.hadamard)
+        # "tanh" and "sigmoid" are GELU approximations for NPUs without erf or without a GELU unit.
+        self.act = surgery_gelu(cfg)
         self.fc2 = nn.Linear(hidden_features, in_features)
         self.drop = nn.Dropout(drop)
+
+    def linear_inputs(self) -> List[LinearInput]:
+        return [LinearInput(self.fc2, self.act)]
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.drop(self.fc2(self.drop(self.act(self.fc1(x)))))
@@ -74,6 +71,9 @@ class SurgeryBlock(nn.Module):
         self.mlp = SurgeryMlp(dim, int(dim * mlp_ratio), cfg, drop=drop)
         self.drop_path = RoutingDropPath(drop_path)
         self.residual_contract = AffineContract.stacked(1.0, 1.0)
+
+    def linear_inputs(self) -> List[LinearInput]:
+        return [LinearInput(self.attn.qkv, self.norm1), LinearInput(self.mlp.fc1, self.norm2)]
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         a, b = RoutingBroadcastTensors(x, self.drop_path(self.attn(self.norm1(x))))
@@ -135,6 +135,12 @@ class DeiTTinySurgeryModel(nn.Module):
         if isinstance(self.head, nn.Linear):
             nn.init.trunc_normal_(self.head.weight, std=0.02)
             nn.init.zeros_(self.head.bias)
+
+    def softmax_head(self) -> Optional[nn.Linear]:
+        return self.head if isinstance(self.head, nn.Linear) else None
+
+    def linear_inputs(self) -> List[LinearInput]:
+        return [LinearInput(self.head, self.fc_norm)] if isinstance(self.head, nn.Linear) else []
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.patch_embed(x)

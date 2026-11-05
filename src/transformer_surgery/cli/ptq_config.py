@@ -23,6 +23,7 @@ class PTQSurgeryConfig(AdapterRunConfig):
     wrap_matmul: bool = False
     include_names: List[str] = field(default_factory=list)
     exclude_names: List[str] = field(default_factory=list)
+    float_ops: List[str] = field(default_factory=list)
     weight_bits: int = 8
     activation_bits: int = 8
     compiled_affine_input_bits: Optional[int] = None
@@ -30,8 +31,15 @@ class PTQSurgeryConfig(AdapterRunConfig):
     per_output_channel: bool = True
     quantize_output: bool = False
     output_bits: Optional[int] = None
+    biased_activations: bool = False
+    quantize_embeddings: bool = False
+    output_clip_range: Optional[float] = None
     brent_scaling: bool = False
     brent_sites: List[BrentSite] = field(default_factory=lambda: list(get_args(BrentSite)))
+    fold_qk_balance: bool = False
+    fold_linear_split_alpha: Optional[float] = None
+    per_layer_ops: List[str] = field(default_factory=lambda: ["*"])
+    fold_calibration_batches: Optional[int] = 16
     calibration_seed: Optional[int] = 0
     dequant_var_eps: float = 1e-8
     top_k: Optional[int] = None
@@ -52,6 +60,11 @@ FIELD_HELP_PTQ: Dict[str, str] = {
     "output": "PTQ checkpoint output path.",
     "include_names": "Only wrap nodes whose module name contains one of these substrings.",
     "exclude_names": "Skip nodes whose module name contains one of these substrings.",
+    "float_ops": (
+        "Ops that stay in float (fp16/bf16 on the target): a node is left unquantized when an entry equals its class "
+        "name, the class name of an enclosing op, or a component of its module path, e.g. RewrittenLayerNorm, "
+        "residual_contract, dense_4h_to_h."
+    ),
     "activation_bits": "Input-code width of the Linear/Conv2d nodes of the source model.",
     "compiled_affine_input_bits": (
         "Input-code width of the fixed affine nodes (AffineScale, AffineScaleBias, AffineFixedMix, AffineContract "
@@ -71,12 +84,50 @@ FIELD_HELP_PTQ: Dict[str, str] = {
         "The surgery checkpoint is unchanged."
     ),
     "output_bits": "Input-code width of the output identity (quantize_output). Falls back to activation_bits.",
+    "biased_activations": (
+        "Biased (asymmetric, zero-point) activation codes: every quantized input covers its calibrated [min, max] with "
+        "2^bits levels instead of [-max|x|, max|x|] with 2^bits - 1 (the asymmetric per-layer quantization of NPUs such "
+        "as RK3588). Pythia-70M RK plan: +0.031 -> +0.028 NLL. Weights stay symmetric."
+    ),
+    "quantize_embeddings": (
+        "Quantize every nn.Embedding table of the PTQ model to weight_bits with one scale per row (a lookup, so each row "
+        "keeps its own scale; unless named in exclude_names or float_ops). The float reference keeps its tables. "
+        "Pythia-70M: +0.002 NLL."
+    ),
+    "output_clip_range": (
+        "With quantize_output: biased codes for the model output over [max - R, max], max the calibrated output "
+        "maximum; values below clip to max - R (a Conv+Clip fusion). Language-model logits: one symmetric 8-bit scale "
+        "costs Pythia-70M +1.18 NLL, R = 160 costs +0.015 (the tail below the top logits carries no probability "
+        "mass). null keeps the output's scale like every other input."
+    ),
     "brent_scaling": (
         "Fold Brent's operand scaling into the norm-expansion products (strict Mix and LayerNorm): a -> lam a, "
         "b -> b / lam with lam^2 = max|b| / max|a| from a first range pass, rounded to a power of two so the folded "
         "coefficients stay exact in bf16; the ranges are then measured again."
     ),
     "brent_sites": "Product sites folded by brent_scaling: any of 'mix' (value mix) and 'layernorm' (u * inv_std).",
+    "fold_qk_balance": (
+        "Before calibration, scale q by alpha_d and k by 1/alpha_d in every head dimension, alpha_d = sqrt(max|k_d| / "
+        "max|q_d|) (one per RoPE pair), folded into the query and key rows. Scores are unchanged; q and k get equal "
+        "per-dimension ranges under one int8 scale (Pythia-70M int8 attention core +0.120 -> +0.007 NLL). No effect "
+        "in bf16 or fp16."
+    ),
+    "fold_linear_split_alpha": (
+        "Before calibration, the Linear input split (SmoothQuant) with this strength on every Linear input the ops "
+        "declare: s_c = max|X_c|^alpha / max|W_:,c|^(1-alpha) per input channel; the Linear input columns are multiplied "
+        "by s and the producer's output divided by it (LayerNorm gamma/beta, attention v rows, Linear output rows; a "
+        "nonlinear producer in per_layer_ops gets a fixed per-channel output scale that stays in float). Outputs are "
+        "unchanged; the input channels get balanced ranges for one per-tensor activation scale. null turns it off "
+        "(Pythia-70M: 0.8)."
+    ),
+    "per_layer_ops": (
+        "Ops (class or attribute names, '*' for all) whose output quantizer on the target cannot scale per channel. "
+        "Where the Linear input split meets a nonlinear producer in this list, it adds a per-channel output scale to "
+        "the producer; other nonlinear producers are left to a per-channel output quantizer."
+    ),
+    "fold_calibration_batches": (
+        "Training batches for the q/k balance and Linear input split statistics; JSON null uses all."
+    ),
     "calibration_seed": (
         "Seed set before the loaders are built, so PTQ calibration repeats; JSON null leaves it unseeded."
     ),

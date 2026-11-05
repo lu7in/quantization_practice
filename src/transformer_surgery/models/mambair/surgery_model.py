@@ -18,7 +18,7 @@ is defined but never called, so it is left untouched.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Tuple
+from typing import TYPE_CHECKING, List, Tuple
 
 import torch
 import torch.nn as nn
@@ -27,7 +27,9 @@ import torch.nn.functional as F
 from transformer_surgery.models.mambair.arch import WindowAttention, build_mambair_lightsr
 from transformer_surgery.ops import (
     AffineMean,
+    LinearInput,
     PairwiseDotBySquare,
+    QKVProjection,
     RoutingExpand,
     SparseTailAttention,
     graph_options,
@@ -67,6 +69,9 @@ class SurgeryWindowAttention(SparseTailAttention):
             self.key_mean = AffineMean(dim=-2, keepdim=True)
         elif self.use_surgery_softmax:
             self._init_sparse_tail(seq_len, cfg)
+
+    def linear_inputs(self) -> List[LinearInput]:
+        return [LinearInput(self.proj, self)]
 
     def forward(self, qkv: torch.Tensor, rpi: torch.Tensor, mask=None) -> torch.Tensor:
         b_, n, c3 = qkv.shape
@@ -111,6 +116,35 @@ class MambaIRLightSurgeryModel(nn.Module):
             for name, ln in list(self.net.named_modules()):
                 if isinstance(ln, nn.LayerNorm):
                     self.net.set_submodule(name, surgery_layer_norm(ln.normalized_shape[0], cfg))
+
+    def _attentive_layers(self) -> List[Tuple[nn.Module, SurgeryWindowAttention]]:
+        """(AttentiveLayer, its window attention): the reference layer holds wqkv, norm1-4 and the two GatedMLPs."""
+        return [
+            (self.net.get_submodule(name.rsplit(".", 1)[0]), m)
+            for name, m in self.net.named_modules()
+            if isinstance(m, SurgeryWindowAttention)
+        ]
+
+    def qkv_projections(self) -> List[QKVProjection]:
+        # The window attention reads q, k and v from its AttentiveLayer's fused wqkv, laid out [3, H, D].
+        return [
+            QKVProjection.fused(attn, layer.wqkv, attn.num_heads, layer.wqkv.out_features // 3 // attn.num_heads,
+                                heads_first=False)
+            for layer, attn in self._attentive_layers()
+        ]
+
+    def linear_inputs(self) -> List[LinearInput]:
+        # norm3 feeds the state-space branch, not a Linear; each GatedMLP's fc2 reads its gate.
+        edges = []
+        for layer, _attn in self._attentive_layers():
+            edges += [
+                LinearInput(layer.wqkv, layer.norm1),
+                LinearInput(layer.convffn1.fc1, layer.norm2),
+                LinearInput(layer.convffn2.fc1, layer.norm4),
+                LinearInput(layer.convffn1.fc2, layer.convffn1.sg),
+                LinearInput(layer.convffn2.fc2, layer.convffn2.sg),
+            ]
+        return edges
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.net(x)

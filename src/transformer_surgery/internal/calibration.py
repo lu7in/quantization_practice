@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+import math
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Callable, Dict, FrozenSet, Iterator, List, Literal, Optional, Sequence, Tuple
@@ -37,6 +38,7 @@ from transformer_surgery.ops import (
     OutputIdentity,
     RewrittenLayerNorm,
     ptq_check_fp32,
+    ptq_biased_code_range,
     ptq_quantize_proxy,
     ptq_signed_qrange,
 )
@@ -460,16 +462,22 @@ def ptq_activation_bits(kind: PTQKind, cfg: "PTQSurgeryConfig") -> int:
 
 @dataclass
 class PTQAffineFitStats:
-    """Moments of the least-squares fit ``out ~ scale * acc + bias`` per channel."""
+    """Moments of the least-squares fit ``out ~ scale * acc + bias`` per channel over the finite pairs (entries of an
+    additive -inf mask are left out)."""
 
     count: int = 0
     sums: Optional[List[torch.Tensor]] = None  # sum x, sum y, sum x^2, sum xy
+    valid: Optional[torch.Tensor] = None  # finite pairs per channel (float64)
 
     def _add(self, x: torch.Tensor, y: torch.Tensor) -> None:
+        finite = torch.isfinite(x) & torch.isfinite(y)
+        x, y = torch.where(finite, x, torch.zeros_like(x)), torch.where(finite, y, torch.zeros_like(y))
         # One full-size product at a time: each is summed before the next is formed.
         moments = [x.sum(dim=0), y.sum(dim=0), (x * x).sum(dim=0), (x * y).sum(dim=0)]
         moments = [m.to(dtype=torch.float32, device="cpu") for m in moments]
         self.sums = moments if self.sums is None else [a + b for a, b in zip(self.sums, moments)]
+        valid = finite.sum(dim=0).to(dtype=torch.float64, device="cpu")
+        self.valid = valid if self.valid is None else self.valid + valid
         self.count += int(x.shape[0])
 
     def update(self, acc: torch.Tensor, out: torch.Tensor, *, channel_axis: Optional[int]) -> None:
@@ -486,7 +494,7 @@ class PTQAffineFitStats:
         if self.count <= 0 or self.sums is None:
             return torch.tensor(1.0), torch.tensor(0.0)
         sum_x, sum_y, sum_x2, sum_xy = self.sums
-        n = float(self.count)
+        n = self.valid.clamp_min(1.0).float()
         mx, my = sum_x / n, sum_y / n
         var = sum_x2 / n - mx * mx
         cov = sum_xy / n - mx * my
@@ -499,10 +507,12 @@ class PTQAffineFitStats:
 
 @dataclass
 class PTQBiasFitStats:
-    """Mean residual ``out - out_scale * acc`` per channel (Linear/Conv2d with an analytical output scale)."""
+    """Mean residual ``out - out_scale * acc`` per channel (Linear/Conv2d with an analytical output scale) over the
+    finite residuals."""
 
     count: int = 0
     residual_sum: Optional[torch.Tensor] = None
+    valid: Optional[torch.Tensor] = None  # finite residuals per channel (float64)
 
     def update(
         self, acc: torch.Tensor, out: torch.Tensor, out_scale: torch.Tensor, *, channel_axis: Optional[int]
@@ -514,20 +524,27 @@ class PTQBiasFitStats:
         axis = _channel_axis(acc, out, channel_axis)
         if axis is None:
             residual = out_fp - out_scale.reshape(()) * acc_fp
-            total, count = residual.sum().reshape(()), residual.numel()
+            finite = torch.isfinite(residual)
+            residual = torch.where(finite, residual, torch.zeros_like(residual))
+            total, valid, count = residual.sum().reshape(()), finite.sum().reshape(()), residual.numel()
         else:
             residual = out_fp - _broadcast_axis(out_scale, acc_fp, axis) * acc_fp
+            finite = torch.isfinite(residual)
+            residual = torch.where(finite, residual, torch.zeros_like(residual))
             reduce_dims = tuple(i for i in range(residual.ndim) if i != axis)
             total = residual.sum(dim=reduce_dims) if reduce_dims else residual
+            valid = finite.sum(dim=reduce_dims) if reduce_dims else finite
             count = residual.numel() // residual.shape[axis]
         total = total.to(dtype=torch.float32, device="cpu")
+        valid = valid.to(dtype=torch.float64, device="cpu")
         self.residual_sum = total if self.residual_sum is None else self.residual_sum + total
+        self.valid = valid if self.valid is None else self.valid + valid
         self.count += int(count)
 
     def bias(self) -> torch.Tensor:
         if self.count <= 0 or self.residual_sum is None:
             return torch.tensor(0.0)
-        return (self.residual_sum / float(self.count)).float()
+        return (self.residual_sum / self.valid.clamp_min(1.0).float()).float()
 
 
 def _channel_axis(acc: torch.Tensor, out: torch.Tensor, channel_axis: Optional[int]) -> Optional[int]:
@@ -546,6 +563,9 @@ class PTQNodeStats:
     kind: PTQKind
     input_arity: int = 0
     input_max_abs: List[torch.Tensor] = field(default_factory=list)
+    # Signed range of each input over its finite entries (biased codes).
+    input_min: List[torch.Tensor] = field(default_factory=list)
+    input_max: List[torch.Tensor] = field(default_factory=list)
     output_rank: int = 0
     output_channel_axis: Optional[int] = None
     examples_total: int = 0
@@ -559,10 +579,16 @@ class PTQNodeStats:
         if self.input_arity == 0:
             self.input_arity = len(inputs)
             self.input_max_abs = [torch.tensor(0.0) for _ in inputs]
+            self.input_min = [torch.tensor(math.inf) for _ in inputs]
+            self.input_max = [torch.tensor(-math.inf) for _ in inputs]
         if len(inputs) != self.input_arity:
             raise ValueError(f"Input arity changed during PTQ calibration for node {self.name}")
         for i, tensor in enumerate(inputs):
-            self.input_max_abs[i] = torch.maximum(self.input_max_abs[i], tensor.detach().float().abs().max().cpu())
+            t = tensor.detach().float()
+            finite = torch.isfinite(t)  # masks excluded
+            self.input_max_abs[i] = torch.maximum(self.input_max_abs[i], torch.where(finite, t.abs(), 0.0).max().cpu())
+            self.input_min[i] = torch.minimum(self.input_min[i], torch.where(finite, t, math.inf).min().cpu())
+            self.input_max[i] = torch.maximum(self.input_max[i], torch.where(finite, t, -math.inf).max().cpu())
         self.output_rank = output.ndim
         self.output_channel_axis = _default_output_channel_axis(self.kind, output)
         self.examples_total += 1 if output.ndim == 0 else int(output.shape[0])
@@ -581,6 +607,8 @@ class PTQNodeSetup:
     input_scale: torch.Tensor
     weight_scale: torch.Tensor
     q_weight: Optional[torch.Tensor]
+    # Biased codes: [inputs, 2] integer code range per input (``ops.ptq_biased_code_range``); None for signed codes.
+    input_code_range: Optional[torch.Tensor] = None
 
     @property
     def per_channel_output_affine(self) -> bool:
@@ -708,7 +736,12 @@ def _observe_ptq_dequant_fp32(
     """Quantized accumulation of one node in fp32 (autocast off) on the inputs of the float reference, fitted against
     the reference output; the reference itself runs in its surgery dtype."""
     ptq_check_fp32(f"{stats.name} calibration input", *inputs)
-    q_inputs = [ptq_quantize_proxy(inp, setup.input_scale[i], setup.activation_bits) for i, inp in enumerate(inputs)]
+    ranges = setup.input_code_range
+    q_inputs = [
+        ptq_quantize_proxy(inp, setup.input_scale[i], setup.activation_bits,
+                           None if ranges is None else (float(ranges[i, 0]), float(ranges[i, 1])))
+        for i, inp in enumerate(inputs)
+    ]
     q_weight = None if setup.q_weight is None else setup.q_weight.to(device=output.device)
     if getattr(module, "ptq_dequantized_inputs", False):
         # Several inputs on different grids (AffineCombine): rescale each code by its own input scale before the sum.
@@ -716,7 +749,8 @@ def _observe_ptq_dequant_fp32(
     else:
         # Integer codes times integer weight codes: the sum of absolute products bounds every partial sum.
         abs_weight = None if q_weight is None else q_weight.abs()
-        bound = float(_accumulator_forward(module, setup.kind, abs_weight, [q.abs() for q in q_inputs]).max())
+        sums = _accumulator_forward(module, setup.kind, abs_weight, [q.abs() for q in q_inputs])
+        bound = float(torch.where(torch.isfinite(sums), sums, torch.zeros_like(sums)).max())  # masked sums excluded
         stats.integer_sum_bound = max(bound, stats.integer_sum_bound or 0.0)
     acc = _accumulator_forward(module, setup.kind, q_weight, q_inputs)
     ptq_check_fp32(f"{stats.name} calibration accumulation", acc)
@@ -745,6 +779,19 @@ def build_ptq_node_setup(name: str, module: nn.Module, stats: PTQNodeStats, cfg:
             weight_axis = 0 if kind in PTQ_LINEAR_KINDS and cfg.per_output_channel else None
             weight_scale = _symmetric_scale(weight_fp, cfg.weight_bits, axis=weight_axis)
             q_weight = ptq_quantize_proxy(weight_fp, weight_scale, cfg.weight_bits).cpu()
+    input_scale, code_range = _input_scales(stats, act_bits), None
+    clip = cfg.output_clip_range if kind == "output_identity" else None
+    if cfg.biased_activations or clip is not None:
+        # Biased codes over [min, max] of each input; the model output with a clip range keeps [max - R, max].
+        scales, ranges = [], []
+        for lo, hi in zip(stats.input_min, stats.input_max):
+            lo, hi = float(lo), float(hi)
+            if clip is not None:
+                lo = max(lo, hi - float(clip))
+            scale, (cmin, cmax) = ptq_biased_code_range(lo, hi, act_bits)
+            scales.append(scale)
+            ranges.append([cmin, cmax])
+        input_scale, code_range = torch.tensor(scales), torch.tensor(ranges)
     return PTQNodeSetup(
         name=name,
         kind=kind,
@@ -754,9 +801,10 @@ def build_ptq_node_setup(name: str, module: nn.Module, stats: PTQNodeStats, cfg:
         output_rank=stats.output_rank,
         per_output_channel_weights_config=bool(cfg.per_output_channel),
         per_output_channel_weights_effective=weight_axis is not None,
-        input_scale=_input_scales(stats, act_bits),
+        input_scale=input_scale,
         weight_scale=weight_scale.float().cpu(),
         q_weight=q_weight,
+        input_code_range=code_range,
     )
 
 
@@ -777,6 +825,12 @@ def build_ptq_wrapper(
         out_scale = _linear_conv_out_scale(setup.input_scale, setup.weight_scale)
         out_bias = stats.bias_fit.bias()
         out_scale_mode: OutScaleMode = "analytical_s_in_times_s_w"
+    elif setup.kind == "output_identity" and setup.input_code_range is not None:
+        # Biased (possibly clipped) output codes: code 0 is the value 0, so the map is s_in * s_w exactly; a fit would
+        # bend toward the clipped tail.
+        out_scale = _linear_conv_out_scale(setup.input_scale, setup.weight_scale)
+        out_bias = torch.zeros(())
+        out_scale_mode = "analytical_s_in_times_s_w"
     else:
         out_scale, out_bias = stats.affine_fit.fit(float(dequant_var_eps))
         out_scale_mode = "ols_affine"
@@ -797,6 +851,7 @@ def build_ptq_wrapper(
         out_bias=out_bias,
         skip_out_scale=skip_out_scale,
         out_bcast_shape=out_bcast_shape,
+        input_code_range=setup.input_code_range,
     ).to(device=device)
     reload_config = PTQReloadConfig(
         name=setup.name,
@@ -835,7 +890,11 @@ def _wrapper_metadata(
         per_channel_output_affine=setup.per_channel_output_affine,
         output_channel_axis=setup.output_channel_axis,
         input_scale=_values(setup.input_scale),
-        input_zero_point=[0.0] * setup.input_scale.numel(),
+        input_zero_point=(
+            [0.0] * setup.input_scale.numel()
+            if setup.input_code_range is None
+            else [-float(c) for c in setup.input_code_range[:, 0]]
+        ),
         weight_scale=_values(setup.weight_scale),
         weight_zero_point=[0.0] * setup.weight_scale.numel(),
         out_scale_mode=out_scale_mode,
@@ -865,6 +924,9 @@ def ptq_wrapper_from_reload_config(config: PTQReloadConfig, module: nn.Module) -
         out_bias=torch.zeros(shapes["out_bias"]),
         skip_out_scale=config.skip_out_scale,
         out_bcast_shape=None if config.out_bcast_shape is None else tuple(config.out_bcast_shape),
+        input_code_range=(
+            torch.zeros(shapes["quantizer.input_code_range"]) if "quantizer.input_code_range" in shapes else None
+        ),
     )
 
 

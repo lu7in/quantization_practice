@@ -149,7 +149,7 @@ def surgery(cfg: "SurgeryConfig") -> None:
     model = adapter.build_surgery_model(cfg).to(device=device, dtype=torch.float32)
     mapping = adapter.copy_reference_weights(model, adapter.load_reference_checkpoint(reference_path).float())
     adapter.freeze_surgery_parameters(model)
-    transforms = apply_weight_transforms(model, adapter, train_loader, cfg)
+    transforms = apply_weight_transforms(model, train_loader, cfg)
     if transforms is not None:
         log_weight_transforms(transforms)
     model = model.to(dtype=dtype)

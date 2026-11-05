@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 import os
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from typing import Any, Dict, Mapping, Optional, Tuple
 
 import torch
 import torch.nn as nn
@@ -19,7 +19,6 @@ from torch.utils.data import DataLoader
 
 from transformer_surgery.cli.surgery_config import SurgeryConfig
 from transformer_surgery.internal.util import get_device, get_surgery_dtype, maybe_surgery_cuda_autocast
-from transformer_surgery.internal.weight_transforms import KeyProjection, key_rows
 from transformer_surgery.models.adapters import SurgeryModelAdapter
 
 
@@ -68,18 +67,6 @@ class MambaIRLightSRAdapter(SurgeryModelAdapter):
     def reference_key(self, key: str) -> str:
         # The student wraps the reference network as ``net``.
         return super().reference_key(key.removeprefix("net."))
-
-    def key_projections(self, model: nn.Module) -> List[KeyProjection]:
-        # The window attention reads its keys from its AttentiveLayer's fused ``wqkv``, laid out [3, H, D].
-        from transformer_surgery.models.mambair.surgery_model import SurgeryWindowAttention
-
-        out = []
-        for name, m in model.named_modules():
-            if isinstance(m, SurgeryWindowAttention) and not m.uniform:
-                linear = model.get_submodule(name.rsplit(".", 1)[0]).wqkv
-                head_dim = linear.out_features // 3 // m.num_heads
-                out.append(KeyProjection(m.dot, linear, key_rows(m.num_heads, head_dim, heads_first=False)))
-        return out
 
     # -- SR task hooks (override classification defaults) -----------------------------------
 
