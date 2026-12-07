@@ -42,6 +42,8 @@ class GDNSQQuantizer(nn.Module):
         self.hard_bits: int | None = None
         self.audit_range: tuple[torch.Tensor, torch.Tensor] | None = None
         self.audit = False
+        self.audit_levels = False
+        self.observed_levels: torch.Tensor | None = None
         self.channels = channels
 
     def _minmax(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
@@ -64,6 +66,27 @@ class GDNSQQuantizer(nn.Module):
     def bit_width(self) -> torch.Tensor:
         return F.softplus((self.log_span - self.log_scale) * math.log(2.0)) / math.log(2.0)
 
+    def _observe_codes(self, codes: torch.Tensor) -> None:
+        lo, hi = self._minmax(codes)
+        if self.audit_range is not None:
+            prev_lo, prev_hi = self.audit_range
+            lo, hi = torch.minimum(lo, prev_lo), torch.maximum(hi, prev_hi)
+        self.audit_range = lo, hi
+        if not self.audit_levels or self.hard_bits is None:
+            return
+        levels = 2**self.hard_bits
+        if self.channels is None:
+            occupied = torch.histc(codes, bins=levels, min=0, max=levels - 1) > 0
+            if self.observed_levels is not None:
+                occupied = occupied | self.observed_levels
+        else:
+            # The weight tensor is fixed across inference batches.
+            if self.observed_levels is not None:
+                return
+            occupied = codes.new_zeros((self.channels, levels), dtype=torch.bool)
+            occupied.scatter_(1, codes.to(torch.long), True)
+        self.observed_levels = occupied
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         if self.calibrating:
             lo, hi = self._minmax(x.detach())
@@ -83,11 +106,7 @@ class GDNSQQuantizer(nn.Module):
         if self.hard_bits is not None:
             codes = codes.clamp_max(limit)
         if self.audit:
-            lo, hi = self._minmax(codes)
-            if self.audit_range is not None:
-                prev_lo, prev_hi = self.audit_range
-                lo, hi = torch.minimum(lo, prev_lo), torch.maximum(hi, prev_hi)
-            self.audit_range = lo, hi
+            self._observe_codes(codes)
         if torch.is_grad_enabled() and self.hard_bits is None:
             rounded = clipped + _RoundingNoise.apply(codes, coordinate, scale)
         else:

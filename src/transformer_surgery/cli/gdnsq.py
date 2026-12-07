@@ -189,7 +189,7 @@ def load_gdnsq_checkpoint(path: str | Path) -> tuple[nn.Module, dict[str, GDNSQQ
     return model.eval(), quantizers, cfg
 
 
-def _audit_codes(quantizers: dict[str, GDNSQQuantizer]) -> dict[str, dict]:
+def audit_codes(quantizers: dict[str, GDNSQQuantizer]) -> dict[str, dict]:
     report = {}
     for name, quantizer in quantizers.items():
         if quantizer.audit_range is None or quantizer.hard_bits is None:
@@ -198,12 +198,17 @@ def _audit_codes(quantizers: dict[str, GDNSQQuantizer]) -> dict[str, dict]:
         code_min, code_max = int(lo.min()), int(hi.max())
         if code_min < 0 or code_max >= 2**quantizer.hard_bits:
             raise RuntimeError(f"{name} emitted codes outside its {quantizer.hard_bits}-bit grid")
-        report[name] = {
+        entry = {
             "target_bits": quantizer.hard_bits,
             "code_min": code_min,
             "code_max": code_max,
             "estimated_bits_max_before_hardening": float(quantizer.bit_width().detach().max()),
         }
+        if quantizer.observed_levels is not None:
+            counts = quantizer.observed_levels.sum(dim=-1)
+            entry["observed_levels_per_grid_min"] = int(counts.min())
+            entry["observed_levels_per_grid_max"] = int(counts.max())
+        report[name] = entry
     return report
 
 
@@ -245,7 +250,7 @@ def run_gdnsq(cfg: GDNSQConfig) -> None:
         accuracy, loss, _ = adapter.evaluate(reloaded, validation, cfg)
         if not math.isfinite(loss):
             raise RuntimeError("GDNSQ validation produced a non-finite loss")
-        codes = _audit_codes(audited)
+        codes = audit_codes(audited)
         temporary.replace(output)
 
     meta_path = metadata_path_for_checkpoint(output)

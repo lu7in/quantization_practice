@@ -40,5 +40,40 @@ cross-checked against the quantizer, min–max observer, potential loss, and W4A
 configuration in the public MHAQ revision.
 [GDNSQ preprint](https://arxiv.org/html/2508.14004v1#S2) · [MHAQ revision](https://github.com/aifoundry-org/MHAQ/tree/7be72aad747ff32306d12be18d39b3a2593f3fbb)
 
-The repository's existing uniform W8A8 PTQ is a separate control for the comparison
-on the same underlying FP16 checkpoint. [PTQ documentation](ptq.md)
+## Official test comparison
+
+Build the PTQ controls and the two mixed-precision GDNSQ checkpoints from the
+same prepared FP16 checkpoint. The PTQ configs target the same internal
+projections, MLP linears and QK/PV products as GDNSQ. PTQ observes the gathered
+V operand at the PV product and calibrates on all of `trainval`. GDNSQ
+quantizes V before gathering and reserves part of `trainval` for validation.
+[PTQ documentation](ptq.md)
+
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+& $python -m transformer_surgery.cli.ptq --config configs/ptq/deit_pet_fp16_w8a8.json
+& $python -m transformer_surgery.cli.ptq --config configs/ptq/deit_pet_fp16_w4a4.json
+& $python -m transformer_surgery.cli.gdnsq --weight-bits 4 --activation-bits 8 --output artifacts/checkpoints/ts_gdnsq_pet_w4a8.pt
+& $python -m transformer_surgery.cli.gdnsq --weight-bits 8 --activation-bits 4 --output artifacts/checkpoints/ts_gdnsq_pet_w8a4.pt
+& $python scripts/evaluate_deit_pet_quantization.py
+```
+
+The comparison evaluates all checkpoints on the same 3,669 test images with
+the Pet evaluation transforms and float32 cross-entropy. Its JSON records
+Top-1, loss, change in Top-1 from FP16, the realized code range for each
+quantizer and the observed number of occupied GDNSQ levels per grid.
+
+| Mode | Test Top-1 | Cross-entropy | Top-1 change vs FP16 |
+| --- | ---: | ---: | ---: |
+| FP16 | 90.4061% | 0.349347 | 0.00 pp |
+| PTQ W8A8 | 89.8337% | 0.366624 | −0.57 pp |
+| PTQ W4A4 | 3.5705% | 3.965390 | −86.84 pp |
+| GDNSQ W4A4 | 59.3350% | 1.401548 | −31.07 pp |
+| GDNSQ W4A8 | 65.4129% | 1.110539 | −24.99 pp |
+| GDNSQ W8A4 | 64.9768% | 1.102575 | −25.43 pp |
+
+All three GDNSQ runs used 1,200 steps of bit-width convergence and 300
+steps of learning-rate decay. At four bits, GDNSQ used codes 0–15 for both
+weights and activations, with 1–16 occupied levels per weight channel and
+7–16 per activation grid on the test split. PTQ W4A4 used weight codes
+−7 to 7 and activation codes −8 to 7.

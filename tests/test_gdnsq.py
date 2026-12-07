@@ -35,9 +35,24 @@ class GDNSQQuantizerTests(unittest.TestCase):
 
         quantizer.hard_bits = 4
         quantizer.audit = True
+        quantizer.audit_levels = True
         with torch.no_grad():
             values = quantizer(observed)
         lo, hi = quantizer.audit_range
         torch.testing.assert_close(lo, torch.zeros(2, 1))
         torch.testing.assert_close(hi, torch.full((2, 1), 15.0))
         torch.testing.assert_close(values[:, [0, 2]], observed[:, [0, 2]])
+        self.assertEqual(quantizer.observed_levels.sum(dim=-1).tolist(), [3, 3])
+
+    def test_activation_audit_unions_occupied_codes_across_batches(self) -> None:
+        quantizer = GDNSQQuantizer()
+        quantizer.calibrating = True
+        quantizer(torch.tensor([0.0, 15.0]))
+        quantizer.finish_calibration(4)
+        quantizer.hard_bits = 4
+        quantizer.audit = True
+        quantizer.audit_levels = True
+        with torch.no_grad():
+            quantizer(torch.tensor([0.0, 5.0, 15.0]))
+            quantizer(torch.tensor([5.0, 8.0, 15.0]))
+        self.assertEqual(quantizer.observed_levels.nonzero().flatten().tolist(), [0, 5, 8, 15])

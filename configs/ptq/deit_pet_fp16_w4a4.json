@@ -1,0 +1,18 @@
+{
+  "fp_checkpoint": "artifacts/checkpoints/ts_surgery_topk64_fast_fp16.pt",
+  "output": "artifacts/checkpoints/ts_ptq_deit_pet_fp16_w4a4.pt",
+  "batch_size": 16,
+  "workers": 0,
+  "wrap_linear_conv": false,
+  "include_names": [
+    ".attn.qkv",
+    ".attn.proj",
+    ".mlp.fc1",
+    ".mlp.fc2",
+    ".attn.dot.qk_matmul",
+    ".attn.sparse_mix.pv_matmul"
+  ],
+  "weight_bits": 4,
+  "activation_bits": 4,
+  "calibration_seed": 0
+}
