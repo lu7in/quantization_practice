@@ -1,0 +1,15 @@
+{
+  "fp_checkpoint": "artifacts/checkpoints/ts_surgery_topk64_fast_fp16.pt",
+  "output": "artifacts/checkpoints/ts_gdnsq_pet_w4a4.pt",
+  "device": "cuda",
+  "batch_size": 4,
+  "workers": 0,
+  "seed": 0,
+  "validation_items": 368,
+  "initial_bits": 10,
+  "weight_bits": 4,
+  "activation_bits": 4,
+  "attention_products": true,
+  "convergence_steps": 1200,
+  "anneal_steps": 300
+}
