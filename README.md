@@ -60,7 +60,7 @@ The Pet dataset is expected under `data/oxford-iiit-pet/`. If missing, the torch
 
 ### MambaIR (optional)
 
-The `mambair_lightsr` adapter compiles MambaIRv2 Light SR (window attention + LayerNorm surgery on DIV2K/Set5). The network definition is the **csguoh/MambaIR** tree already under `mambal/softmax/MambaIR` (imported as `basicsr` — not the PyPI package). `mamba-ssm` is **not** installed from PyPI; use a GitHub release wheel that matches your Python / torch / CUDA / CXX11 ABI.
+The `mambair_lightsr` adapter compiles MambaIRv2 Light SR (window attention + LayerNorm surgery on DIV2K/Set5). Put the **csguoh/MambaIR** repository under `mambal/softmax/MambaIR`. The adapter uses the fused scan when a compatible `mamba-ssm` wheel is installed and the PyTorch scan otherwise. The FP16 ×2 configuration, Windows setup and quantization experiment are documented in [GDNSQ on MambaIR](docs/gdnsq.md#mambairv2-light-2).
 
 ```bash
 # SR Python deps (no mamba-ssm from PyPI)

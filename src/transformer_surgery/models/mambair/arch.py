@@ -1,27 +1,62 @@
-"""MambaIRv2 Light SR architecture — imports from the local MambaIR ``basicsr`` fork.
-
-``MambaIRv2Light`` / ``WindowAttention`` come from ``mambal/softmax/MambaIR`` (csguoh/MambaIR),
-not PyPI ``basicsr``. That tree is put on ``sys.path`` if needed; ``mamba-ssm`` must already
-provide the fused selective-scan CUDA kernel (GitHub release wheel — see README).
-"""
+"""Load the upstream MambaIRv2-Light inference architecture and its scan backend."""
 
 from __future__ import annotations
 
+import importlib.util
 import sys
 from pathlib import Path
+from runpy import run_path
+from types import ModuleType
+from unittest.mock import patch
 
-_MAMBAIR_ROOT = Path(__file__).resolve().parents[4] / "mambal" / "softmax" / "MambaIR"
-if _MAMBAIR_ROOT.is_dir() and str(_MAMBAIR_ROOT) not in sys.path:
-    sys.path.insert(0, str(_MAMBAIR_ROOT))
+from torch.nn.init import trunc_normal_
+from torch.nn.modules.utils import _pair
 
-try:
-    from basicsr.archs.mambairv2light_arch import MambaIRv2Light, WindowAttention
-except ImportError as exc:  # pragma: no cover - optional MambaIR path
-    raise ImportError(
-        "MambaIRv2Light requires the MambaIR basicsr fork under mambal/softmax/MambaIR "
-        "(not PyPI basicsr) plus mamba-ssm with the CUDA selective-scan kernel. "
-        "See README 'MambaIR (optional)'."
-    ) from exc
+_BASICSR = Path(__file__).resolve().parents[4] / "mambal" / "softmax" / "MambaIR" / "basicsr"
+
+
+def _load_architecture() -> tuple[ModuleType, str]:
+    arch_path = _BASICSR / "archs" / "mambairv2light_arch.py"
+    if not arch_path.is_file():
+        raise ImportError("Place the upstream csguoh/MambaIR tree under mambal/softmax/MambaIR")
+    import einops  # Load optional dependency before the scoped upstream imports.
+
+    try:
+        from mamba_ssm.ops import selective_scan_interface as scan
+
+        backend = "mamba_ssm"
+    except (ImportError, OSError):
+        from transformer_surgery.models.mambair.selective_scan import selective_scan_torch
+
+        scan = ModuleType("mamba_ssm.ops.selective_scan_interface")
+        scan.selective_scan_fn = scan.selective_scan_ref = selective_scan_torch
+        backend = "torch"
+
+    # This architecture imports two tensor helpers and the model registry.
+    # Loading those dependencies directly avoids initializing BasicSR training,
+    # dataset registries and unrelated CUDA architectures.
+    helpers = ModuleType("basicsr.archs.arch_util")
+    helpers.to_2tuple = _pair
+    helpers.trunc_normal_ = trunc_normal_
+    registry = ModuleType("basicsr.utils.registry")
+    registry.ARCH_REGISTRY = run_path(str(_BASICSR / "utils" / "registry.py"))["ARCH_REGISTRY"]
+    dependencies = {
+        helpers.__name__: helpers,
+        registry.__name__: registry,
+        "mamba_ssm.ops.selective_scan_interface": scan,
+    }
+    spec = importlib.util.spec_from_file_location("_mambairv2light_upstream", arch_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load the upstream MambaIR architecture from {arch_path}")
+    architecture = importlib.util.module_from_spec(spec)
+    with patch.dict(sys.modules, dependencies):
+        spec.loader.exec_module(architecture)
+    return architecture, backend
+
+
+_architecture, SCAN_BACKEND = _load_architecture()
+MambaIRv2Light = _architecture.MambaIRv2Light
+WindowAttention = _architecture.WindowAttention
 
 
 def build_mambair_lightsr(scale: int) -> MambaIRv2Light:

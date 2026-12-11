@@ -43,6 +43,7 @@ class SurgeryConfig(AdapterRunConfig):
     weight_quant_exclude: List[str] = field(default_factory=list)
     surgery_dtype: str = "bfloat16"
     disable_layernorm_replacement: bool = False
+    layernorm_compute_fp32: bool = False
     disable_attention_surgery: bool = False
     disable_softmax_replacement: bool = False
     allow_matmul: bool = False
@@ -52,6 +53,7 @@ class SurgeryConfig(AdapterRunConfig):
 
 FIELD_HELP_SURGERY: Dict[str, str] = {
     "eps": "LayerNorm epsilon; softmax normalization always uses zero additive epsilon.",
+    "layernorm_compute_fp32": "Compute rewritten LayerNorm in float32 for half-precision inputs.",
     "gibbs_tail_prob_eps": "Initial omitted-tail probability mass; calibration overwrites per-block values.",
     "gibbs_tail_calibration_batches": "Training batches for Gibbs tail mass; JSON null uses the full train loader.",
     "disable_calib_gibbs_tail_prob": "Disable calibration/application of per-block Gibbs omitted-tail probability.",

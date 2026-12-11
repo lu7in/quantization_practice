@@ -1,0 +1,18 @@
+{
+  "model_key": "mambair_lightsr",
+  "scale": 2,
+  "data_dir": "data/mambair_x2_pilot",
+  "sr_download": false,
+  "max_train_items": 16,
+  "patch_size": 32,
+  "batch_size": 1,
+  "workers": 0,
+  "top_k": 256,
+  "gibbs_tail_calibration_batches": 8,
+  "reference_checkpoint": "mambal/softmax/mambairv2_lightSR_x2.pth",
+  "device": "cuda",
+  "surgery_dtype": "float16",
+  "layernorm_compute_fp32": true,
+  "allow_matmul": true,
+  "pre_ft_checkpoint": "artifacts/checkpoints/ts_surgery_mambair_x2_topk256_fast_fp16.pt"
+}

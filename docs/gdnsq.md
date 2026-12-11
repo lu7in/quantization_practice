@@ -77,3 +77,75 @@ steps of learning-rate decay. At four bits, GDNSQ used codes 0–15 for both
 weights and activations, with 1–16 occupied levels per weight channel and
 7–16 per activation grid on the test split. PTQ W4A4 used weight codes
 −7 to 7 and activation codes −8 to 7.
+
+## MambaIRv2-Light ×2
+
+The experiment uses the released Light-SR ×2 weights and the upstream
+architecture at revision `33d7b3460c4665229334cc8de38c7f4c766ed3be`. The
+checkpoint SHA-256 is
+`37090fc319e24d42992533a8ee8f72ec2f649e1054afd783f305db13f080d298`.
+[Architecture](https://github.com/csguoh/MambaIR/tree/33d7b3460c4665229334cc8de38c7f4c766ed3be) · [Released weights](https://huggingface.co/cguoh/MambaIR/blob/e43ef295891f79037e9e2f4d4918fde54ae7791d/MambaIRv2_ckpt/mambairv2_lightSR_x2.pth)
+
+In the local run the prepared model used FP16 weights and activations, with
+FP32 computation inside the rewritten LayerNorm and selective scan. The
+unmodified LayerNorm rewrite in FP16 gave 24.19 dB in a diagnostic run. The
+attention-only rewrite gave 38.27 dB. The final configuration keeps both
+rewrites and computes the normalization in FP32. The PyTorch selective scan
+matches a direct recurrence in numerical output and gradients within test
+tolerance. GDNSQ and the matched PTQ control keep selective scan arithmetic
+in FP32. GDNSQ applies to the 120 internal attention and MLP linears and the
+40 QK/PV products across 20 attentive layers.
+
+This is a limited-data run. It uses 16 official DIV2K ×2 training pairs
+(IDs 0001–0016) and LR patches of 32×32. The GDNSQ seed splits those pairs
+into 12 for calibration and training and four for validation. The PTQ control
+calibrates on all 16. GDNSQ uses L1 distance to the prepared FP16 teacher
+over 400 convergence steps and 100 annealing steps. The final Set5
+comparison uses all five full images and reports mean Y-channel PSNR and
+SSIM with a two-pixel crop over evaluation seeds 0, 1 and 2. The evaluation
+seeds control the upstream stochastic router.
+[DIV2K dataset](https://data.vision.ee.ethz.ch/cvl/DIV2K/) · [Set5 ×2 pairs](https://github.com/JingyunLiang/SwinIR/tree/6545850fbf8df298df73d81f3e8cba638787c8bd/testsets/Set5)
+
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+& $python -m pip install einops scikit-image matplotlib
+New-Item -ItemType Directory -Force -Path mambal/softmax | Out-Null
+git clone https://github.com/csguoh/MambaIR.git mambal/softmax/MambaIR
+git -C mambal/softmax/MambaIR checkout 33d7b3460c4665229334cc8de38c7f4c766ed3be
+curl.exe -fL -o mambal/softmax/mambairv2_lightSR_x2.pth https://huggingface.co/cguoh/MambaIR/resolve/e43ef295891f79037e9e2f4d4918fde54ae7791d/MambaIRv2_ckpt/mambairv2_lightSR_x2.pth
+& $python scripts/fetch_mambair_x2_pilot.py
+& $python -m transformer_surgery.cli.surgery --config configs/surgery/mambair_x2_topk256_fast_fp16.json
+& $python -m transformer_surgery.cli.ptq --config configs/ptq/mambair_x2_fp16_w8a8.json
+& $python -m transformer_surgery.cli.gdnsq_mambair --config configs/gdnsq/mambair_x2_w4a4.json
+& $python scripts/evaluate_mambair_quantization.py --ptq-checkpoint artifacts/checkpoints/ts_ptq_mambair_x2_fp16_w8a8.pt
+```
+
+| Mode | Set5 PSNR | Set5 SSIM | PSNR change vs FP16 |
+| --- | ---: | ---: | ---: |
+| Prepared FP16 | 38.2690 dB | 0.966183 | 0.0000 dB |
+| PTQ W8A8 | 38.2393 dB | 0.966002 | −0.0297 dB |
+| GDNSQ W4A4 | 36.4039 dB | 0.957583 | −1.8651 dB |
+
+On Set5, all 120 weight quantizers and all 200 activation quantizers in
+GDNSQ W4A4 emitted codes in 0–15. Both quantized runs cover the same 160
+operators. The comparison and per-quantizer audit are written to
+`artifacts/metadata/mambair_x2_quantization_set5.json`.
+
+## Coursework figures and block sensitivity
+
+```powershell
+& $python scripts/summarize_deit_coursework.py --mambair-history artifacts/metadata/ts_gdnsq_mambair_x2_w4a4.json
+```
+
+The script writes the training bit-width figures and the DeiT block-level
+ablation in `artifacts/coursework`. On the same 368-image Pet holdout used
+during GDNSQ development, bypassing quantization in one block while keeping
+its trained floating-point tensors had the largest effect for blocks 8
+(+3.53 points) and 1 (+2.99 points), numbered from 1. The full 12-block
+comparison uses the same trained checkpoint and holdout throughout.
+
+For MambaIR the same ablation restores one of the four residual groups at
+a time on the four DIV2K holdout patches. Averaged over evaluation seeds
+0, 1 and 2, group 2 gave +0.52 dB and group 4 gave +0.49 dB relative to
+the fully quantized run on those patches. This is a diagnostic with a
+four-patch sample.

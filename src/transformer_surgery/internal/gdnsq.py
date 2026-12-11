@@ -167,3 +167,32 @@ def prepare_deit_gdnsq(
             attn.dot.qk_matmul = _QuantizedAttentionProduct(attn.dot.qk_matmul)
             attn.sparse_mix = _QuantizedAttentionProduct(attn.sparse_mix)
     return {name: module for name, module in model.named_modules() if isinstance(module, GDNSQQuantizer)}
+
+
+def prepare_mambair_gdnsq(
+    model: nn.Module, *, attention_products: bool, blocks: int | None = None
+) -> dict[str, GDNSQQuantizer]:
+    """Quantize the window attention and gated-MLP linear operands of MambaIR."""
+    layers = model.qkv_projections()
+    chosen = len(layers) if blocks is None else blocks
+    if not 1 <= chosen <= len(layers):
+        raise ValueError("blocks must be between 1 and the number of MambaIR attention layers")
+    layer_paths = {id(module): name for name, module in model.named_modules()}
+    for qkv in layers[:chosen]:
+        attn = qkv.op
+        path = layer_paths[id(attn)].rsplit(".", 1)[0]
+        layer = model.get_submodule(path)
+        for name in ("wqkv", "convffn1.fc1", "convffn1.fc2", "convffn2.fc1", "convffn2.fc2"):
+            layer.set_submodule(name, _QuantizedLinear(layer.get_submodule(name)))
+        attn.proj = _QuantizedLinear(attn.proj)
+        if attention_products:
+            if (
+                not isinstance(attn.dot, PairwiseDotBySquare)
+                or not isinstance(getattr(attn, "sparse_mix", None), SparseWeightedSumBySquare)
+                or not attn.dot.allow_matmul
+                or not attn.sparse_mix.allow_matmul
+            ):
+                raise ValueError("Attention GDNSQ requires the MambaIR fast attention graph")
+            attn.dot.qk_matmul = _QuantizedAttentionProduct(attn.dot.qk_matmul)
+            attn.sparse_mix = _QuantizedAttentionProduct(attn.sparse_mix)
+    return {name: module for name, module in model.named_modules() if isinstance(module, GDNSQQuantizer)}

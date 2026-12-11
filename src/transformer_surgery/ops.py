@@ -535,9 +535,11 @@ class RewrittenLayerNorm(nn.Module):
         allow_matmul: bool = False,
         hadamard: bool = False,
         strict_product: StrictProduct = "norm",
+        compute_fp32: bool = False,
     ) -> None:
         super().__init__()
         self.normalized_shape = (normalized_shape,)
+        self.compute_fp32 = compute_fp32
         self.allow_matmul = allow_matmul
         self.hadamard = check_hadamard(hadamard, allow_matmul=allow_matmul)
         self.strict_product = check_strict_product(strict_product, allow_matmul=allow_matmul, hadamard=self.hadamard)
@@ -560,6 +562,12 @@ class RewrittenLayerNorm(nn.Module):
             self.u_mul_invstd = ElementwiseProduct(hadamard=self.hadamard)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if self.compute_fp32 and x.dtype in (torch.float16, torch.bfloat16):
+            with torch.autocast(x.device.type, enabled=False):
+                return self._normalize(x.float()).to(x.dtype)
+        return self._normalize(x)
+
+    def _normalize(self, x: torch.Tensor) -> torch.Tensor:
         mu = self.mean_u(x)
         _x, _m = RoutingBroadcastTensors(x, mu)
         u = self.u_center_contract(RoutingStack((_x, _m), dim=-1))
@@ -995,6 +1003,7 @@ def surgery_layer_norm(dim: int, cfg: "SurgeryConfig") -> nn.Module:
         allow_matmul=cfg.allow_matmul,
         hadamard=cfg.hadamard,
         strict_product=cfg.strict_product,
+        compute_fp32=cfg.layernorm_compute_fp32,
     )
 
 

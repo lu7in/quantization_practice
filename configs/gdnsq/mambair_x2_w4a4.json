@@ -1,0 +1,20 @@
+{
+  "fp_checkpoint": "artifacts/checkpoints/ts_surgery_mambair_x2_topk256_fast_fp16.pt",
+  "output": "artifacts/checkpoints/ts_gdnsq_mambair_x2_w4a4.pt",
+  "scale": 2,
+  "data_dir": "data/mambair_x2_pilot",
+  "sr_download": false,
+  "max_train_items": 16,
+  "patch_size": 32,
+  "batch_size": 1,
+  "workers": 0,
+  "seed": 0,
+  "validation_items": 4,
+  "initial_bits": 10,
+  "weight_bits": 4,
+  "activation_bits": 4,
+  "convergence_steps": 400,
+  "anneal_steps": 100,
+  "learning_rate": 0.0001,
+  "quantizer_lr": 0.045
+}

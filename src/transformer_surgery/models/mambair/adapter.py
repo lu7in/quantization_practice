@@ -1,9 +1,8 @@
 """Model adapter for MambaIRv2 Light SR (super-resolution regression).
 
-Overrides the task hooks (L1 loss, Y-channel PSNR/SSIM, teacher-L1 matching) so the shared
-``ts-surgery`` / ``ts-distill`` stages run the regression pipeline unchanged. All heavy imports
-(the installed MambaIR ``basicsr`` arch, which needs ``mamba-ssm`` + CUDA) are lazy so this
-adapter can be *registered* on any machine.
+Overrides the task hooks (L1 loss, Y-channel PSNR/SSIM, teacher-L1 matching) so the
+shared surgery and distillation stages run the regression pipeline. The optional
+MambaIR architecture and scan backend are imported on demand.
 """
 
 from __future__ import annotations
@@ -38,6 +37,9 @@ class MambaIRLightSRAdapter(SurgeryModelAdapter):
     key = "mambair_lightsr"
     patient_name = "MambaIRv2-Light"
     dataset_name = "DIV2K/Set5"
+
+    def primary_metric_name(self) -> str:
+        return "psnr"
 
     def build_loaders(self, cfg: Any) -> Tuple[DataLoader, DataLoader]:
         from transformer_surgery.models.mambair.loaders import build_mambair_loaders

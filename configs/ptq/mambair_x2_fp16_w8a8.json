@@ -1,0 +1,26 @@
+{
+  "model_key": "mambair_lightsr",
+  "fp_checkpoint": "artifacts/checkpoints/ts_surgery_mambair_x2_topk256_fast_fp16.pt",
+  "output": "artifacts/checkpoints/ts_ptq_mambair_x2_fp16_w8a8.pt",
+  "scale": 2,
+  "data_dir": "data/mambair_x2_pilot",
+  "sr_download": false,
+  "max_train_items": 16,
+  "patch_size": 32,
+  "batch_size": 1,
+  "workers": 0,
+  "wrap_linear_conv": false,
+  "include_names": [
+    ".wqkv",
+    ".win_mhsa.proj",
+    ".convffn1.fc1",
+    ".convffn1.fc2",
+    ".convffn2.fc1",
+    ".convffn2.fc2",
+    ".win_mhsa.dot.qk_matmul",
+    ".win_mhsa.sparse_mix.pv_matmul"
+  ],
+  "weight_bits": 8,
+  "activation_bits": 8,
+  "calibration_seed": 0
+}
