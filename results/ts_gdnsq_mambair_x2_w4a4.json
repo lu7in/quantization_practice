@@ -1,0 +1,3119 @@
+{
+  "surgery": {
+    "data_dir": "./data",
+    "batch_size": 1,
+    "workers": 0,
+    "randaugment": true,
+    "ra_magnitude": 9,
+    "random_erasing_prob": 0.0,
+    "device": "cuda",
+    "config_json_path": "configs/surgery/mambair_x2_topk256_fast_fp16.json",
+    "model_key": "mambair_lightsr",
+    "reference_checkpoint": "mambal/softmax/mambairv2_lightSR_x2.pth",
+    "context_length": 128,
+    "hf_model_id": "EleutherAI/pythia-70m",
+    "dataset_name": "wikitext",
+    "dataset_config": "wikitext-2-raw-v1",
+    "max_train_tokens": null,
+    "max_val_tokens": null,
+    "scale": 2,
+    "train_hr": null,
+    "train_lr": null,
+    "val_hr": null,
+    "val_lr": null,
+    "patch_size": 32,
+    "train_repeat": 1,
+    "max_train_items": 16,
+    "max_val_items": null,
+    "sr_download": false,
+    "top_k": 256,
+    "eps": 1e-05,
+    "gibbs_tail_prob_eps": 0.0,
+    "gibbs_tail_calibration_batches": 8,
+    "disable_calib_gibbs_tail_prob": false,
+    "use_exact_tail_mass": false,
+    "gelu": "tanh",
+    "hadamard": false,
+    "strict_product": "norm",
+    "support_routing": "topk",
+    "routing_clusters": 32,
+    "routing_calibration_batches": 20,
+    "routing_max_samples": 65536,
+    "routing_kmeans_iters": 30,
+    "routing_seed": 0,
+    "routing_eval_batches": null,
+    "calibration_seed": 0,
+    "fold_key_mean": false,
+    "fold_output_mean": false,
+    "fold_calibration_batches": 16,
+    "weight_bits": null,
+    "weight_quant_exclude": [],
+    "surgery_dtype": "float16",
+    "disable_layernorm_replacement": false,
+    "layernorm_compute_fp32": true,
+    "disable_attention_surgery": false,
+    "disable_softmax_replacement": false,
+    "allow_matmul": true,
+    "pre_ft_checkpoint": "artifacts/checkpoints/ts_surgery_mambair_x2_topk256_fast_fp16.pt",
+    "log_dir": "artifacts/logs",
+    "patient": "MambaIRv2-Light",
+    "dataset": "DIV2K/Set5",
+    "meta_ref": "ts_surgery_mambair_x2_topk256_fast_fp16.json",
+    "mapping": {
+      "net.relative_position_index_SA": "relative_position_index_SA",
+      "net.conv_first.weight": "conv_first.weight",
+      "net.conv_first.bias": "conv_first.bias",
+      "net.patch_embed.norm.affine.weight": "patch_embed.norm.weight",
+      "net.patch_embed.norm.affine.bias": "patch_embed.norm.bias",
+      "net.layers.0.residual_group.layers.0.scale1": "layers.0.residual_group.layers.0.scale1",
+      "net.layers.0.residual_group.layers.0.scale2": "layers.0.residual_group.layers.0.scale2",
+      "net.layers.0.residual_group.layers.0.norm1.affine.weight": "layers.0.residual_group.layers.0.norm1.weight",
+      "net.layers.0.residual_group.layers.0.norm1.affine.bias": "layers.0.residual_group.layers.0.norm1.bias",
+      "net.layers.0.residual_group.layers.0.norm2.affine.weight": "layers.0.residual_group.layers.0.norm2.weight",
+      "net.layers.0.residual_group.layers.0.norm2.affine.bias": "layers.0.residual_group.layers.0.norm2.bias",
+      "net.layers.0.residual_group.layers.0.norm3.affine.weight": "layers.0.residual_group.layers.0.norm3.weight",
+      "net.layers.0.residual_group.layers.0.norm3.affine.bias": "layers.0.residual_group.layers.0.norm3.bias",
+      "net.layers.0.residual_group.layers.0.norm4.affine.weight": "layers.0.residual_group.layers.0.norm4.weight",
+      "net.layers.0.residual_group.layers.0.norm4.affine.bias": "layers.0.residual_group.layers.0.norm4.bias",
+      "net.layers.0.residual_group.layers.0.wqkv.weight": "layers.0.residual_group.layers.0.wqkv.weight",
+      "net.layers.0.residual_group.layers.0.wqkv.bias": "layers.0.residual_group.layers.0.wqkv.bias",
+      "net.layers.0.residual_group.layers.0.win_mhsa.relative_position_bias_table": "layers.0.residual_group.layers.0.win_mhsa.relative_position_bias_table",
+      "net.layers.0.residual_group.layers.0.win_mhsa.proj.weight": "layers.0.residual_group.layers.0.win_mhsa.proj.weight",
+      "net.layers.0.residual_group.layers.0.win_mhsa.proj.bias": "layers.0.residual_group.layers.0.win_mhsa.proj.bias",
+      "net.layers.0.residual_group.layers.0.assm.selectiveScan.x_proj_weight": "layers.0.residual_group.layers.0.assm.selectiveScan.x_proj_weight",
+      "net.layers.0.residual_group.layers.0.assm.selectiveScan.dt_projs_weight": "layers.0.residual_group.layers.0.assm.selectiveScan.dt_projs_weight",
+      "net.layers.0.residual_group.layers.0.assm.selectiveScan.dt_projs_bias": "layers.0.residual_group.layers.0.assm.selectiveScan.dt_projs_bias",
+      "net.layers.0.residual_group.layers.0.assm.selectiveScan.A_logs": "layers.0.residual_group.layers.0.assm.selectiveScan.A_logs",
+      "net.layers.0.residual_group.layers.0.assm.selectiveScan.Ds": "layers.0.residual_group.layers.0.assm.selectiveScan.Ds",
+      "net.layers.0.residual_group.layers.0.assm.out_norm.affine.weight": "layers.0.residual_group.layers.0.assm.out_norm.weight",
+      "net.layers.0.residual_group.layers.0.assm.out_norm.affine.bias": "layers.0.residual_group.layers.0.assm.out_norm.bias",
+      "net.layers.0.residual_group.layers.0.assm.out_proj.weight": "layers.0.residual_group.layers.0.assm.out_proj.weight",
+      "net.layers.0.residual_group.layers.0.assm.out_proj.bias": "layers.0.residual_group.layers.0.assm.out_proj.bias",
+      "net.layers.0.residual_group.layers.0.assm.in_proj.0.weight": "layers.0.residual_group.layers.0.assm.in_proj.0.weight",
+      "net.layers.0.residual_group.layers.0.assm.in_proj.0.bias": "layers.0.residual_group.layers.0.assm.in_proj.0.bias",
+      "net.layers.0.residual_group.layers.0.assm.CPE.0.weight": "layers.0.residual_group.layers.0.assm.CPE.0.weight",
+      "net.layers.0.residual_group.layers.0.assm.CPE.0.bias": "layers.0.residual_group.layers.0.assm.CPE.0.bias",
+      "net.layers.0.residual_group.layers.0.assm.embeddingB.weight": "layers.0.residual_group.layers.0.assm.embeddingB.weight",
+      "net.layers.0.residual_group.layers.0.assm.route.0.weight": "layers.0.residual_group.layers.0.assm.route.0.weight",
+      "net.layers.0.residual_group.layers.0.assm.route.0.bias": "layers.0.residual_group.layers.0.assm.route.0.bias",
+      "net.layers.0.residual_group.layers.0.assm.route.2.weight": "layers.0.residual_group.layers.0.assm.route.2.weight",
+      "net.layers.0.residual_group.layers.0.assm.route.2.bias": "layers.0.residual_group.layers.0.assm.route.2.bias",
+      "net.layers.0.residual_group.layers.0.convffn1.fc1.weight": "layers.0.residual_group.layers.0.convffn1.fc1.weight",
+      "net.layers.0.residual_group.layers.0.convffn1.fc1.bias": "layers.0.residual_group.layers.0.convffn1.fc1.bias",
+      "net.layers.0.residual_group.layers.0.convffn1.sg.norm.affine.weight": "layers.0.residual_group.layers.0.convffn1.sg.norm.weight",
+      "net.layers.0.residual_group.layers.0.convffn1.sg.norm.affine.bias": "layers.0.residual_group.layers.0.convffn1.sg.norm.bias",
+      "net.layers.0.residual_group.layers.0.convffn1.sg.conv.weight": "layers.0.residual_group.layers.0.convffn1.sg.conv.weight",
+      "net.layers.0.residual_group.layers.0.convffn1.sg.conv.bias": "layers.0.residual_group.layers.0.convffn1.sg.conv.bias",
+      "net.layers.0.residual_group.layers.0.convffn1.fc2.weight": "layers.0.residual_group.layers.0.convffn1.fc2.weight",
+      "net.layers.0.residual_group.layers.0.convffn1.fc2.bias": "layers.0.residual_group.layers.0.convffn1.fc2.bias",
+      "net.layers.0.residual_group.layers.0.convffn2.fc1.weight": "layers.0.residual_group.layers.0.convffn2.fc1.weight",
+      "net.layers.0.residual_group.layers.0.convffn2.fc1.bias": "layers.0.residual_group.layers.0.convffn2.fc1.bias",
+      "net.layers.0.residual_group.layers.0.convffn2.sg.norm.affine.weight": "layers.0.residual_group.layers.0.convffn2.sg.norm.weight",
+      "net.layers.0.residual_group.layers.0.convffn2.sg.norm.affine.bias": "layers.0.residual_group.layers.0.convffn2.sg.norm.bias",
+      "net.layers.0.residual_group.layers.0.convffn2.sg.conv.weight": "layers.0.residual_group.layers.0.convffn2.sg.conv.weight",
+      "net.layers.0.residual_group.layers.0.convffn2.sg.conv.bias": "layers.0.residual_group.layers.0.convffn2.sg.conv.bias",
+      "net.layers.0.residual_group.layers.0.convffn2.fc2.weight": "layers.0.residual_group.layers.0.convffn2.fc2.weight",
+      "net.layers.0.residual_group.layers.0.convffn2.fc2.bias": "layers.0.residual_group.layers.0.convffn2.fc2.bias",
+      "net.layers.0.residual_group.layers.0.embeddingA.weight": "layers.0.residual_group.layers.0.embeddingA.weight",
+      "net.layers.0.residual_group.layers.1.scale1": "layers.0.residual_group.layers.1.scale1",
+      "net.layers.0.residual_group.layers.1.scale2": "layers.0.residual_group.layers.1.scale2",
+      "net.layers.0.residual_group.layers.1.norm1.affine.weight": "layers.0.residual_group.layers.1.norm1.weight",
+      "net.layers.0.residual_group.layers.1.norm1.affine.bias": "layers.0.residual_group.layers.1.norm1.bias",
+      "net.layers.0.residual_group.layers.1.norm2.affine.weight": "layers.0.residual_group.layers.1.norm2.weight",
+      "net.layers.0.residual_group.layers.1.norm2.affine.bias": "layers.0.residual_group.layers.1.norm2.bias",
+      "net.layers.0.residual_group.layers.1.norm3.affine.weight": "layers.0.residual_group.layers.1.norm3.weight",
+      "net.layers.0.residual_group.layers.1.norm3.affine.bias": "layers.0.residual_group.layers.1.norm3.bias",
+      "net.layers.0.residual_group.layers.1.norm4.affine.weight": "layers.0.residual_group.layers.1.norm4.weight",
+      "net.layers.0.residual_group.layers.1.norm4.affine.bias": "layers.0.residual_group.layers.1.norm4.bias",
+      "net.layers.0.residual_group.layers.1.wqkv.weight": "layers.0.residual_group.layers.1.wqkv.weight",
+      "net.layers.0.residual_group.layers.1.wqkv.bias": "layers.0.residual_group.layers.1.wqkv.bias",
+      "net.layers.0.residual_group.layers.1.win_mhsa.relative_position_bias_table": "layers.0.residual_group.layers.1.win_mhsa.relative_position_bias_table",
+      "net.layers.0.residual_group.layers.1.win_mhsa.proj.weight": "layers.0.residual_group.layers.1.win_mhsa.proj.weight",
+      "net.layers.0.residual_group.layers.1.win_mhsa.proj.bias": "layers.0.residual_group.layers.1.win_mhsa.proj.bias",
+      "net.layers.0.residual_group.layers.1.assm.selectiveScan.x_proj_weight": "layers.0.residual_group.layers.1.assm.selectiveScan.x_proj_weight",
+      "net.layers.0.residual_group.layers.1.assm.selectiveScan.dt_projs_weight": "layers.0.residual_group.layers.1.assm.selectiveScan.dt_projs_weight",
+      "net.layers.0.residual_group.layers.1.assm.selectiveScan.dt_projs_bias": "layers.0.residual_group.layers.1.assm.selectiveScan.dt_projs_bias",
+      "net.layers.0.residual_group.layers.1.assm.selectiveScan.A_logs": "layers.0.residual_group.layers.1.assm.selectiveScan.A_logs",
+      "net.layers.0.residual_group.layers.1.assm.selectiveScan.Ds": "layers.0.residual_group.layers.1.assm.selectiveScan.Ds",
+      "net.layers.0.residual_group.layers.1.assm.out_norm.affine.weight": "layers.0.residual_group.layers.1.assm.out_norm.weight",
+      "net.layers.0.residual_group.layers.1.assm.out_norm.affine.bias": "layers.0.residual_group.layers.1.assm.out_norm.bias",
+      "net.layers.0.residual_group.layers.1.assm.out_proj.weight": "layers.0.residual_group.layers.1.assm.out_proj.weight",
+      "net.layers.0.residual_group.layers.1.assm.out_proj.bias": "layers.0.residual_group.layers.1.assm.out_proj.bias",
+      "net.layers.0.residual_group.layers.1.assm.in_proj.0.weight": "layers.0.residual_group.layers.1.assm.in_proj.0.weight",
+      "net.layers.0.residual_group.layers.1.assm.in_proj.0.bias": "layers.0.residual_group.layers.1.assm.in_proj.0.bias",
+      "net.layers.0.residual_group.layers.1.assm.CPE.0.weight": "layers.0.residual_group.layers.1.assm.CPE.0.weight",
+      "net.layers.0.residual_group.layers.1.assm.CPE.0.bias": "layers.0.residual_group.layers.1.assm.CPE.0.bias",
+      "net.layers.0.residual_group.layers.1.assm.embeddingB.weight": "layers.0.residual_group.layers.1.assm.embeddingB.weight",
+      "net.layers.0.residual_group.layers.1.assm.route.0.weight": "layers.0.residual_group.layers.1.assm.route.0.weight",
+      "net.layers.0.residual_group.layers.1.assm.route.0.bias": "layers.0.residual_group.layers.1.assm.route.0.bias",
+      "net.layers.0.residual_group.layers.1.assm.route.2.weight": "layers.0.residual_group.layers.1.assm.route.2.weight",
+      "net.layers.0.residual_group.layers.1.assm.route.2.bias": "layers.0.residual_group.layers.1.assm.route.2.bias",
+      "net.layers.0.residual_group.layers.1.convffn1.fc1.weight": "layers.0.residual_group.layers.1.convffn1.fc1.weight",
+      "net.layers.0.residual_group.layers.1.convffn1.fc1.bias": "layers.0.residual_group.layers.1.convffn1.fc1.bias",
+      "net.layers.0.residual_group.layers.1.convffn1.sg.norm.affine.weight": "layers.0.residual_group.layers.1.convffn1.sg.norm.weight",
+      "net.layers.0.residual_group.layers.1.convffn1.sg.norm.affine.bias": "layers.0.residual_group.layers.1.convffn1.sg.norm.bias",
+      "net.layers.0.residual_group.layers.1.convffn1.sg.conv.weight": "layers.0.residual_group.layers.1.convffn1.sg.conv.weight",
+      "net.layers.0.residual_group.layers.1.convffn1.sg.conv.bias": "layers.0.residual_group.layers.1.convffn1.sg.conv.bias",
+      "net.layers.0.residual_group.layers.1.convffn1.fc2.weight": "layers.0.residual_group.layers.1.convffn1.fc2.weight",
+      "net.layers.0.residual_group.layers.1.convffn1.fc2.bias": "layers.0.residual_group.layers.1.convffn1.fc2.bias",
+      "net.layers.0.residual_group.layers.1.convffn2.fc1.weight": "layers.0.residual_group.layers.1.convffn2.fc1.weight",
+      "net.layers.0.residual_group.layers.1.convffn2.fc1.bias": "layers.0.residual_group.layers.1.convffn2.fc1.bias",
+      "net.layers.0.residual_group.layers.1.convffn2.sg.norm.affine.weight": "layers.0.residual_group.layers.1.convffn2.sg.norm.weight",
+      "net.layers.0.residual_group.layers.1.convffn2.sg.norm.affine.bias": "layers.0.residual_group.layers.1.convffn2.sg.norm.bias",
+      "net.layers.0.residual_group.layers.1.convffn2.sg.conv.weight": "layers.0.residual_group.layers.1.convffn2.sg.conv.weight",
+      "net.layers.0.residual_group.layers.1.convffn2.sg.conv.bias": "layers.0.residual_group.layers.1.convffn2.sg.conv.bias",
+      "net.layers.0.residual_group.layers.1.convffn2.fc2.weight": "layers.0.residual_group.layers.1.convffn2.fc2.weight",
+      "net.layers.0.residual_group.layers.1.convffn2.fc2.bias": "layers.0.residual_group.layers.1.convffn2.fc2.bias",
+      "net.layers.0.residual_group.layers.1.embeddingA.weight": "layers.0.residual_group.layers.1.embeddingA.weight",
+      "net.layers.0.residual_group.layers.2.scale1": "layers.0.residual_group.layers.2.scale1",
+      "net.layers.0.residual_group.layers.2.scale2": "layers.0.residual_group.layers.2.scale2",
+      "net.layers.0.residual_group.layers.2.norm1.affine.weight": "layers.0.residual_group.layers.2.norm1.weight",
+      "net.layers.0.residual_group.layers.2.norm1.affine.bias": "layers.0.residual_group.layers.2.norm1.bias",
+      "net.layers.0.residual_group.layers.2.norm2.affine.weight": "layers.0.residual_group.layers.2.norm2.weight",
+      "net.layers.0.residual_group.layers.2.norm2.affine.bias": "layers.0.residual_group.layers.2.norm2.bias",
+      "net.layers.0.residual_group.layers.2.norm3.affine.weight": "layers.0.residual_group.layers.2.norm3.weight",
+      "net.layers.0.residual_group.layers.2.norm3.affine.bias": "layers.0.residual_group.layers.2.norm3.bias",
+      "net.layers.0.residual_group.layers.2.norm4.affine.weight": "layers.0.residual_group.layers.2.norm4.weight",
+      "net.layers.0.residual_group.layers.2.norm4.affine.bias": "layers.0.residual_group.layers.2.norm4.bias",
+      "net.layers.0.residual_group.layers.2.wqkv.weight": "layers.0.residual_group.layers.2.wqkv.weight",
+      "net.layers.0.residual_group.layers.2.wqkv.bias": "layers.0.residual_group.layers.2.wqkv.bias",
+      "net.layers.0.residual_group.layers.2.win_mhsa.relative_position_bias_table": "layers.0.residual_group.layers.2.win_mhsa.relative_position_bias_table",
+      "net.layers.0.residual_group.layers.2.win_mhsa.proj.weight": "layers.0.residual_group.layers.2.win_mhsa.proj.weight",
+      "net.layers.0.residual_group.layers.2.win_mhsa.proj.bias": "layers.0.residual_group.layers.2.win_mhsa.proj.bias",
+      "net.layers.0.residual_group.layers.2.assm.selectiveScan.x_proj_weight": "layers.0.residual_group.layers.2.assm.selectiveScan.x_proj_weight",
+      "net.layers.0.residual_group.layers.2.assm.selectiveScan.dt_projs_weight": "layers.0.residual_group.layers.2.assm.selectiveScan.dt_projs_weight",
+      "net.layers.0.residual_group.layers.2.assm.selectiveScan.dt_projs_bias": "layers.0.residual_group.layers.2.assm.selectiveScan.dt_projs_bias",
+      "net.layers.0.residual_group.layers.2.assm.selectiveScan.A_logs": "layers.0.residual_group.layers.2.assm.selectiveScan.A_logs",
+      "net.layers.0.residual_group.layers.2.assm.selectiveScan.Ds": "layers.0.residual_group.layers.2.assm.selectiveScan.Ds",
+      "net.layers.0.residual_group.layers.2.assm.out_norm.affine.weight": "layers.0.residual_group.layers.2.assm.out_norm.weight",
+      "net.layers.0.residual_group.layers.2.assm.out_norm.affine.bias": "layers.0.residual_group.layers.2.assm.out_norm.bias",
+      "net.layers.0.residual_group.layers.2.assm.out_proj.weight": "layers.0.residual_group.layers.2.assm.out_proj.weight",
+      "net.layers.0.residual_group.layers.2.assm.out_proj.bias": "layers.0.residual_group.layers.2.assm.out_proj.bias",
+      "net.layers.0.residual_group.layers.2.assm.in_proj.0.weight": "layers.0.residual_group.layers.2.assm.in_proj.0.weight",
+      "net.layers.0.residual_group.layers.2.assm.in_proj.0.bias": "layers.0.residual_group.layers.2.assm.in_proj.0.bias",
+      "net.layers.0.residual_group.layers.2.assm.CPE.0.weight": "layers.0.residual_group.layers.2.assm.CPE.0.weight",
+      "net.layers.0.residual_group.layers.2.assm.CPE.0.bias": "layers.0.residual_group.layers.2.assm.CPE.0.bias",
+      "net.layers.0.residual_group.layers.2.assm.embeddingB.weight": "layers.0.residual_group.layers.2.assm.embeddingB.weight",
+      "net.layers.0.residual_group.layers.2.assm.route.0.weight": "layers.0.residual_group.layers.2.assm.route.0.weight",
+      "net.layers.0.residual_group.layers.2.assm.route.0.bias": "layers.0.residual_group.layers.2.assm.route.0.bias",
+      "net.layers.0.residual_group.layers.2.assm.route.2.weight": "layers.0.residual_group.layers.2.assm.route.2.weight",
+      "net.layers.0.residual_group.layers.2.assm.route.2.bias": "layers.0.residual_group.layers.2.assm.route.2.bias",
+      "net.layers.0.residual_group.layers.2.convffn1.fc1.weight": "layers.0.residual_group.layers.2.convffn1.fc1.weight",
+      "net.layers.0.residual_group.layers.2.convffn1.fc1.bias": "layers.0.residual_group.layers.2.convffn1.fc1.bias",
+      "net.layers.0.residual_group.layers.2.convffn1.sg.norm.affine.weight": "layers.0.residual_group.layers.2.convffn1.sg.norm.weight",
+      "net.layers.0.residual_group.layers.2.convffn1.sg.norm.affine.bias": "layers.0.residual_group.layers.2.convffn1.sg.norm.bias",
+      "net.layers.0.residual_group.layers.2.convffn1.sg.conv.weight": "layers.0.residual_group.layers.2.convffn1.sg.conv.weight",
+      "net.layers.0.residual_group.layers.2.convffn1.sg.conv.bias": "layers.0.residual_group.layers.2.convffn1.sg.conv.bias",
+      "net.layers.0.residual_group.layers.2.convffn1.fc2.weight": "layers.0.residual_group.layers.2.convffn1.fc2.weight",
+      "net.layers.0.residual_group.layers.2.convffn1.fc2.bias": "layers.0.residual_group.layers.2.convffn1.fc2.bias",
+      "net.layers.0.residual_group.layers.2.convffn2.fc1.weight": "layers.0.residual_group.layers.2.convffn2.fc1.weight",
+      "net.layers.0.residual_group.layers.2.convffn2.fc1.bias": "layers.0.residual_group.layers.2.convffn2.fc1.bias",
+      "net.layers.0.residual_group.layers.2.convffn2.sg.norm.affine.weight": "layers.0.residual_group.layers.2.convffn2.sg.norm.weight",
+      "net.layers.0.residual_group.layers.2.convffn2.sg.norm.affine.bias": "layers.0.residual_group.layers.2.convffn2.sg.norm.bias",
+      "net.layers.0.residual_group.layers.2.convffn2.sg.conv.weight": "layers.0.residual_group.layers.2.convffn2.sg.conv.weight",
+      "net.layers.0.residual_group.layers.2.convffn2.sg.conv.bias": "layers.0.residual_group.layers.2.convffn2.sg.conv.bias",
+      "net.layers.0.residual_group.layers.2.convffn2.fc2.weight": "layers.0.residual_group.layers.2.convffn2.fc2.weight",
+      "net.layers.0.residual_group.layers.2.convffn2.fc2.bias": "layers.0.residual_group.layers.2.convffn2.fc2.bias",
+      "net.layers.0.residual_group.layers.2.embeddingA.weight": "layers.0.residual_group.layers.2.embeddingA.weight",
+      "net.layers.0.residual_group.layers.3.scale1": "layers.0.residual_group.layers.3.scale1",
+      "net.layers.0.residual_group.layers.3.scale2": "layers.0.residual_group.layers.3.scale2",
+      "net.layers.0.residual_group.layers.3.norm1.affine.weight": "layers.0.residual_group.layers.3.norm1.weight",
+      "net.layers.0.residual_group.layers.3.norm1.affine.bias": "layers.0.residual_group.layers.3.norm1.bias",
+      "net.layers.0.residual_group.layers.3.norm2.affine.weight": "layers.0.residual_group.layers.3.norm2.weight",
+      "net.layers.0.residual_group.layers.3.norm2.affine.bias": "layers.0.residual_group.layers.3.norm2.bias",
+      "net.layers.0.residual_group.layers.3.norm3.affine.weight": "layers.0.residual_group.layers.3.norm3.weight",
+      "net.layers.0.residual_group.layers.3.norm3.affine.bias": "layers.0.residual_group.layers.3.norm3.bias",
+      "net.layers.0.residual_group.layers.3.norm4.affine.weight": "layers.0.residual_group.layers.3.norm4.weight",
+      "net.layers.0.residual_group.layers.3.norm4.affine.bias": "layers.0.residual_group.layers.3.norm4.bias",
+      "net.layers.0.residual_group.layers.3.wqkv.weight": "layers.0.residual_group.layers.3.wqkv.weight",
+      "net.layers.0.residual_group.layers.3.wqkv.bias": "layers.0.residual_group.layers.3.wqkv.bias",
+      "net.layers.0.residual_group.layers.3.win_mhsa.relative_position_bias_table": "layers.0.residual_group.layers.3.win_mhsa.relative_position_bias_table",
+      "net.layers.0.residual_group.layers.3.win_mhsa.proj.weight": "layers.0.residual_group.layers.3.win_mhsa.proj.weight",
+      "net.layers.0.residual_group.layers.3.win_mhsa.proj.bias": "layers.0.residual_group.layers.3.win_mhsa.proj.bias",
+      "net.layers.0.residual_group.layers.3.assm.selectiveScan.x_proj_weight": "layers.0.residual_group.layers.3.assm.selectiveScan.x_proj_weight",
+      "net.layers.0.residual_group.layers.3.assm.selectiveScan.dt_projs_weight": "layers.0.residual_group.layers.3.assm.selectiveScan.dt_projs_weight",
+      "net.layers.0.residual_group.layers.3.assm.selectiveScan.dt_projs_bias": "layers.0.residual_group.layers.3.assm.selectiveScan.dt_projs_bias",
+      "net.layers.0.residual_group.layers.3.assm.selectiveScan.A_logs": "layers.0.residual_group.layers.3.assm.selectiveScan.A_logs",
+      "net.layers.0.residual_group.layers.3.assm.selectiveScan.Ds": "layers.0.residual_group.layers.3.assm.selectiveScan.Ds",
+      "net.layers.0.residual_group.layers.3.assm.out_norm.affine.weight": "layers.0.residual_group.layers.3.assm.out_norm.weight",
+      "net.layers.0.residual_group.layers.3.assm.out_norm.affine.bias": "layers.0.residual_group.layers.3.assm.out_norm.bias",
+      "net.layers.0.residual_group.layers.3.assm.out_proj.weight": "layers.0.residual_group.layers.3.assm.out_proj.weight",
+      "net.layers.0.residual_group.layers.3.assm.out_proj.bias": "layers.0.residual_group.layers.3.assm.out_proj.bias",
+      "net.layers.0.residual_group.layers.3.assm.in_proj.0.weight": "layers.0.residual_group.layers.3.assm.in_proj.0.weight",
+      "net.layers.0.residual_group.layers.3.assm.in_proj.0.bias": "layers.0.residual_group.layers.3.assm.in_proj.0.bias",
+      "net.layers.0.residual_group.layers.3.assm.CPE.0.weight": "layers.0.residual_group.layers.3.assm.CPE.0.weight",
+      "net.layers.0.residual_group.layers.3.assm.CPE.0.bias": "layers.0.residual_group.layers.3.assm.CPE.0.bias",
+      "net.layers.0.residual_group.layers.3.assm.embeddingB.weight": "layers.0.residual_group.layers.3.assm.embeddingB.weight",
+      "net.layers.0.residual_group.layers.3.assm.route.0.weight": "layers.0.residual_group.layers.3.assm.route.0.weight",
+      "net.layers.0.residual_group.layers.3.assm.route.0.bias": "layers.0.residual_group.layers.3.assm.route.0.bias",
+      "net.layers.0.residual_group.layers.3.assm.route.2.weight": "layers.0.residual_group.layers.3.assm.route.2.weight",
+      "net.layers.0.residual_group.layers.3.assm.route.2.bias": "layers.0.residual_group.layers.3.assm.route.2.bias",
+      "net.layers.0.residual_group.layers.3.convffn1.fc1.weight": "layers.0.residual_group.layers.3.convffn1.fc1.weight",
+      "net.layers.0.residual_group.layers.3.convffn1.fc1.bias": "layers.0.residual_group.layers.3.convffn1.fc1.bias",
+      "net.layers.0.residual_group.layers.3.convffn1.sg.norm.affine.weight": "layers.0.residual_group.layers.3.convffn1.sg.norm.weight",
+      "net.layers.0.residual_group.layers.3.convffn1.sg.norm.affine.bias": "layers.0.residual_group.layers.3.convffn1.sg.norm.bias",
+      "net.layers.0.residual_group.layers.3.convffn1.sg.conv.weight": "layers.0.residual_group.layers.3.convffn1.sg.conv.weight",
+      "net.layers.0.residual_group.layers.3.convffn1.sg.conv.bias": "layers.0.residual_group.layers.3.convffn1.sg.conv.bias",
+      "net.layers.0.residual_group.layers.3.convffn1.fc2.weight": "layers.0.residual_group.layers.3.convffn1.fc2.weight",
+      "net.layers.0.residual_group.layers.3.convffn1.fc2.bias": "layers.0.residual_group.layers.3.convffn1.fc2.bias",
+      "net.layers.0.residual_group.layers.3.convffn2.fc1.weight": "layers.0.residual_group.layers.3.convffn2.fc1.weight",
+      "net.layers.0.residual_group.layers.3.convffn2.fc1.bias": "layers.0.residual_group.layers.3.convffn2.fc1.bias",
+      "net.layers.0.residual_group.layers.3.convffn2.sg.norm.affine.weight": "layers.0.residual_group.layers.3.convffn2.sg.norm.weight",
+      "net.layers.0.residual_group.layers.3.convffn2.sg.norm.affine.bias": "layers.0.residual_group.layers.3.convffn2.sg.norm.bias",
+      "net.layers.0.residual_group.layers.3.convffn2.sg.conv.weight": "layers.0.residual_group.layers.3.convffn2.sg.conv.weight",
+      "net.layers.0.residual_group.layers.3.convffn2.sg.conv.bias": "layers.0.residual_group.layers.3.convffn2.sg.conv.bias",
+      "net.layers.0.residual_group.layers.3.convffn2.fc2.weight": "layers.0.residual_group.layers.3.convffn2.fc2.weight",
+      "net.layers.0.residual_group.layers.3.convffn2.fc2.bias": "layers.0.residual_group.layers.3.convffn2.fc2.bias",
+      "net.layers.0.residual_group.layers.3.embeddingA.weight": "layers.0.residual_group.layers.3.embeddingA.weight",
+      "net.layers.0.residual_group.layers.4.scale1": "layers.0.residual_group.layers.4.scale1",
+      "net.layers.0.residual_group.layers.4.scale2": "layers.0.residual_group.layers.4.scale2",
+      "net.layers.0.residual_group.layers.4.norm1.affine.weight": "layers.0.residual_group.layers.4.norm1.weight",
+      "net.layers.0.residual_group.layers.4.norm1.affine.bias": "layers.0.residual_group.layers.4.norm1.bias",
+      "net.layers.0.residual_group.layers.4.norm2.affine.weight": "layers.0.residual_group.layers.4.norm2.weight",
+      "net.layers.0.residual_group.layers.4.norm2.affine.bias": "layers.0.residual_group.layers.4.norm2.bias",
+      "net.layers.0.residual_group.layers.4.norm3.affine.weight": "layers.0.residual_group.layers.4.norm3.weight",
+      "net.layers.0.residual_group.layers.4.norm3.affine.bias": "layers.0.residual_group.layers.4.norm3.bias",
+      "net.layers.0.residual_group.layers.4.norm4.affine.weight": "layers.0.residual_group.layers.4.norm4.weight",
+      "net.layers.0.residual_group.layers.4.norm4.affine.bias": "layers.0.residual_group.layers.4.norm4.bias",
+      "net.layers.0.residual_group.layers.4.wqkv.weight": "layers.0.residual_group.layers.4.wqkv.weight",
+      "net.layers.0.residual_group.layers.4.wqkv.bias": "layers.0.residual_group.layers.4.wqkv.bias",
+      "net.layers.0.residual_group.layers.4.win_mhsa.relative_position_bias_table": "layers.0.residual_group.layers.4.win_mhsa.relative_position_bias_table",
+      "net.layers.0.residual_group.layers.4.win_mhsa.proj.weight": "layers.0.residual_group.layers.4.win_mhsa.proj.weight",
+      "net.layers.0.residual_group.layers.4.win_mhsa.proj.bias": "layers.0.residual_group.layers.4.win_mhsa.proj.bias",
+      "net.layers.0.residual_group.layers.4.assm.selectiveScan.x_proj_weight": "layers.0.residual_group.layers.4.assm.selectiveScan.x_proj_weight",
+      "net.layers.0.residual_group.layers.4.assm.selectiveScan.dt_projs_weight": "layers.0.residual_group.layers.4.assm.selectiveScan.dt_projs_weight",
+      "net.layers.0.residual_group.layers.4.assm.selectiveScan.dt_projs_bias": "layers.0.residual_group.layers.4.assm.selectiveScan.dt_projs_bias",
+      "net.layers.0.residual_group.layers.4.assm.selectiveScan.A_logs": "layers.0.residual_group.layers.4.assm.selectiveScan.A_logs",
+      "net.layers.0.residual_group.layers.4.assm.selectiveScan.Ds": "layers.0.residual_group.layers.4.assm.selectiveScan.Ds",
+      "net.layers.0.residual_group.layers.4.assm.out_norm.affine.weight": "layers.0.residual_group.layers.4.assm.out_norm.weight",
+      "net.layers.0.residual_group.layers.4.assm.out_norm.affine.bias": "layers.0.residual_group.layers.4.assm.out_norm.bias",
+      "net.layers.0.residual_group.layers.4.assm.out_proj.weight": "layers.0.residual_group.layers.4.assm.out_proj.weight",
+      "net.layers.0.residual_group.layers.4.assm.out_proj.bias": "layers.0.residual_group.layers.4.assm.out_proj.bias",
+      "net.layers.0.residual_group.layers.4.assm.in_proj.0.weight": "layers.0.residual_group.layers.4.assm.in_proj.0.weight",
+      "net.layers.0.residual_group.layers.4.assm.in_proj.0.bias": "layers.0.residual_group.layers.4.assm.in_proj.0.bias",
+      "net.layers.0.residual_group.layers.4.assm.CPE.0.weight": "layers.0.residual_group.layers.4.assm.CPE.0.weight",
+      "net.layers.0.residual_group.layers.4.assm.CPE.0.bias": "layers.0.residual_group.layers.4.assm.CPE.0.bias",
+      "net.layers.0.residual_group.layers.4.assm.embeddingB.weight": "layers.0.residual_group.layers.4.assm.embeddingB.weight",
+      "net.layers.0.residual_group.layers.4.assm.route.0.weight": "layers.0.residual_group.layers.4.assm.route.0.weight",
+      "net.layers.0.residual_group.layers.4.assm.route.0.bias": "layers.0.residual_group.layers.4.assm.route.0.bias",
+      "net.layers.0.residual_group.layers.4.assm.route.2.weight": "layers.0.residual_group.layers.4.assm.route.2.weight",
+      "net.layers.0.residual_group.layers.4.assm.route.2.bias": "layers.0.residual_group.layers.4.assm.route.2.bias",
+      "net.layers.0.residual_group.layers.4.convffn1.fc1.weight": "layers.0.residual_group.layers.4.convffn1.fc1.weight",
+      "net.layers.0.residual_group.layers.4.convffn1.fc1.bias": "layers.0.residual_group.layers.4.convffn1.fc1.bias",
+      "net.layers.0.residual_group.layers.4.convffn1.sg.norm.affine.weight": "layers.0.residual_group.layers.4.convffn1.sg.norm.weight",
+      "net.layers.0.residual_group.layers.4.convffn1.sg.norm.affine.bias": "layers.0.residual_group.layers.4.convffn1.sg.norm.bias",
+      "net.layers.0.residual_group.layers.4.convffn1.sg.conv.weight": "layers.0.residual_group.layers.4.convffn1.sg.conv.weight",
+      "net.layers.0.residual_group.layers.4.convffn1.sg.conv.bias": "layers.0.residual_group.layers.4.convffn1.sg.conv.bias",
+      "net.layers.0.residual_group.layers.4.convffn1.fc2.weight": "layers.0.residual_group.layers.4.convffn1.fc2.weight",
+      "net.layers.0.residual_group.layers.4.convffn1.fc2.bias": "layers.0.residual_group.layers.4.convffn1.fc2.bias",
+      "net.layers.0.residual_group.layers.4.convffn2.fc1.weight": "layers.0.residual_group.layers.4.convffn2.fc1.weight",
+      "net.layers.0.residual_group.layers.4.convffn2.fc1.bias": "layers.0.residual_group.layers.4.convffn2.fc1.bias",
+      "net.layers.0.residual_group.layers.4.convffn2.sg.norm.affine.weight": "layers.0.residual_group.layers.4.convffn2.sg.norm.weight",
+      "net.layers.0.residual_group.layers.4.convffn2.sg.norm.affine.bias": "layers.0.residual_group.layers.4.convffn2.sg.norm.bias",
+      "net.layers.0.residual_group.layers.4.convffn2.sg.conv.weight": "layers.0.residual_group.layers.4.convffn2.sg.conv.weight",
+      "net.layers.0.residual_group.layers.4.convffn2.sg.conv.bias": "layers.0.residual_group.layers.4.convffn2.sg.conv.bias",
+      "net.layers.0.residual_group.layers.4.convffn2.fc2.weight": "layers.0.residual_group.layers.4.convffn2.fc2.weight",
+      "net.layers.0.residual_group.layers.4.convffn2.fc2.bias": "layers.0.residual_group.layers.4.convffn2.fc2.bias",
+      "net.layers.0.residual_group.layers.4.embeddingA.weight": "layers.0.residual_group.layers.4.embeddingA.weight",
+      "net.layers.0.conv.weight": "layers.0.conv.weight",
+      "net.layers.0.conv.bias": "layers.0.conv.bias",
+      "net.layers.1.residual_group.layers.0.scale1": "layers.1.residual_group.layers.0.scale1",
+      "net.layers.1.residual_group.layers.0.scale2": "layers.1.residual_group.layers.0.scale2",
+      "net.layers.1.residual_group.layers.0.norm1.affine.weight": "layers.1.residual_group.layers.0.norm1.weight",
+      "net.layers.1.residual_group.layers.0.norm1.affine.bias": "layers.1.residual_group.layers.0.norm1.bias",
+      "net.layers.1.residual_group.layers.0.norm2.affine.weight": "layers.1.residual_group.layers.0.norm2.weight",
+      "net.layers.1.residual_group.layers.0.norm2.affine.bias": "layers.1.residual_group.layers.0.norm2.bias",
+      "net.layers.1.residual_group.layers.0.norm3.affine.weight": "layers.1.residual_group.layers.0.norm3.weight",
+      "net.layers.1.residual_group.layers.0.norm3.affine.bias": "layers.1.residual_group.layers.0.norm3.bias",
+      "net.layers.1.residual_group.layers.0.norm4.affine.weight": "layers.1.residual_group.layers.0.norm4.weight",
+      "net.layers.1.residual_group.layers.0.norm4.affine.bias": "layers.1.residual_group.layers.0.norm4.bias",
+      "net.layers.1.residual_group.layers.0.wqkv.weight": "layers.1.residual_group.layers.0.wqkv.weight",
+      "net.layers.1.residual_group.layers.0.wqkv.bias": "layers.1.residual_group.layers.0.wqkv.bias",
+      "net.layers.1.residual_group.layers.0.win_mhsa.relative_position_bias_table": "layers.1.residual_group.layers.0.win_mhsa.relative_position_bias_table",
+      "net.layers.1.residual_group.layers.0.win_mhsa.proj.weight": "layers.1.residual_group.layers.0.win_mhsa.proj.weight",
+      "net.layers.1.residual_group.layers.0.win_mhsa.proj.bias": "layers.1.residual_group.layers.0.win_mhsa.proj.bias",
+      "net.layers.1.residual_group.layers.0.assm.selectiveScan.x_proj_weight": "layers.1.residual_group.layers.0.assm.selectiveScan.x_proj_weight",
+      "net.layers.1.residual_group.layers.0.assm.selectiveScan.dt_projs_weight": "layers.1.residual_group.layers.0.assm.selectiveScan.dt_projs_weight",
+      "net.layers.1.residual_group.layers.0.assm.selectiveScan.dt_projs_bias": "layers.1.residual_group.layers.0.assm.selectiveScan.dt_projs_bias",
+      "net.layers.1.residual_group.layers.0.assm.selectiveScan.A_logs": "layers.1.residual_group.layers.0.assm.selectiveScan.A_logs",
+      "net.layers.1.residual_group.layers.0.assm.selectiveScan.Ds": "layers.1.residual_group.layers.0.assm.selectiveScan.Ds",
+      "net.layers.1.residual_group.layers.0.assm.out_norm.affine.weight": "layers.1.residual_group.layers.0.assm.out_norm.weight",
+      "net.layers.1.residual_group.layers.0.assm.out_norm.affine.bias": "layers.1.residual_group.layers.0.assm.out_norm.bias",
+      "net.layers.1.residual_group.layers.0.assm.out_proj.weight": "layers.1.residual_group.layers.0.assm.out_proj.weight",
+      "net.layers.1.residual_group.layers.0.assm.out_proj.bias": "layers.1.residual_group.layers.0.assm.out_proj.bias",
+      "net.layers.1.residual_group.layers.0.assm.in_proj.0.weight": "layers.1.residual_group.layers.0.assm.in_proj.0.weight",
+      "net.layers.1.residual_group.layers.0.assm.in_proj.0.bias": "layers.1.residual_group.layers.0.assm.in_proj.0.bias",
+      "net.layers.1.residual_group.layers.0.assm.CPE.0.weight": "layers.1.residual_group.layers.0.assm.CPE.0.weight",
+      "net.layers.1.residual_group.layers.0.assm.CPE.0.bias": "layers.1.residual_group.layers.0.assm.CPE.0.bias",
+      "net.layers.1.residual_group.layers.0.assm.embeddingB.weight": "layers.1.residual_group.layers.0.assm.embeddingB.weight",
+      "net.layers.1.residual_group.layers.0.assm.route.0.weight": "layers.1.residual_group.layers.0.assm.route.0.weight",
+      "net.layers.1.residual_group.layers.0.assm.route.0.bias": "layers.1.residual_group.layers.0.assm.route.0.bias",
+      "net.layers.1.residual_group.layers.0.assm.route.2.weight": "layers.1.residual_group.layers.0.assm.route.2.weight",
+      "net.layers.1.residual_group.layers.0.assm.route.2.bias": "layers.1.residual_group.layers.0.assm.route.2.bias",
+      "net.layers.1.residual_group.layers.0.convffn1.fc1.weight": "layers.1.residual_group.layers.0.convffn1.fc1.weight",
+      "net.layers.1.residual_group.layers.0.convffn1.fc1.bias": "layers.1.residual_group.layers.0.convffn1.fc1.bias",
+      "net.layers.1.residual_group.layers.0.convffn1.sg.norm.affine.weight": "layers.1.residual_group.layers.0.convffn1.sg.norm.weight",
+      "net.layers.1.residual_group.layers.0.convffn1.sg.norm.affine.bias": "layers.1.residual_group.layers.0.convffn1.sg.norm.bias",
+      "net.layers.1.residual_group.layers.0.convffn1.sg.conv.weight": "layers.1.residual_group.layers.0.convffn1.sg.conv.weight",
+      "net.layers.1.residual_group.layers.0.convffn1.sg.conv.bias": "layers.1.residual_group.layers.0.convffn1.sg.conv.bias",
+      "net.layers.1.residual_group.layers.0.convffn1.fc2.weight": "layers.1.residual_group.layers.0.convffn1.fc2.weight",
+      "net.layers.1.residual_group.layers.0.convffn1.fc2.bias": "layers.1.residual_group.layers.0.convffn1.fc2.bias",
+      "net.layers.1.residual_group.layers.0.convffn2.fc1.weight": "layers.1.residual_group.layers.0.convffn2.fc1.weight",
+      "net.layers.1.residual_group.layers.0.convffn2.fc1.bias": "layers.1.residual_group.layers.0.convffn2.fc1.bias",
+      "net.layers.1.residual_group.layers.0.convffn2.sg.norm.affine.weight": "layers.1.residual_group.layers.0.convffn2.sg.norm.weight",
+      "net.layers.1.residual_group.layers.0.convffn2.sg.norm.affine.bias": "layers.1.residual_group.layers.0.convffn2.sg.norm.bias",
+      "net.layers.1.residual_group.layers.0.convffn2.sg.conv.weight": "layers.1.residual_group.layers.0.convffn2.sg.conv.weight",
+      "net.layers.1.residual_group.layers.0.convffn2.sg.conv.bias": "layers.1.residual_group.layers.0.convffn2.sg.conv.bias",
+      "net.layers.1.residual_group.layers.0.convffn2.fc2.weight": "layers.1.residual_group.layers.0.convffn2.fc2.weight",
+      "net.layers.1.residual_group.layers.0.convffn2.fc2.bias": "layers.1.residual_group.layers.0.convffn2.fc2.bias",
+      "net.layers.1.residual_group.layers.0.embeddingA.weight": "layers.1.residual_group.layers.0.embeddingA.weight",
+      "net.layers.1.residual_group.layers.1.scale1": "layers.1.residual_group.layers.1.scale1",
+      "net.layers.1.residual_group.layers.1.scale2": "layers.1.residual_group.layers.1.scale2",
+      "net.layers.1.residual_group.layers.1.norm1.affine.weight": "layers.1.residual_group.layers.1.norm1.weight",
+      "net.layers.1.residual_group.layers.1.norm1.affine.bias": "layers.1.residual_group.layers.1.norm1.bias",
+      "net.layers.1.residual_group.layers.1.norm2.affine.weight": "layers.1.residual_group.layers.1.norm2.weight",
+      "net.layers.1.residual_group.layers.1.norm2.affine.bias": "layers.1.residual_group.layers.1.norm2.bias",
+      "net.layers.1.residual_group.layers.1.norm3.affine.weight": "layers.1.residual_group.layers.1.norm3.weight",
+      "net.layers.1.residual_group.layers.1.norm3.affine.bias": "layers.1.residual_group.layers.1.norm3.bias",
+      "net.layers.1.residual_group.layers.1.norm4.affine.weight": "layers.1.residual_group.layers.1.norm4.weight",
+      "net.layers.1.residual_group.layers.1.norm4.affine.bias": "layers.1.residual_group.layers.1.norm4.bias",
+      "net.layers.1.residual_group.layers.1.wqkv.weight": "layers.1.residual_group.layers.1.wqkv.weight",
+      "net.layers.1.residual_group.layers.1.wqkv.bias": "layers.1.residual_group.layers.1.wqkv.bias",
+      "net.layers.1.residual_group.layers.1.win_mhsa.relative_position_bias_table": "layers.1.residual_group.layers.1.win_mhsa.relative_position_bias_table",
+      "net.layers.1.residual_group.layers.1.win_mhsa.proj.weight": "layers.1.residual_group.layers.1.win_mhsa.proj.weight",
+      "net.layers.1.residual_group.layers.1.win_mhsa.proj.bias": "layers.1.residual_group.layers.1.win_mhsa.proj.bias",
+      "net.layers.1.residual_group.layers.1.assm.selectiveScan.x_proj_weight": "layers.1.residual_group.layers.1.assm.selectiveScan.x_proj_weight",
+      "net.layers.1.residual_group.layers.1.assm.selectiveScan.dt_projs_weight": "layers.1.residual_group.layers.1.assm.selectiveScan.dt_projs_weight",
+      "net.layers.1.residual_group.layers.1.assm.selectiveScan.dt_projs_bias": "layers.1.residual_group.layers.1.assm.selectiveScan.dt_projs_bias",
+      "net.layers.1.residual_group.layers.1.assm.selectiveScan.A_logs": "layers.1.residual_group.layers.1.assm.selectiveScan.A_logs",
+      "net.layers.1.residual_group.layers.1.assm.selectiveScan.Ds": "layers.1.residual_group.layers.1.assm.selectiveScan.Ds",
+      "net.layers.1.residual_group.layers.1.assm.out_norm.affine.weight": "layers.1.residual_group.layers.1.assm.out_norm.weight",
+      "net.layers.1.residual_group.layers.1.assm.out_norm.affine.bias": "layers.1.residual_group.layers.1.assm.out_norm.bias",
+      "net.layers.1.residual_group.layers.1.assm.out_proj.weight": "layers.1.residual_group.layers.1.assm.out_proj.weight",
+      "net.layers.1.residual_group.layers.1.assm.out_proj.bias": "layers.1.residual_group.layers.1.assm.out_proj.bias",
+      "net.layers.1.residual_group.layers.1.assm.in_proj.0.weight": "layers.1.residual_group.layers.1.assm.in_proj.0.weight",
+      "net.layers.1.residual_group.layers.1.assm.in_proj.0.bias": "layers.1.residual_group.layers.1.assm.in_proj.0.bias",
+      "net.layers.1.residual_group.layers.1.assm.CPE.0.weight": "layers.1.residual_group.layers.1.assm.CPE.0.weight",
+      "net.layers.1.residual_group.layers.1.assm.CPE.0.bias": "layers.1.residual_group.layers.1.assm.CPE.0.bias",
+      "net.layers.1.residual_group.layers.1.assm.embeddingB.weight": "layers.1.residual_group.layers.1.assm.embeddingB.weight",
+      "net.layers.1.residual_group.layers.1.assm.route.0.weight": "layers.1.residual_group.layers.1.assm.route.0.weight",
+      "net.layers.1.residual_group.layers.1.assm.route.0.bias": "layers.1.residual_group.layers.1.assm.route.0.bias",
+      "net.layers.1.residual_group.layers.1.assm.route.2.weight": "layers.1.residual_group.layers.1.assm.route.2.weight",
+      "net.layers.1.residual_group.layers.1.assm.route.2.bias": "layers.1.residual_group.layers.1.assm.route.2.bias",
+      "net.layers.1.residual_group.layers.1.convffn1.fc1.weight": "layers.1.residual_group.layers.1.convffn1.fc1.weight",
+      "net.layers.1.residual_group.layers.1.convffn1.fc1.bias": "layers.1.residual_group.layers.1.convffn1.fc1.bias",
+      "net.layers.1.residual_group.layers.1.convffn1.sg.norm.affine.weight": "layers.1.residual_group.layers.1.convffn1.sg.norm.weight",
+      "net.layers.1.residual_group.layers.1.convffn1.sg.norm.affine.bias": "layers.1.residual_group.layers.1.convffn1.sg.norm.bias",
+      "net.layers.1.residual_group.layers.1.convffn1.sg.conv.weight": "layers.1.residual_group.layers.1.convffn1.sg.conv.weight",
+      "net.layers.1.residual_group.layers.1.convffn1.sg.conv.bias": "layers.1.residual_group.layers.1.convffn1.sg.conv.bias",
+      "net.layers.1.residual_group.layers.1.convffn1.fc2.weight": "layers.1.residual_group.layers.1.convffn1.fc2.weight",
+      "net.layers.1.residual_group.layers.1.convffn1.fc2.bias": "layers.1.residual_group.layers.1.convffn1.fc2.bias",
+      "net.layers.1.residual_group.layers.1.convffn2.fc1.weight": "layers.1.residual_group.layers.1.convffn2.fc1.weight",
+      "net.layers.1.residual_group.layers.1.convffn2.fc1.bias": "layers.1.residual_group.layers.1.convffn2.fc1.bias",
+      "net.layers.1.residual_group.layers.1.convffn2.sg.norm.affine.weight": "layers.1.residual_group.layers.1.convffn2.sg.norm.weight",
+      "net.layers.1.residual_group.layers.1.convffn2.sg.norm.affine.bias": "layers.1.residual_group.layers.1.convffn2.sg.norm.bias",
+      "net.layers.1.residual_group.layers.1.convffn2.sg.conv.weight": "layers.1.residual_group.layers.1.convffn2.sg.conv.weight",
+      "net.layers.1.residual_group.layers.1.convffn2.sg.conv.bias": "layers.1.residual_group.layers.1.convffn2.sg.conv.bias",
+      "net.layers.1.residual_group.layers.1.convffn2.fc2.weight": "layers.1.residual_group.layers.1.convffn2.fc2.weight",
+      "net.layers.1.residual_group.layers.1.convffn2.fc2.bias": "layers.1.residual_group.layers.1.convffn2.fc2.bias",
+      "net.layers.1.residual_group.layers.1.embeddingA.weight": "layers.1.residual_group.layers.1.embeddingA.weight",
+      "net.layers.1.residual_group.layers.2.scale1": "layers.1.residual_group.layers.2.scale1",
+      "net.layers.1.residual_group.layers.2.scale2": "layers.1.residual_group.layers.2.scale2",
+      "net.layers.1.residual_group.layers.2.norm1.affine.weight": "layers.1.residual_group.layers.2.norm1.weight",
+      "net.layers.1.residual_group.layers.2.norm1.affine.bias": "layers.1.residual_group.layers.2.norm1.bias",
+      "net.layers.1.residual_group.layers.2.norm2.affine.weight": "layers.1.residual_group.layers.2.norm2.weight",
+      "net.layers.1.residual_group.layers.2.norm2.affine.bias": "layers.1.residual_group.layers.2.norm2.bias",
+      "net.layers.1.residual_group.layers.2.norm3.affine.weight": "layers.1.residual_group.layers.2.norm3.weight",
+      "net.layers.1.residual_group.layers.2.norm3.affine.bias": "layers.1.residual_group.layers.2.norm3.bias",
+      "net.layers.1.residual_group.layers.2.norm4.affine.weight": "layers.1.residual_group.layers.2.norm4.weight",
+      "net.layers.1.residual_group.layers.2.norm4.affine.bias": "layers.1.residual_group.layers.2.norm4.bias",
+      "net.layers.1.residual_group.layers.2.wqkv.weight": "layers.1.residual_group.layers.2.wqkv.weight",
+      "net.layers.1.residual_group.layers.2.wqkv.bias": "layers.1.residual_group.layers.2.wqkv.bias",
+      "net.layers.1.residual_group.layers.2.win_mhsa.relative_position_bias_table": "layers.1.residual_group.layers.2.win_mhsa.relative_position_bias_table",
+      "net.layers.1.residual_group.layers.2.win_mhsa.proj.weight": "layers.1.residual_group.layers.2.win_mhsa.proj.weight",
+      "net.layers.1.residual_group.layers.2.win_mhsa.proj.bias": "layers.1.residual_group.layers.2.win_mhsa.proj.bias",
+      "net.layers.1.residual_group.layers.2.assm.selectiveScan.x_proj_weight": "layers.1.residual_group.layers.2.assm.selectiveScan.x_proj_weight",
+      "net.layers.1.residual_group.layers.2.assm.selectiveScan.dt_projs_weight": "layers.1.residual_group.layers.2.assm.selectiveScan.dt_projs_weight",
+      "net.layers.1.residual_group.layers.2.assm.selectiveScan.dt_projs_bias": "layers.1.residual_group.layers.2.assm.selectiveScan.dt_projs_bias",
+      "net.layers.1.residual_group.layers.2.assm.selectiveScan.A_logs": "layers.1.residual_group.layers.2.assm.selectiveScan.A_logs",
+      "net.layers.1.residual_group.layers.2.assm.selectiveScan.Ds": "layers.1.residual_group.layers.2.assm.selectiveScan.Ds",
+      "net.layers.1.residual_group.layers.2.assm.out_norm.affine.weight": "layers.1.residual_group.layers.2.assm.out_norm.weight",
+      "net.layers.1.residual_group.layers.2.assm.out_norm.affine.bias": "layers.1.residual_group.layers.2.assm.out_norm.bias",
+      "net.layers.1.residual_group.layers.2.assm.out_proj.weight": "layers.1.residual_group.layers.2.assm.out_proj.weight",
+      "net.layers.1.residual_group.layers.2.assm.out_proj.bias": "layers.1.residual_group.layers.2.assm.out_proj.bias",
+      "net.layers.1.residual_group.layers.2.assm.in_proj.0.weight": "layers.1.residual_group.layers.2.assm.in_proj.0.weight",
+      "net.layers.1.residual_group.layers.2.assm.in_proj.0.bias": "layers.1.residual_group.layers.2.assm.in_proj.0.bias",
+      "net.layers.1.residual_group.layers.2.assm.CPE.0.weight": "layers.1.residual_group.layers.2.assm.CPE.0.weight",
+      "net.layers.1.residual_group.layers.2.assm.CPE.0.bias": "layers.1.residual_group.layers.2.assm.CPE.0.bias",
+      "net.layers.1.residual_group.layers.2.assm.embeddingB.weight": "layers.1.residual_group.layers.2.assm.embeddingB.weight",
+      "net.layers.1.residual_group.layers.2.assm.route.0.weight": "layers.1.residual_group.layers.2.assm.route.0.weight",
+      "net.layers.1.residual_group.layers.2.assm.route.0.bias": "layers.1.residual_group.layers.2.assm.route.0.bias",
+      "net.layers.1.residual_group.layers.2.assm.route.2.weight": "layers.1.residual_group.layers.2.assm.route.2.weight",
+      "net.layers.1.residual_group.layers.2.assm.route.2.bias": "layers.1.residual_group.layers.2.assm.route.2.bias",
+      "net.layers.1.residual_group.layers.2.convffn1.fc1.weight": "layers.1.residual_group.layers.2.convffn1.fc1.weight",
+      "net.layers.1.residual_group.layers.2.convffn1.fc1.bias": "layers.1.residual_group.layers.2.convffn1.fc1.bias",
+      "net.layers.1.residual_group.layers.2.convffn1.sg.norm.affine.weight": "layers.1.residual_group.layers.2.convffn1.sg.norm.weight",
+      "net.layers.1.residual_group.layers.2.convffn1.sg.norm.affine.bias": "layers.1.residual_group.layers.2.convffn1.sg.norm.bias",
+      "net.layers.1.residual_group.layers.2.convffn1.sg.conv.weight": "layers.1.residual_group.layers.2.convffn1.sg.conv.weight",
+      "net.layers.1.residual_group.layers.2.convffn1.sg.conv.bias": "layers.1.residual_group.layers.2.convffn1.sg.conv.bias",
+      "net.layers.1.residual_group.layers.2.convffn1.fc2.weight": "layers.1.residual_group.layers.2.convffn1.fc2.weight",
+      "net.layers.1.residual_group.layers.2.convffn1.fc2.bias": "layers.1.residual_group.layers.2.convffn1.fc2.bias",
+      "net.layers.1.residual_group.layers.2.convffn2.fc1.weight": "layers.1.residual_group.layers.2.convffn2.fc1.weight",
+      "net.layers.1.residual_group.layers.2.convffn2.fc1.bias": "layers.1.residual_group.layers.2.convffn2.fc1.bias",
+      "net.layers.1.residual_group.layers.2.convffn2.sg.norm.affine.weight": "layers.1.residual_group.layers.2.convffn2.sg.norm.weight",
+      "net.layers.1.residual_group.layers.2.convffn2.sg.norm.affine.bias": "layers.1.residual_group.layers.2.convffn2.sg.norm.bias",
+      "net.layers.1.residual_group.layers.2.convffn2.sg.conv.weight": "layers.1.residual_group.layers.2.convffn2.sg.conv.weight",
+      "net.layers.1.residual_group.layers.2.convffn2.sg.conv.bias": "layers.1.residual_group.layers.2.convffn2.sg.conv.bias",
+      "net.layers.1.residual_group.layers.2.convffn2.fc2.weight": "layers.1.residual_group.layers.2.convffn2.fc2.weight",
+      "net.layers.1.residual_group.layers.2.convffn2.fc2.bias": "layers.1.residual_group.layers.2.convffn2.fc2.bias",
+      "net.layers.1.residual_group.layers.2.embeddingA.weight": "layers.1.residual_group.layers.2.embeddingA.weight",
+      "net.layers.1.residual_group.layers.3.scale1": "layers.1.residual_group.layers.3.scale1",
+      "net.layers.1.residual_group.layers.3.scale2": "layers.1.residual_group.layers.3.scale2",
+      "net.layers.1.residual_group.layers.3.norm1.affine.weight": "layers.1.residual_group.layers.3.norm1.weight",
+      "net.layers.1.residual_group.layers.3.norm1.affine.bias": "layers.1.residual_group.layers.3.norm1.bias",
+      "net.layers.1.residual_group.layers.3.norm2.affine.weight": "layers.1.residual_group.layers.3.norm2.weight",
+      "net.layers.1.residual_group.layers.3.norm2.affine.bias": "layers.1.residual_group.layers.3.norm2.bias",
+      "net.layers.1.residual_group.layers.3.norm3.affine.weight": "layers.1.residual_group.layers.3.norm3.weight",
+      "net.layers.1.residual_group.layers.3.norm3.affine.bias": "layers.1.residual_group.layers.3.norm3.bias",
+      "net.layers.1.residual_group.layers.3.norm4.affine.weight": "layers.1.residual_group.layers.3.norm4.weight",
+      "net.layers.1.residual_group.layers.3.norm4.affine.bias": "layers.1.residual_group.layers.3.norm4.bias",
+      "net.layers.1.residual_group.layers.3.wqkv.weight": "layers.1.residual_group.layers.3.wqkv.weight",
+      "net.layers.1.residual_group.layers.3.wqkv.bias": "layers.1.residual_group.layers.3.wqkv.bias",
+      "net.layers.1.residual_group.layers.3.win_mhsa.relative_position_bias_table": "layers.1.residual_group.layers.3.win_mhsa.relative_position_bias_table",
+      "net.layers.1.residual_group.layers.3.win_mhsa.proj.weight": "layers.1.residual_group.layers.3.win_mhsa.proj.weight",
+      "net.layers.1.residual_group.layers.3.win_mhsa.proj.bias": "layers.1.residual_group.layers.3.win_mhsa.proj.bias",
+      "net.layers.1.residual_group.layers.3.assm.selectiveScan.x_proj_weight": "layers.1.residual_group.layers.3.assm.selectiveScan.x_proj_weight",
+      "net.layers.1.residual_group.layers.3.assm.selectiveScan.dt_projs_weight": "layers.1.residual_group.layers.3.assm.selectiveScan.dt_projs_weight",
+      "net.layers.1.residual_group.layers.3.assm.selectiveScan.dt_projs_bias": "layers.1.residual_group.layers.3.assm.selectiveScan.dt_projs_bias",
+      "net.layers.1.residual_group.layers.3.assm.selectiveScan.A_logs": "layers.1.residual_group.layers.3.assm.selectiveScan.A_logs",
+      "net.layers.1.residual_group.layers.3.assm.selectiveScan.Ds": "layers.1.residual_group.layers.3.assm.selectiveScan.Ds",
+      "net.layers.1.residual_group.layers.3.assm.out_norm.affine.weight": "layers.1.residual_group.layers.3.assm.out_norm.weight",
+      "net.layers.1.residual_group.layers.3.assm.out_norm.affine.bias": "layers.1.residual_group.layers.3.assm.out_norm.bias",
+      "net.layers.1.residual_group.layers.3.assm.out_proj.weight": "layers.1.residual_group.layers.3.assm.out_proj.weight",
+      "net.layers.1.residual_group.layers.3.assm.out_proj.bias": "layers.1.residual_group.layers.3.assm.out_proj.bias",
+      "net.layers.1.residual_group.layers.3.assm.in_proj.0.weight": "layers.1.residual_group.layers.3.assm.in_proj.0.weight",
+      "net.layers.1.residual_group.layers.3.assm.in_proj.0.bias": "layers.1.residual_group.layers.3.assm.in_proj.0.bias",
+      "net.layers.1.residual_group.layers.3.assm.CPE.0.weight": "layers.1.residual_group.layers.3.assm.CPE.0.weight",
+      "net.layers.1.residual_group.layers.3.assm.CPE.0.bias": "layers.1.residual_group.layers.3.assm.CPE.0.bias",
+      "net.layers.1.residual_group.layers.3.assm.embeddingB.weight": "layers.1.residual_group.layers.3.assm.embeddingB.weight",
+      "net.layers.1.residual_group.layers.3.assm.route.0.weight": "layers.1.residual_group.layers.3.assm.route.0.weight",
+      "net.layers.1.residual_group.layers.3.assm.route.0.bias": "layers.1.residual_group.layers.3.assm.route.0.bias",
+      "net.layers.1.residual_group.layers.3.assm.route.2.weight": "layers.1.residual_group.layers.3.assm.route.2.weight",
+      "net.layers.1.residual_group.layers.3.assm.route.2.bias": "layers.1.residual_group.layers.3.assm.route.2.bias",
+      "net.layers.1.residual_group.layers.3.convffn1.fc1.weight": "layers.1.residual_group.layers.3.convffn1.fc1.weight",
+      "net.layers.1.residual_group.layers.3.convffn1.fc1.bias": "layers.1.residual_group.layers.3.convffn1.fc1.bias",
+      "net.layers.1.residual_group.layers.3.convffn1.sg.norm.affine.weight": "layers.1.residual_group.layers.3.convffn1.sg.norm.weight",
+      "net.layers.1.residual_group.layers.3.convffn1.sg.norm.affine.bias": "layers.1.residual_group.layers.3.convffn1.sg.norm.bias",
+      "net.layers.1.residual_group.layers.3.convffn1.sg.conv.weight": "layers.1.residual_group.layers.3.convffn1.sg.conv.weight",
+      "net.layers.1.residual_group.layers.3.convffn1.sg.conv.bias": "layers.1.residual_group.layers.3.convffn1.sg.conv.bias",
+      "net.layers.1.residual_group.layers.3.convffn1.fc2.weight": "layers.1.residual_group.layers.3.convffn1.fc2.weight",
+      "net.layers.1.residual_group.layers.3.convffn1.fc2.bias": "layers.1.residual_group.layers.3.convffn1.fc2.bias",
+      "net.layers.1.residual_group.layers.3.convffn2.fc1.weight": "layers.1.residual_group.layers.3.convffn2.fc1.weight",
+      "net.layers.1.residual_group.layers.3.convffn2.fc1.bias": "layers.1.residual_group.layers.3.convffn2.fc1.bias",
+      "net.layers.1.residual_group.layers.3.convffn2.sg.norm.affine.weight": "layers.1.residual_group.layers.3.convffn2.sg.norm.weight",
+      "net.layers.1.residual_group.layers.3.convffn2.sg.norm.affine.bias": "layers.1.residual_group.layers.3.convffn2.sg.norm.bias",
+      "net.layers.1.residual_group.layers.3.convffn2.sg.conv.weight": "layers.1.residual_group.layers.3.convffn2.sg.conv.weight",
+      "net.layers.1.residual_group.layers.3.convffn2.sg.conv.bias": "layers.1.residual_group.layers.3.convffn2.sg.conv.bias",
+      "net.layers.1.residual_group.layers.3.convffn2.fc2.weight": "layers.1.residual_group.layers.3.convffn2.fc2.weight",
+      "net.layers.1.residual_group.layers.3.convffn2.fc2.bias": "layers.1.residual_group.layers.3.convffn2.fc2.bias",
+      "net.layers.1.residual_group.layers.3.embeddingA.weight": "layers.1.residual_group.layers.3.embeddingA.weight",
+      "net.layers.1.residual_group.layers.4.scale1": "layers.1.residual_group.layers.4.scale1",
+      "net.layers.1.residual_group.layers.4.scale2": "layers.1.residual_group.layers.4.scale2",
+      "net.layers.1.residual_group.layers.4.norm1.affine.weight": "layers.1.residual_group.layers.4.norm1.weight",
+      "net.layers.1.residual_group.layers.4.norm1.affine.bias": "layers.1.residual_group.layers.4.norm1.bias",
+      "net.layers.1.residual_group.layers.4.norm2.affine.weight": "layers.1.residual_group.layers.4.norm2.weight",
+      "net.layers.1.residual_group.layers.4.norm2.affine.bias": "layers.1.residual_group.layers.4.norm2.bias",
+      "net.layers.1.residual_group.layers.4.norm3.affine.weight": "layers.1.residual_group.layers.4.norm3.weight",
+      "net.layers.1.residual_group.layers.4.norm3.affine.bias": "layers.1.residual_group.layers.4.norm3.bias",
+      "net.layers.1.residual_group.layers.4.norm4.affine.weight": "layers.1.residual_group.layers.4.norm4.weight",
+      "net.layers.1.residual_group.layers.4.norm4.affine.bias": "layers.1.residual_group.layers.4.norm4.bias",
+      "net.layers.1.residual_group.layers.4.wqkv.weight": "layers.1.residual_group.layers.4.wqkv.weight",
+      "net.layers.1.residual_group.layers.4.wqkv.bias": "layers.1.residual_group.layers.4.wqkv.bias",
+      "net.layers.1.residual_group.layers.4.win_mhsa.relative_position_bias_table": "layers.1.residual_group.layers.4.win_mhsa.relative_position_bias_table",
+      "net.layers.1.residual_group.layers.4.win_mhsa.proj.weight": "layers.1.residual_group.layers.4.win_mhsa.proj.weight",
+      "net.layers.1.residual_group.layers.4.win_mhsa.proj.bias": "layers.1.residual_group.layers.4.win_mhsa.proj.bias",
+      "net.layers.1.residual_group.layers.4.assm.selectiveScan.x_proj_weight": "layers.1.residual_group.layers.4.assm.selectiveScan.x_proj_weight",
+      "net.layers.1.residual_group.layers.4.assm.selectiveScan.dt_projs_weight": "layers.1.residual_group.layers.4.assm.selectiveScan.dt_projs_weight",
+      "net.layers.1.residual_group.layers.4.assm.selectiveScan.dt_projs_bias": "layers.1.residual_group.layers.4.assm.selectiveScan.dt_projs_bias",
+      "net.layers.1.residual_group.layers.4.assm.selectiveScan.A_logs": "layers.1.residual_group.layers.4.assm.selectiveScan.A_logs",
+      "net.layers.1.residual_group.layers.4.assm.selectiveScan.Ds": "layers.1.residual_group.layers.4.assm.selectiveScan.Ds",
+      "net.layers.1.residual_group.layers.4.assm.out_norm.affine.weight": "layers.1.residual_group.layers.4.assm.out_norm.weight",
+      "net.layers.1.residual_group.layers.4.assm.out_norm.affine.bias": "layers.1.residual_group.layers.4.assm.out_norm.bias",
+      "net.layers.1.residual_group.layers.4.assm.out_proj.weight": "layers.1.residual_group.layers.4.assm.out_proj.weight",
+      "net.layers.1.residual_group.layers.4.assm.out_proj.bias": "layers.1.residual_group.layers.4.assm.out_proj.bias",
+      "net.layers.1.residual_group.layers.4.assm.in_proj.0.weight": "layers.1.residual_group.layers.4.assm.in_proj.0.weight",
+      "net.layers.1.residual_group.layers.4.assm.in_proj.0.bias": "layers.1.residual_group.layers.4.assm.in_proj.0.bias",
+      "net.layers.1.residual_group.layers.4.assm.CPE.0.weight": "layers.1.residual_group.layers.4.assm.CPE.0.weight",
+      "net.layers.1.residual_group.layers.4.assm.CPE.0.bias": "layers.1.residual_group.layers.4.assm.CPE.0.bias",
+      "net.layers.1.residual_group.layers.4.assm.embeddingB.weight": "layers.1.residual_group.layers.4.assm.embeddingB.weight",
+      "net.layers.1.residual_group.layers.4.assm.route.0.weight": "layers.1.residual_group.layers.4.assm.route.0.weight",
+      "net.layers.1.residual_group.layers.4.assm.route.0.bias": "layers.1.residual_group.layers.4.assm.route.0.bias",
+      "net.layers.1.residual_group.layers.4.assm.route.2.weight": "layers.1.residual_group.layers.4.assm.route.2.weight",
+      "net.layers.1.residual_group.layers.4.assm.route.2.bias": "layers.1.residual_group.layers.4.assm.route.2.bias",
+      "net.layers.1.residual_group.layers.4.convffn1.fc1.weight": "layers.1.residual_group.layers.4.convffn1.fc1.weight",
+      "net.layers.1.residual_group.layers.4.convffn1.fc1.bias": "layers.1.residual_group.layers.4.convffn1.fc1.bias",
+      "net.layers.1.residual_group.layers.4.convffn1.sg.norm.affine.weight": "layers.1.residual_group.layers.4.convffn1.sg.norm.weight",
+      "net.layers.1.residual_group.layers.4.convffn1.sg.norm.affine.bias": "layers.1.residual_group.layers.4.convffn1.sg.norm.bias",
+      "net.layers.1.residual_group.layers.4.convffn1.sg.conv.weight": "layers.1.residual_group.layers.4.convffn1.sg.conv.weight",
+      "net.layers.1.residual_group.layers.4.convffn1.sg.conv.bias": "layers.1.residual_group.layers.4.convffn1.sg.conv.bias",
+      "net.layers.1.residual_group.layers.4.convffn1.fc2.weight": "layers.1.residual_group.layers.4.convffn1.fc2.weight",
+      "net.layers.1.residual_group.layers.4.convffn1.fc2.bias": "layers.1.residual_group.layers.4.convffn1.fc2.bias",
+      "net.layers.1.residual_group.layers.4.convffn2.fc1.weight": "layers.1.residual_group.layers.4.convffn2.fc1.weight",
+      "net.layers.1.residual_group.layers.4.convffn2.fc1.bias": "layers.1.residual_group.layers.4.convffn2.fc1.bias",
+      "net.layers.1.residual_group.layers.4.convffn2.sg.norm.affine.weight": "layers.1.residual_group.layers.4.convffn2.sg.norm.weight",
+      "net.layers.1.residual_group.layers.4.convffn2.sg.norm.affine.bias": "layers.1.residual_group.layers.4.convffn2.sg.norm.bias",
+      "net.layers.1.residual_group.layers.4.convffn2.sg.conv.weight": "layers.1.residual_group.layers.4.convffn2.sg.conv.weight",
+      "net.layers.1.residual_group.layers.4.convffn2.sg.conv.bias": "layers.1.residual_group.layers.4.convffn2.sg.conv.bias",
+      "net.layers.1.residual_group.layers.4.convffn2.fc2.weight": "layers.1.residual_group.layers.4.convffn2.fc2.weight",
+      "net.layers.1.residual_group.layers.4.convffn2.fc2.bias": "layers.1.residual_group.layers.4.convffn2.fc2.bias",
+      "net.layers.1.residual_group.layers.4.embeddingA.weight": "layers.1.residual_group.layers.4.embeddingA.weight",
+      "net.layers.1.conv.weight": "layers.1.conv.weight",
+      "net.layers.1.conv.bias": "layers.1.conv.bias",
+      "net.layers.2.residual_group.layers.0.scale1": "layers.2.residual_group.layers.0.scale1",
+      "net.layers.2.residual_group.layers.0.scale2": "layers.2.residual_group.layers.0.scale2",
+      "net.layers.2.residual_group.layers.0.norm1.affine.weight": "layers.2.residual_group.layers.0.norm1.weight",
+      "net.layers.2.residual_group.layers.0.norm1.affine.bias": "layers.2.residual_group.layers.0.norm1.bias",
+      "net.layers.2.residual_group.layers.0.norm2.affine.weight": "layers.2.residual_group.layers.0.norm2.weight",
+      "net.layers.2.residual_group.layers.0.norm2.affine.bias": "layers.2.residual_group.layers.0.norm2.bias",
+      "net.layers.2.residual_group.layers.0.norm3.affine.weight": "layers.2.residual_group.layers.0.norm3.weight",
+      "net.layers.2.residual_group.layers.0.norm3.affine.bias": "layers.2.residual_group.layers.0.norm3.bias",
+      "net.layers.2.residual_group.layers.0.norm4.affine.weight": "layers.2.residual_group.layers.0.norm4.weight",
+      "net.layers.2.residual_group.layers.0.norm4.affine.bias": "layers.2.residual_group.layers.0.norm4.bias",
+      "net.layers.2.residual_group.layers.0.wqkv.weight": "layers.2.residual_group.layers.0.wqkv.weight",
+      "net.layers.2.residual_group.layers.0.wqkv.bias": "layers.2.residual_group.layers.0.wqkv.bias",
+      "net.layers.2.residual_group.layers.0.win_mhsa.relative_position_bias_table": "layers.2.residual_group.layers.0.win_mhsa.relative_position_bias_table",
+      "net.layers.2.residual_group.layers.0.win_mhsa.proj.weight": "layers.2.residual_group.layers.0.win_mhsa.proj.weight",
+      "net.layers.2.residual_group.layers.0.win_mhsa.proj.bias": "layers.2.residual_group.layers.0.win_mhsa.proj.bias",
+      "net.layers.2.residual_group.layers.0.assm.selectiveScan.x_proj_weight": "layers.2.residual_group.layers.0.assm.selectiveScan.x_proj_weight",
+      "net.layers.2.residual_group.layers.0.assm.selectiveScan.dt_projs_weight": "layers.2.residual_group.layers.0.assm.selectiveScan.dt_projs_weight",
+      "net.layers.2.residual_group.layers.0.assm.selectiveScan.dt_projs_bias": "layers.2.residual_group.layers.0.assm.selectiveScan.dt_projs_bias",
+      "net.layers.2.residual_group.layers.0.assm.selectiveScan.A_logs": "layers.2.residual_group.layers.0.assm.selectiveScan.A_logs",
+      "net.layers.2.residual_group.layers.0.assm.selectiveScan.Ds": "layers.2.residual_group.layers.0.assm.selectiveScan.Ds",
+      "net.layers.2.residual_group.layers.0.assm.out_norm.affine.weight": "layers.2.residual_group.layers.0.assm.out_norm.weight",
+      "net.layers.2.residual_group.layers.0.assm.out_norm.affine.bias": "layers.2.residual_group.layers.0.assm.out_norm.bias",
+      "net.layers.2.residual_group.layers.0.assm.out_proj.weight": "layers.2.residual_group.layers.0.assm.out_proj.weight",
+      "net.layers.2.residual_group.layers.0.assm.out_proj.bias": "layers.2.residual_group.layers.0.assm.out_proj.bias",
+      "net.layers.2.residual_group.layers.0.assm.in_proj.0.weight": "layers.2.residual_group.layers.0.assm.in_proj.0.weight",
+      "net.layers.2.residual_group.layers.0.assm.in_proj.0.bias": "layers.2.residual_group.layers.0.assm.in_proj.0.bias",
+      "net.layers.2.residual_group.layers.0.assm.CPE.0.weight": "layers.2.residual_group.layers.0.assm.CPE.0.weight",
+      "net.layers.2.residual_group.layers.0.assm.CPE.0.bias": "layers.2.residual_group.layers.0.assm.CPE.0.bias",
+      "net.layers.2.residual_group.layers.0.assm.embeddingB.weight": "layers.2.residual_group.layers.0.assm.embeddingB.weight",
+      "net.layers.2.residual_group.layers.0.assm.route.0.weight": "layers.2.residual_group.layers.0.assm.route.0.weight",
+      "net.layers.2.residual_group.layers.0.assm.route.0.bias": "layers.2.residual_group.layers.0.assm.route.0.bias",
+      "net.layers.2.residual_group.layers.0.assm.route.2.weight": "layers.2.residual_group.layers.0.assm.route.2.weight",
+      "net.layers.2.residual_group.layers.0.assm.route.2.bias": "layers.2.residual_group.layers.0.assm.route.2.bias",
+      "net.layers.2.residual_group.layers.0.convffn1.fc1.weight": "layers.2.residual_group.layers.0.convffn1.fc1.weight",
+      "net.layers.2.residual_group.layers.0.convffn1.fc1.bias": "layers.2.residual_group.layers.0.convffn1.fc1.bias",
+      "net.layers.2.residual_group.layers.0.convffn1.sg.norm.affine.weight": "layers.2.residual_group.layers.0.convffn1.sg.norm.weight",
+      "net.layers.2.residual_group.layers.0.convffn1.sg.norm.affine.bias": "layers.2.residual_group.layers.0.convffn1.sg.norm.bias",
+      "net.layers.2.residual_group.layers.0.convffn1.sg.conv.weight": "layers.2.residual_group.layers.0.convffn1.sg.conv.weight",
+      "net.layers.2.residual_group.layers.0.convffn1.sg.conv.bias": "layers.2.residual_group.layers.0.convffn1.sg.conv.bias",
+      "net.layers.2.residual_group.layers.0.convffn1.fc2.weight": "layers.2.residual_group.layers.0.convffn1.fc2.weight",
+      "net.layers.2.residual_group.layers.0.convffn1.fc2.bias": "layers.2.residual_group.layers.0.convffn1.fc2.bias",
+      "net.layers.2.residual_group.layers.0.convffn2.fc1.weight": "layers.2.residual_group.layers.0.convffn2.fc1.weight",
+      "net.layers.2.residual_group.layers.0.convffn2.fc1.bias": "layers.2.residual_group.layers.0.convffn2.fc1.bias",
+      "net.layers.2.residual_group.layers.0.convffn2.sg.norm.affine.weight": "layers.2.residual_group.layers.0.convffn2.sg.norm.weight",
+      "net.layers.2.residual_group.layers.0.convffn2.sg.norm.affine.bias": "layers.2.residual_group.layers.0.convffn2.sg.norm.bias",
+      "net.layers.2.residual_group.layers.0.convffn2.sg.conv.weight": "layers.2.residual_group.layers.0.convffn2.sg.conv.weight",
+      "net.layers.2.residual_group.layers.0.convffn2.sg.conv.bias": "layers.2.residual_group.layers.0.convffn2.sg.conv.bias",
+      "net.layers.2.residual_group.layers.0.convffn2.fc2.weight": "layers.2.residual_group.layers.0.convffn2.fc2.weight",
+      "net.layers.2.residual_group.layers.0.convffn2.fc2.bias": "layers.2.residual_group.layers.0.convffn2.fc2.bias",
+      "net.layers.2.residual_group.layers.0.embeddingA.weight": "layers.2.residual_group.layers.0.embeddingA.weight",
+      "net.layers.2.residual_group.layers.1.scale1": "layers.2.residual_group.layers.1.scale1",
+      "net.layers.2.residual_group.layers.1.scale2": "layers.2.residual_group.layers.1.scale2",
+      "net.layers.2.residual_group.layers.1.norm1.affine.weight": "layers.2.residual_group.layers.1.norm1.weight",
+      "net.layers.2.residual_group.layers.1.norm1.affine.bias": "layers.2.residual_group.layers.1.norm1.bias",
+      "net.layers.2.residual_group.layers.1.norm2.affine.weight": "layers.2.residual_group.layers.1.norm2.weight",
+      "net.layers.2.residual_group.layers.1.norm2.affine.bias": "layers.2.residual_group.layers.1.norm2.bias",
+      "net.layers.2.residual_group.layers.1.norm3.affine.weight": "layers.2.residual_group.layers.1.norm3.weight",
+      "net.layers.2.residual_group.layers.1.norm3.affine.bias": "layers.2.residual_group.layers.1.norm3.bias",
+      "net.layers.2.residual_group.layers.1.norm4.affine.weight": "layers.2.residual_group.layers.1.norm4.weight",
+      "net.layers.2.residual_group.layers.1.norm4.affine.bias": "layers.2.residual_group.layers.1.norm4.bias",
+      "net.layers.2.residual_group.layers.1.wqkv.weight": "layers.2.residual_group.layers.1.wqkv.weight",
+      "net.layers.2.residual_group.layers.1.wqkv.bias": "layers.2.residual_group.layers.1.wqkv.bias",
+      "net.layers.2.residual_group.layers.1.win_mhsa.relative_position_bias_table": "layers.2.residual_group.layers.1.win_mhsa.relative_position_bias_table",
+      "net.layers.2.residual_group.layers.1.win_mhsa.proj.weight": "layers.2.residual_group.layers.1.win_mhsa.proj.weight",
+      "net.layers.2.residual_group.layers.1.win_mhsa.proj.bias": "layers.2.residual_group.layers.1.win_mhsa.proj.bias",
+      "net.layers.2.residual_group.layers.1.assm.selectiveScan.x_proj_weight": "layers.2.residual_group.layers.1.assm.selectiveScan.x_proj_weight",
+      "net.layers.2.residual_group.layers.1.assm.selectiveScan.dt_projs_weight": "layers.2.residual_group.layers.1.assm.selectiveScan.dt_projs_weight",
+      "net.layers.2.residual_group.layers.1.assm.selectiveScan.dt_projs_bias": "layers.2.residual_group.layers.1.assm.selectiveScan.dt_projs_bias",
+      "net.layers.2.residual_group.layers.1.assm.selectiveScan.A_logs": "layers.2.residual_group.layers.1.assm.selectiveScan.A_logs",
+      "net.layers.2.residual_group.layers.1.assm.selectiveScan.Ds": "layers.2.residual_group.layers.1.assm.selectiveScan.Ds",
+      "net.layers.2.residual_group.layers.1.assm.out_norm.affine.weight": "layers.2.residual_group.layers.1.assm.out_norm.weight",
+      "net.layers.2.residual_group.layers.1.assm.out_norm.affine.bias": "layers.2.residual_group.layers.1.assm.out_norm.bias",
+      "net.layers.2.residual_group.layers.1.assm.out_proj.weight": "layers.2.residual_group.layers.1.assm.out_proj.weight",
+      "net.layers.2.residual_group.layers.1.assm.out_proj.bias": "layers.2.residual_group.layers.1.assm.out_proj.bias",
+      "net.layers.2.residual_group.layers.1.assm.in_proj.0.weight": "layers.2.residual_group.layers.1.assm.in_proj.0.weight",
+      "net.layers.2.residual_group.layers.1.assm.in_proj.0.bias": "layers.2.residual_group.layers.1.assm.in_proj.0.bias",
+      "net.layers.2.residual_group.layers.1.assm.CPE.0.weight": "layers.2.residual_group.layers.1.assm.CPE.0.weight",
+      "net.layers.2.residual_group.layers.1.assm.CPE.0.bias": "layers.2.residual_group.layers.1.assm.CPE.0.bias",
+      "net.layers.2.residual_group.layers.1.assm.embeddingB.weight": "layers.2.residual_group.layers.1.assm.embeddingB.weight",
+      "net.layers.2.residual_group.layers.1.assm.route.0.weight": "layers.2.residual_group.layers.1.assm.route.0.weight",
+      "net.layers.2.residual_group.layers.1.assm.route.0.bias": "layers.2.residual_group.layers.1.assm.route.0.bias",
+      "net.layers.2.residual_group.layers.1.assm.route.2.weight": "layers.2.residual_group.layers.1.assm.route.2.weight",
+      "net.layers.2.residual_group.layers.1.assm.route.2.bias": "layers.2.residual_group.layers.1.assm.route.2.bias",
+      "net.layers.2.residual_group.layers.1.convffn1.fc1.weight": "layers.2.residual_group.layers.1.convffn1.fc1.weight",
+      "net.layers.2.residual_group.layers.1.convffn1.fc1.bias": "layers.2.residual_group.layers.1.convffn1.fc1.bias",
+      "net.layers.2.residual_group.layers.1.convffn1.sg.norm.affine.weight": "layers.2.residual_group.layers.1.convffn1.sg.norm.weight",
+      "net.layers.2.residual_group.layers.1.convffn1.sg.norm.affine.bias": "layers.2.residual_group.layers.1.convffn1.sg.norm.bias",
+      "net.layers.2.residual_group.layers.1.convffn1.sg.conv.weight": "layers.2.residual_group.layers.1.convffn1.sg.conv.weight",
+      "net.layers.2.residual_group.layers.1.convffn1.sg.conv.bias": "layers.2.residual_group.layers.1.convffn1.sg.conv.bias",
+      "net.layers.2.residual_group.layers.1.convffn1.fc2.weight": "layers.2.residual_group.layers.1.convffn1.fc2.weight",
+      "net.layers.2.residual_group.layers.1.convffn1.fc2.bias": "layers.2.residual_group.layers.1.convffn1.fc2.bias",
+      "net.layers.2.residual_group.layers.1.convffn2.fc1.weight": "layers.2.residual_group.layers.1.convffn2.fc1.weight",
+      "net.layers.2.residual_group.layers.1.convffn2.fc1.bias": "layers.2.residual_group.layers.1.convffn2.fc1.bias",
+      "net.layers.2.residual_group.layers.1.convffn2.sg.norm.affine.weight": "layers.2.residual_group.layers.1.convffn2.sg.norm.weight",
+      "net.layers.2.residual_group.layers.1.convffn2.sg.norm.affine.bias": "layers.2.residual_group.layers.1.convffn2.sg.norm.bias",
+      "net.layers.2.residual_group.layers.1.convffn2.sg.conv.weight": "layers.2.residual_group.layers.1.convffn2.sg.conv.weight",
+      "net.layers.2.residual_group.layers.1.convffn2.sg.conv.bias": "layers.2.residual_group.layers.1.convffn2.sg.conv.bias",
+      "net.layers.2.residual_group.layers.1.convffn2.fc2.weight": "layers.2.residual_group.layers.1.convffn2.fc2.weight",
+      "net.layers.2.residual_group.layers.1.convffn2.fc2.bias": "layers.2.residual_group.layers.1.convffn2.fc2.bias",
+      "net.layers.2.residual_group.layers.1.embeddingA.weight": "layers.2.residual_group.layers.1.embeddingA.weight",
+      "net.layers.2.residual_group.layers.2.scale1": "layers.2.residual_group.layers.2.scale1",
+      "net.layers.2.residual_group.layers.2.scale2": "layers.2.residual_group.layers.2.scale2",
+      "net.layers.2.residual_group.layers.2.norm1.affine.weight": "layers.2.residual_group.layers.2.norm1.weight",
+      "net.layers.2.residual_group.layers.2.norm1.affine.bias": "layers.2.residual_group.layers.2.norm1.bias",
+      "net.layers.2.residual_group.layers.2.norm2.affine.weight": "layers.2.residual_group.layers.2.norm2.weight",
+      "net.layers.2.residual_group.layers.2.norm2.affine.bias": "layers.2.residual_group.layers.2.norm2.bias",
+      "net.layers.2.residual_group.layers.2.norm3.affine.weight": "layers.2.residual_group.layers.2.norm3.weight",
+      "net.layers.2.residual_group.layers.2.norm3.affine.bias": "layers.2.residual_group.layers.2.norm3.bias",
+      "net.layers.2.residual_group.layers.2.norm4.affine.weight": "layers.2.residual_group.layers.2.norm4.weight",
+      "net.layers.2.residual_group.layers.2.norm4.affine.bias": "layers.2.residual_group.layers.2.norm4.bias",
+      "net.layers.2.residual_group.layers.2.wqkv.weight": "layers.2.residual_group.layers.2.wqkv.weight",
+      "net.layers.2.residual_group.layers.2.wqkv.bias": "layers.2.residual_group.layers.2.wqkv.bias",
+      "net.layers.2.residual_group.layers.2.win_mhsa.relative_position_bias_table": "layers.2.residual_group.layers.2.win_mhsa.relative_position_bias_table",
+      "net.layers.2.residual_group.layers.2.win_mhsa.proj.weight": "layers.2.residual_group.layers.2.win_mhsa.proj.weight",
+      "net.layers.2.residual_group.layers.2.win_mhsa.proj.bias": "layers.2.residual_group.layers.2.win_mhsa.proj.bias",
+      "net.layers.2.residual_group.layers.2.assm.selectiveScan.x_proj_weight": "layers.2.residual_group.layers.2.assm.selectiveScan.x_proj_weight",
+      "net.layers.2.residual_group.layers.2.assm.selectiveScan.dt_projs_weight": "layers.2.residual_group.layers.2.assm.selectiveScan.dt_projs_weight",
+      "net.layers.2.residual_group.layers.2.assm.selectiveScan.dt_projs_bias": "layers.2.residual_group.layers.2.assm.selectiveScan.dt_projs_bias",
+      "net.layers.2.residual_group.layers.2.assm.selectiveScan.A_logs": "layers.2.residual_group.layers.2.assm.selectiveScan.A_logs",
+      "net.layers.2.residual_group.layers.2.assm.selectiveScan.Ds": "layers.2.residual_group.layers.2.assm.selectiveScan.Ds",
+      "net.layers.2.residual_group.layers.2.assm.out_norm.affine.weight": "layers.2.residual_group.layers.2.assm.out_norm.weight",
+      "net.layers.2.residual_group.layers.2.assm.out_norm.affine.bias": "layers.2.residual_group.layers.2.assm.out_norm.bias",
+      "net.layers.2.residual_group.layers.2.assm.out_proj.weight": "layers.2.residual_group.layers.2.assm.out_proj.weight",
+      "net.layers.2.residual_group.layers.2.assm.out_proj.bias": "layers.2.residual_group.layers.2.assm.out_proj.bias",
+      "net.layers.2.residual_group.layers.2.assm.in_proj.0.weight": "layers.2.residual_group.layers.2.assm.in_proj.0.weight",
+      "net.layers.2.residual_group.layers.2.assm.in_proj.0.bias": "layers.2.residual_group.layers.2.assm.in_proj.0.bias",
+      "net.layers.2.residual_group.layers.2.assm.CPE.0.weight": "layers.2.residual_group.layers.2.assm.CPE.0.weight",
+      "net.layers.2.residual_group.layers.2.assm.CPE.0.bias": "layers.2.residual_group.layers.2.assm.CPE.0.bias",
+      "net.layers.2.residual_group.layers.2.assm.embeddingB.weight": "layers.2.residual_group.layers.2.assm.embeddingB.weight",
+      "net.layers.2.residual_group.layers.2.assm.route.0.weight": "layers.2.residual_group.layers.2.assm.route.0.weight",
+      "net.layers.2.residual_group.layers.2.assm.route.0.bias": "layers.2.residual_group.layers.2.assm.route.0.bias",
+      "net.layers.2.residual_group.layers.2.assm.route.2.weight": "layers.2.residual_group.layers.2.assm.route.2.weight",
+      "net.layers.2.residual_group.layers.2.assm.route.2.bias": "layers.2.residual_group.layers.2.assm.route.2.bias",
+      "net.layers.2.residual_group.layers.2.convffn1.fc1.weight": "layers.2.residual_group.layers.2.convffn1.fc1.weight",
+      "net.layers.2.residual_group.layers.2.convffn1.fc1.bias": "layers.2.residual_group.layers.2.convffn1.fc1.bias",
+      "net.layers.2.residual_group.layers.2.convffn1.sg.norm.affine.weight": "layers.2.residual_group.layers.2.convffn1.sg.norm.weight",
+      "net.layers.2.residual_group.layers.2.convffn1.sg.norm.affine.bias": "layers.2.residual_group.layers.2.convffn1.sg.norm.bias",
+      "net.layers.2.residual_group.layers.2.convffn1.sg.conv.weight": "layers.2.residual_group.layers.2.convffn1.sg.conv.weight",
+      "net.layers.2.residual_group.layers.2.convffn1.sg.conv.bias": "layers.2.residual_group.layers.2.convffn1.sg.conv.bias",
+      "net.layers.2.residual_group.layers.2.convffn1.fc2.weight": "layers.2.residual_group.layers.2.convffn1.fc2.weight",
+      "net.layers.2.residual_group.layers.2.convffn1.fc2.bias": "layers.2.residual_group.layers.2.convffn1.fc2.bias",
+      "net.layers.2.residual_group.layers.2.convffn2.fc1.weight": "layers.2.residual_group.layers.2.convffn2.fc1.weight",
+      "net.layers.2.residual_group.layers.2.convffn2.fc1.bias": "layers.2.residual_group.layers.2.convffn2.fc1.bias",
+      "net.layers.2.residual_group.layers.2.convffn2.sg.norm.affine.weight": "layers.2.residual_group.layers.2.convffn2.sg.norm.weight",
+      "net.layers.2.residual_group.layers.2.convffn2.sg.norm.affine.bias": "layers.2.residual_group.layers.2.convffn2.sg.norm.bias",
+      "net.layers.2.residual_group.layers.2.convffn2.sg.conv.weight": "layers.2.residual_group.layers.2.convffn2.sg.conv.weight",
+      "net.layers.2.residual_group.layers.2.convffn2.sg.conv.bias": "layers.2.residual_group.layers.2.convffn2.sg.conv.bias",
+      "net.layers.2.residual_group.layers.2.convffn2.fc2.weight": "layers.2.residual_group.layers.2.convffn2.fc2.weight",
+      "net.layers.2.residual_group.layers.2.convffn2.fc2.bias": "layers.2.residual_group.layers.2.convffn2.fc2.bias",
+      "net.layers.2.residual_group.layers.2.embeddingA.weight": "layers.2.residual_group.layers.2.embeddingA.weight",
+      "net.layers.2.residual_group.layers.3.scale1": "layers.2.residual_group.layers.3.scale1",
+      "net.layers.2.residual_group.layers.3.scale2": "layers.2.residual_group.layers.3.scale2",
+      "net.layers.2.residual_group.layers.3.norm1.affine.weight": "layers.2.residual_group.layers.3.norm1.weight",
+      "net.layers.2.residual_group.layers.3.norm1.affine.bias": "layers.2.residual_group.layers.3.norm1.bias",
+      "net.layers.2.residual_group.layers.3.norm2.affine.weight": "layers.2.residual_group.layers.3.norm2.weight",
+      "net.layers.2.residual_group.layers.3.norm2.affine.bias": "layers.2.residual_group.layers.3.norm2.bias",
+      "net.layers.2.residual_group.layers.3.norm3.affine.weight": "layers.2.residual_group.layers.3.norm3.weight",
+      "net.layers.2.residual_group.layers.3.norm3.affine.bias": "layers.2.residual_group.layers.3.norm3.bias",
+      "net.layers.2.residual_group.layers.3.norm4.affine.weight": "layers.2.residual_group.layers.3.norm4.weight",
+      "net.layers.2.residual_group.layers.3.norm4.affine.bias": "layers.2.residual_group.layers.3.norm4.bias",
+      "net.layers.2.residual_group.layers.3.wqkv.weight": "layers.2.residual_group.layers.3.wqkv.weight",
+      "net.layers.2.residual_group.layers.3.wqkv.bias": "layers.2.residual_group.layers.3.wqkv.bias",
+      "net.layers.2.residual_group.layers.3.win_mhsa.relative_position_bias_table": "layers.2.residual_group.layers.3.win_mhsa.relative_position_bias_table",
+      "net.layers.2.residual_group.layers.3.win_mhsa.proj.weight": "layers.2.residual_group.layers.3.win_mhsa.proj.weight",
+      "net.layers.2.residual_group.layers.3.win_mhsa.proj.bias": "layers.2.residual_group.layers.3.win_mhsa.proj.bias",
+      "net.layers.2.residual_group.layers.3.assm.selectiveScan.x_proj_weight": "layers.2.residual_group.layers.3.assm.selectiveScan.x_proj_weight",
+      "net.layers.2.residual_group.layers.3.assm.selectiveScan.dt_projs_weight": "layers.2.residual_group.layers.3.assm.selectiveScan.dt_projs_weight",
+      "net.layers.2.residual_group.layers.3.assm.selectiveScan.dt_projs_bias": "layers.2.residual_group.layers.3.assm.selectiveScan.dt_projs_bias",
+      "net.layers.2.residual_group.layers.3.assm.selectiveScan.A_logs": "layers.2.residual_group.layers.3.assm.selectiveScan.A_logs",
+      "net.layers.2.residual_group.layers.3.assm.selectiveScan.Ds": "layers.2.residual_group.layers.3.assm.selectiveScan.Ds",
+      "net.layers.2.residual_group.layers.3.assm.out_norm.affine.weight": "layers.2.residual_group.layers.3.assm.out_norm.weight",
+      "net.layers.2.residual_group.layers.3.assm.out_norm.affine.bias": "layers.2.residual_group.layers.3.assm.out_norm.bias",
+      "net.layers.2.residual_group.layers.3.assm.out_proj.weight": "layers.2.residual_group.layers.3.assm.out_proj.weight",
+      "net.layers.2.residual_group.layers.3.assm.out_proj.bias": "layers.2.residual_group.layers.3.assm.out_proj.bias",
+      "net.layers.2.residual_group.layers.3.assm.in_proj.0.weight": "layers.2.residual_group.layers.3.assm.in_proj.0.weight",
+      "net.layers.2.residual_group.layers.3.assm.in_proj.0.bias": "layers.2.residual_group.layers.3.assm.in_proj.0.bias",
+      "net.layers.2.residual_group.layers.3.assm.CPE.0.weight": "layers.2.residual_group.layers.3.assm.CPE.0.weight",
+      "net.layers.2.residual_group.layers.3.assm.CPE.0.bias": "layers.2.residual_group.layers.3.assm.CPE.0.bias",
+      "net.layers.2.residual_group.layers.3.assm.embeddingB.weight": "layers.2.residual_group.layers.3.assm.embeddingB.weight",
+      "net.layers.2.residual_group.layers.3.assm.route.0.weight": "layers.2.residual_group.layers.3.assm.route.0.weight",
+      "net.layers.2.residual_group.layers.3.assm.route.0.bias": "layers.2.residual_group.layers.3.assm.route.0.bias",
+      "net.layers.2.residual_group.layers.3.assm.route.2.weight": "layers.2.residual_group.layers.3.assm.route.2.weight",
+      "net.layers.2.residual_group.layers.3.assm.route.2.bias": "layers.2.residual_group.layers.3.assm.route.2.bias",
+      "net.layers.2.residual_group.layers.3.convffn1.fc1.weight": "layers.2.residual_group.layers.3.convffn1.fc1.weight",
+      "net.layers.2.residual_group.layers.3.convffn1.fc1.bias": "layers.2.residual_group.layers.3.convffn1.fc1.bias",
+      "net.layers.2.residual_group.layers.3.convffn1.sg.norm.affine.weight": "layers.2.residual_group.layers.3.convffn1.sg.norm.weight",
+      "net.layers.2.residual_group.layers.3.convffn1.sg.norm.affine.bias": "layers.2.residual_group.layers.3.convffn1.sg.norm.bias",
+      "net.layers.2.residual_group.layers.3.convffn1.sg.conv.weight": "layers.2.residual_group.layers.3.convffn1.sg.conv.weight",
+      "net.layers.2.residual_group.layers.3.convffn1.sg.conv.bias": "layers.2.residual_group.layers.3.convffn1.sg.conv.bias",
+      "net.layers.2.residual_group.layers.3.convffn1.fc2.weight": "layers.2.residual_group.layers.3.convffn1.fc2.weight",
+      "net.layers.2.residual_group.layers.3.convffn1.fc2.bias": "layers.2.residual_group.layers.3.convffn1.fc2.bias",
+      "net.layers.2.residual_group.layers.3.convffn2.fc1.weight": "layers.2.residual_group.layers.3.convffn2.fc1.weight",
+      "net.layers.2.residual_group.layers.3.convffn2.fc1.bias": "layers.2.residual_group.layers.3.convffn2.fc1.bias",
+      "net.layers.2.residual_group.layers.3.convffn2.sg.norm.affine.weight": "layers.2.residual_group.layers.3.convffn2.sg.norm.weight",
+      "net.layers.2.residual_group.layers.3.convffn2.sg.norm.affine.bias": "layers.2.residual_group.layers.3.convffn2.sg.norm.bias",
+      "net.layers.2.residual_group.layers.3.convffn2.sg.conv.weight": "layers.2.residual_group.layers.3.convffn2.sg.conv.weight",
+      "net.layers.2.residual_group.layers.3.convffn2.sg.conv.bias": "layers.2.residual_group.layers.3.convffn2.sg.conv.bias",
+      "net.layers.2.residual_group.layers.3.convffn2.fc2.weight": "layers.2.residual_group.layers.3.convffn2.fc2.weight",
+      "net.layers.2.residual_group.layers.3.convffn2.fc2.bias": "layers.2.residual_group.layers.3.convffn2.fc2.bias",
+      "net.layers.2.residual_group.layers.3.embeddingA.weight": "layers.2.residual_group.layers.3.embeddingA.weight",
+      "net.layers.2.residual_group.layers.4.scale1": "layers.2.residual_group.layers.4.scale1",
+      "net.layers.2.residual_group.layers.4.scale2": "layers.2.residual_group.layers.4.scale2",
+      "net.layers.2.residual_group.layers.4.norm1.affine.weight": "layers.2.residual_group.layers.4.norm1.weight",
+      "net.layers.2.residual_group.layers.4.norm1.affine.bias": "layers.2.residual_group.layers.4.norm1.bias",
+      "net.layers.2.residual_group.layers.4.norm2.affine.weight": "layers.2.residual_group.layers.4.norm2.weight",
+      "net.layers.2.residual_group.layers.4.norm2.affine.bias": "layers.2.residual_group.layers.4.norm2.bias",
+      "net.layers.2.residual_group.layers.4.norm3.affine.weight": "layers.2.residual_group.layers.4.norm3.weight",
+      "net.layers.2.residual_group.layers.4.norm3.affine.bias": "layers.2.residual_group.layers.4.norm3.bias",
+      "net.layers.2.residual_group.layers.4.norm4.affine.weight": "layers.2.residual_group.layers.4.norm4.weight",
+      "net.layers.2.residual_group.layers.4.norm4.affine.bias": "layers.2.residual_group.layers.4.norm4.bias",
+      "net.layers.2.residual_group.layers.4.wqkv.weight": "layers.2.residual_group.layers.4.wqkv.weight",
+      "net.layers.2.residual_group.layers.4.wqkv.bias": "layers.2.residual_group.layers.4.wqkv.bias",
+      "net.layers.2.residual_group.layers.4.win_mhsa.relative_position_bias_table": "layers.2.residual_group.layers.4.win_mhsa.relative_position_bias_table",
+      "net.layers.2.residual_group.layers.4.win_mhsa.proj.weight": "layers.2.residual_group.layers.4.win_mhsa.proj.weight",
+      "net.layers.2.residual_group.layers.4.win_mhsa.proj.bias": "layers.2.residual_group.layers.4.win_mhsa.proj.bias",
+      "net.layers.2.residual_group.layers.4.assm.selectiveScan.x_proj_weight": "layers.2.residual_group.layers.4.assm.selectiveScan.x_proj_weight",
+      "net.layers.2.residual_group.layers.4.assm.selectiveScan.dt_projs_weight": "layers.2.residual_group.layers.4.assm.selectiveScan.dt_projs_weight",
+      "net.layers.2.residual_group.layers.4.assm.selectiveScan.dt_projs_bias": "layers.2.residual_group.layers.4.assm.selectiveScan.dt_projs_bias",
+      "net.layers.2.residual_group.layers.4.assm.selectiveScan.A_logs": "layers.2.residual_group.layers.4.assm.selectiveScan.A_logs",
+      "net.layers.2.residual_group.layers.4.assm.selectiveScan.Ds": "layers.2.residual_group.layers.4.assm.selectiveScan.Ds",
+      "net.layers.2.residual_group.layers.4.assm.out_norm.affine.weight": "layers.2.residual_group.layers.4.assm.out_norm.weight",
+      "net.layers.2.residual_group.layers.4.assm.out_norm.affine.bias": "layers.2.residual_group.layers.4.assm.out_norm.bias",
+      "net.layers.2.residual_group.layers.4.assm.out_proj.weight": "layers.2.residual_group.layers.4.assm.out_proj.weight",
+      "net.layers.2.residual_group.layers.4.assm.out_proj.bias": "layers.2.residual_group.layers.4.assm.out_proj.bias",
+      "net.layers.2.residual_group.layers.4.assm.in_proj.0.weight": "layers.2.residual_group.layers.4.assm.in_proj.0.weight",
+      "net.layers.2.residual_group.layers.4.assm.in_proj.0.bias": "layers.2.residual_group.layers.4.assm.in_proj.0.bias",
+      "net.layers.2.residual_group.layers.4.assm.CPE.0.weight": "layers.2.residual_group.layers.4.assm.CPE.0.weight",
+      "net.layers.2.residual_group.layers.4.assm.CPE.0.bias": "layers.2.residual_group.layers.4.assm.CPE.0.bias",
+      "net.layers.2.residual_group.layers.4.assm.embeddingB.weight": "layers.2.residual_group.layers.4.assm.embeddingB.weight",
+      "net.layers.2.residual_group.layers.4.assm.route.0.weight": "layers.2.residual_group.layers.4.assm.route.0.weight",
+      "net.layers.2.residual_group.layers.4.assm.route.0.bias": "layers.2.residual_group.layers.4.assm.route.0.bias",
+      "net.layers.2.residual_group.layers.4.assm.route.2.weight": "layers.2.residual_group.layers.4.assm.route.2.weight",
+      "net.layers.2.residual_group.layers.4.assm.route.2.bias": "layers.2.residual_group.layers.4.assm.route.2.bias",
+      "net.layers.2.residual_group.layers.4.convffn1.fc1.weight": "layers.2.residual_group.layers.4.convffn1.fc1.weight",
+      "net.layers.2.residual_group.layers.4.convffn1.fc1.bias": "layers.2.residual_group.layers.4.convffn1.fc1.bias",
+      "net.layers.2.residual_group.layers.4.convffn1.sg.norm.affine.weight": "layers.2.residual_group.layers.4.convffn1.sg.norm.weight",
+      "net.layers.2.residual_group.layers.4.convffn1.sg.norm.affine.bias": "layers.2.residual_group.layers.4.convffn1.sg.norm.bias",
+      "net.layers.2.residual_group.layers.4.convffn1.sg.conv.weight": "layers.2.residual_group.layers.4.convffn1.sg.conv.weight",
+      "net.layers.2.residual_group.layers.4.convffn1.sg.conv.bias": "layers.2.residual_group.layers.4.convffn1.sg.conv.bias",
+      "net.layers.2.residual_group.layers.4.convffn1.fc2.weight": "layers.2.residual_group.layers.4.convffn1.fc2.weight",
+      "net.layers.2.residual_group.layers.4.convffn1.fc2.bias": "layers.2.residual_group.layers.4.convffn1.fc2.bias",
+      "net.layers.2.residual_group.layers.4.convffn2.fc1.weight": "layers.2.residual_group.layers.4.convffn2.fc1.weight",
+      "net.layers.2.residual_group.layers.4.convffn2.fc1.bias": "layers.2.residual_group.layers.4.convffn2.fc1.bias",
+      "net.layers.2.residual_group.layers.4.convffn2.sg.norm.affine.weight": "layers.2.residual_group.layers.4.convffn2.sg.norm.weight",
+      "net.layers.2.residual_group.layers.4.convffn2.sg.norm.affine.bias": "layers.2.residual_group.layers.4.convffn2.sg.norm.bias",
+      "net.layers.2.residual_group.layers.4.convffn2.sg.conv.weight": "layers.2.residual_group.layers.4.convffn2.sg.conv.weight",
+      "net.layers.2.residual_group.layers.4.convffn2.sg.conv.bias": "layers.2.residual_group.layers.4.convffn2.sg.conv.bias",
+      "net.layers.2.residual_group.layers.4.convffn2.fc2.weight": "layers.2.residual_group.layers.4.convffn2.fc2.weight",
+      "net.layers.2.residual_group.layers.4.convffn2.fc2.bias": "layers.2.residual_group.layers.4.convffn2.fc2.bias",
+      "net.layers.2.residual_group.layers.4.embeddingA.weight": "layers.2.residual_group.layers.4.embeddingA.weight",
+      "net.layers.2.conv.weight": "layers.2.conv.weight",
+      "net.layers.2.conv.bias": "layers.2.conv.bias",
+      "net.layers.3.residual_group.layers.0.scale1": "layers.3.residual_group.layers.0.scale1",
+      "net.layers.3.residual_group.layers.0.scale2": "layers.3.residual_group.layers.0.scale2",
+      "net.layers.3.residual_group.layers.0.norm1.affine.weight": "layers.3.residual_group.layers.0.norm1.weight",
+      "net.layers.3.residual_group.layers.0.norm1.affine.bias": "layers.3.residual_group.layers.0.norm1.bias",
+      "net.layers.3.residual_group.layers.0.norm2.affine.weight": "layers.3.residual_group.layers.0.norm2.weight",
+      "net.layers.3.residual_group.layers.0.norm2.affine.bias": "layers.3.residual_group.layers.0.norm2.bias",
+      "net.layers.3.residual_group.layers.0.norm3.affine.weight": "layers.3.residual_group.layers.0.norm3.weight",
+      "net.layers.3.residual_group.layers.0.norm3.affine.bias": "layers.3.residual_group.layers.0.norm3.bias",
+      "net.layers.3.residual_group.layers.0.norm4.affine.weight": "layers.3.residual_group.layers.0.norm4.weight",
+      "net.layers.3.residual_group.layers.0.norm4.affine.bias": "layers.3.residual_group.layers.0.norm4.bias",
+      "net.layers.3.residual_group.layers.0.wqkv.weight": "layers.3.residual_group.layers.0.wqkv.weight",
+      "net.layers.3.residual_group.layers.0.wqkv.bias": "layers.3.residual_group.layers.0.wqkv.bias",
+      "net.layers.3.residual_group.layers.0.win_mhsa.relative_position_bias_table": "layers.3.residual_group.layers.0.win_mhsa.relative_position_bias_table",
+      "net.layers.3.residual_group.layers.0.win_mhsa.proj.weight": "layers.3.residual_group.layers.0.win_mhsa.proj.weight",
+      "net.layers.3.residual_group.layers.0.win_mhsa.proj.bias": "layers.3.residual_group.layers.0.win_mhsa.proj.bias",
+      "net.layers.3.residual_group.layers.0.assm.selectiveScan.x_proj_weight": "layers.3.residual_group.layers.0.assm.selectiveScan.x_proj_weight",
+      "net.layers.3.residual_group.layers.0.assm.selectiveScan.dt_projs_weight": "layers.3.residual_group.layers.0.assm.selectiveScan.dt_projs_weight",
+      "net.layers.3.residual_group.layers.0.assm.selectiveScan.dt_projs_bias": "layers.3.residual_group.layers.0.assm.selectiveScan.dt_projs_bias",
+      "net.layers.3.residual_group.layers.0.assm.selectiveScan.A_logs": "layers.3.residual_group.layers.0.assm.selectiveScan.A_logs",
+      "net.layers.3.residual_group.layers.0.assm.selectiveScan.Ds": "layers.3.residual_group.layers.0.assm.selectiveScan.Ds",
+      "net.layers.3.residual_group.layers.0.assm.out_norm.affine.weight": "layers.3.residual_group.layers.0.assm.out_norm.weight",
+      "net.layers.3.residual_group.layers.0.assm.out_norm.affine.bias": "layers.3.residual_group.layers.0.assm.out_norm.bias",
+      "net.layers.3.residual_group.layers.0.assm.out_proj.weight": "layers.3.residual_group.layers.0.assm.out_proj.weight",
+      "net.layers.3.residual_group.layers.0.assm.out_proj.bias": "layers.3.residual_group.layers.0.assm.out_proj.bias",
+      "net.layers.3.residual_group.layers.0.assm.in_proj.0.weight": "layers.3.residual_group.layers.0.assm.in_proj.0.weight",
+      "net.layers.3.residual_group.layers.0.assm.in_proj.0.bias": "layers.3.residual_group.layers.0.assm.in_proj.0.bias",
+      "net.layers.3.residual_group.layers.0.assm.CPE.0.weight": "layers.3.residual_group.layers.0.assm.CPE.0.weight",
+      "net.layers.3.residual_group.layers.0.assm.CPE.0.bias": "layers.3.residual_group.layers.0.assm.CPE.0.bias",
+      "net.layers.3.residual_group.layers.0.assm.embeddingB.weight": "layers.3.residual_group.layers.0.assm.embeddingB.weight",
+      "net.layers.3.residual_group.layers.0.assm.route.0.weight": "layers.3.residual_group.layers.0.assm.route.0.weight",
+      "net.layers.3.residual_group.layers.0.assm.route.0.bias": "layers.3.residual_group.layers.0.assm.route.0.bias",
+      "net.layers.3.residual_group.layers.0.assm.route.2.weight": "layers.3.residual_group.layers.0.assm.route.2.weight",
+      "net.layers.3.residual_group.layers.0.assm.route.2.bias": "layers.3.residual_group.layers.0.assm.route.2.bias",
+      "net.layers.3.residual_group.layers.0.convffn1.fc1.weight": "layers.3.residual_group.layers.0.convffn1.fc1.weight",
+      "net.layers.3.residual_group.layers.0.convffn1.fc1.bias": "layers.3.residual_group.layers.0.convffn1.fc1.bias",
+      "net.layers.3.residual_group.layers.0.convffn1.sg.norm.affine.weight": "layers.3.residual_group.layers.0.convffn1.sg.norm.weight",
+      "net.layers.3.residual_group.layers.0.convffn1.sg.norm.affine.bias": "layers.3.residual_group.layers.0.convffn1.sg.norm.bias",
+      "net.layers.3.residual_group.layers.0.convffn1.sg.conv.weight": "layers.3.residual_group.layers.0.convffn1.sg.conv.weight",
+      "net.layers.3.residual_group.layers.0.convffn1.sg.conv.bias": "layers.3.residual_group.layers.0.convffn1.sg.conv.bias",
+      "net.layers.3.residual_group.layers.0.convffn1.fc2.weight": "layers.3.residual_group.layers.0.convffn1.fc2.weight",
+      "net.layers.3.residual_group.layers.0.convffn1.fc2.bias": "layers.3.residual_group.layers.0.convffn1.fc2.bias",
+      "net.layers.3.residual_group.layers.0.convffn2.fc1.weight": "layers.3.residual_group.layers.0.convffn2.fc1.weight",
+      "net.layers.3.residual_group.layers.0.convffn2.fc1.bias": "layers.3.residual_group.layers.0.convffn2.fc1.bias",
+      "net.layers.3.residual_group.layers.0.convffn2.sg.norm.affine.weight": "layers.3.residual_group.layers.0.convffn2.sg.norm.weight",
+      "net.layers.3.residual_group.layers.0.convffn2.sg.norm.affine.bias": "layers.3.residual_group.layers.0.convffn2.sg.norm.bias",
+      "net.layers.3.residual_group.layers.0.convffn2.sg.conv.weight": "layers.3.residual_group.layers.0.convffn2.sg.conv.weight",
+      "net.layers.3.residual_group.layers.0.convffn2.sg.conv.bias": "layers.3.residual_group.layers.0.convffn2.sg.conv.bias",
+      "net.layers.3.residual_group.layers.0.convffn2.fc2.weight": "layers.3.residual_group.layers.0.convffn2.fc2.weight",
+      "net.layers.3.residual_group.layers.0.convffn2.fc2.bias": "layers.3.residual_group.layers.0.convffn2.fc2.bias",
+      "net.layers.3.residual_group.layers.0.embeddingA.weight": "layers.3.residual_group.layers.0.embeddingA.weight",
+      "net.layers.3.residual_group.layers.1.scale1": "layers.3.residual_group.layers.1.scale1",
+      "net.layers.3.residual_group.layers.1.scale2": "layers.3.residual_group.layers.1.scale2",
+      "net.layers.3.residual_group.layers.1.norm1.affine.weight": "layers.3.residual_group.layers.1.norm1.weight",
+      "net.layers.3.residual_group.layers.1.norm1.affine.bias": "layers.3.residual_group.layers.1.norm1.bias",
+      "net.layers.3.residual_group.layers.1.norm2.affine.weight": "layers.3.residual_group.layers.1.norm2.weight",
+      "net.layers.3.residual_group.layers.1.norm2.affine.bias": "layers.3.residual_group.layers.1.norm2.bias",
+      "net.layers.3.residual_group.layers.1.norm3.affine.weight": "layers.3.residual_group.layers.1.norm3.weight",
+      "net.layers.3.residual_group.layers.1.norm3.affine.bias": "layers.3.residual_group.layers.1.norm3.bias",
+      "net.layers.3.residual_group.layers.1.norm4.affine.weight": "layers.3.residual_group.layers.1.norm4.weight",
+      "net.layers.3.residual_group.layers.1.norm4.affine.bias": "layers.3.residual_group.layers.1.norm4.bias",
+      "net.layers.3.residual_group.layers.1.wqkv.weight": "layers.3.residual_group.layers.1.wqkv.weight",
+      "net.layers.3.residual_group.layers.1.wqkv.bias": "layers.3.residual_group.layers.1.wqkv.bias",
+      "net.layers.3.residual_group.layers.1.win_mhsa.relative_position_bias_table": "layers.3.residual_group.layers.1.win_mhsa.relative_position_bias_table",
+      "net.layers.3.residual_group.layers.1.win_mhsa.proj.weight": "layers.3.residual_group.layers.1.win_mhsa.proj.weight",
+      "net.layers.3.residual_group.layers.1.win_mhsa.proj.bias": "layers.3.residual_group.layers.1.win_mhsa.proj.bias",
+      "net.layers.3.residual_group.layers.1.assm.selectiveScan.x_proj_weight": "layers.3.residual_group.layers.1.assm.selectiveScan.x_proj_weight",
+      "net.layers.3.residual_group.layers.1.assm.selectiveScan.dt_projs_weight": "layers.3.residual_group.layers.1.assm.selectiveScan.dt_projs_weight",
+      "net.layers.3.residual_group.layers.1.assm.selectiveScan.dt_projs_bias": "layers.3.residual_group.layers.1.assm.selectiveScan.dt_projs_bias",
+      "net.layers.3.residual_group.layers.1.assm.selectiveScan.A_logs": "layers.3.residual_group.layers.1.assm.selectiveScan.A_logs",
+      "net.layers.3.residual_group.layers.1.assm.selectiveScan.Ds": "layers.3.residual_group.layers.1.assm.selectiveScan.Ds",
+      "net.layers.3.residual_group.layers.1.assm.out_norm.affine.weight": "layers.3.residual_group.layers.1.assm.out_norm.weight",
+      "net.layers.3.residual_group.layers.1.assm.out_norm.affine.bias": "layers.3.residual_group.layers.1.assm.out_norm.bias",
+      "net.layers.3.residual_group.layers.1.assm.out_proj.weight": "layers.3.residual_group.layers.1.assm.out_proj.weight",
+      "net.layers.3.residual_group.layers.1.assm.out_proj.bias": "layers.3.residual_group.layers.1.assm.out_proj.bias",
+      "net.layers.3.residual_group.layers.1.assm.in_proj.0.weight": "layers.3.residual_group.layers.1.assm.in_proj.0.weight",
+      "net.layers.3.residual_group.layers.1.assm.in_proj.0.bias": "layers.3.residual_group.layers.1.assm.in_proj.0.bias",
+      "net.layers.3.residual_group.layers.1.assm.CPE.0.weight": "layers.3.residual_group.layers.1.assm.CPE.0.weight",
+      "net.layers.3.residual_group.layers.1.assm.CPE.0.bias": "layers.3.residual_group.layers.1.assm.CPE.0.bias",
+      "net.layers.3.residual_group.layers.1.assm.embeddingB.weight": "layers.3.residual_group.layers.1.assm.embeddingB.weight",
+      "net.layers.3.residual_group.layers.1.assm.route.0.weight": "layers.3.residual_group.layers.1.assm.route.0.weight",
+      "net.layers.3.residual_group.layers.1.assm.route.0.bias": "layers.3.residual_group.layers.1.assm.route.0.bias",
+      "net.layers.3.residual_group.layers.1.assm.route.2.weight": "layers.3.residual_group.layers.1.assm.route.2.weight",
+      "net.layers.3.residual_group.layers.1.assm.route.2.bias": "layers.3.residual_group.layers.1.assm.route.2.bias",
+      "net.layers.3.residual_group.layers.1.convffn1.fc1.weight": "layers.3.residual_group.layers.1.convffn1.fc1.weight",
+      "net.layers.3.residual_group.layers.1.convffn1.fc1.bias": "layers.3.residual_group.layers.1.convffn1.fc1.bias",
+      "net.layers.3.residual_group.layers.1.convffn1.sg.norm.affine.weight": "layers.3.residual_group.layers.1.convffn1.sg.norm.weight",
+      "net.layers.3.residual_group.layers.1.convffn1.sg.norm.affine.bias": "layers.3.residual_group.layers.1.convffn1.sg.norm.bias",
+      "net.layers.3.residual_group.layers.1.convffn1.sg.conv.weight": "layers.3.residual_group.layers.1.convffn1.sg.conv.weight",
+      "net.layers.3.residual_group.layers.1.convffn1.sg.conv.bias": "layers.3.residual_group.layers.1.convffn1.sg.conv.bias",
+      "net.layers.3.residual_group.layers.1.convffn1.fc2.weight": "layers.3.residual_group.layers.1.convffn1.fc2.weight",
+      "net.layers.3.residual_group.layers.1.convffn1.fc2.bias": "layers.3.residual_group.layers.1.convffn1.fc2.bias",
+      "net.layers.3.residual_group.layers.1.convffn2.fc1.weight": "layers.3.residual_group.layers.1.convffn2.fc1.weight",
+      "net.layers.3.residual_group.layers.1.convffn2.fc1.bias": "layers.3.residual_group.layers.1.convffn2.fc1.bias",
+      "net.layers.3.residual_group.layers.1.convffn2.sg.norm.affine.weight": "layers.3.residual_group.layers.1.convffn2.sg.norm.weight",
+      "net.layers.3.residual_group.layers.1.convffn2.sg.norm.affine.bias": "layers.3.residual_group.layers.1.convffn2.sg.norm.bias",
+      "net.layers.3.residual_group.layers.1.convffn2.sg.conv.weight": "layers.3.residual_group.layers.1.convffn2.sg.conv.weight",
+      "net.layers.3.residual_group.layers.1.convffn2.sg.conv.bias": "layers.3.residual_group.layers.1.convffn2.sg.conv.bias",
+      "net.layers.3.residual_group.layers.1.convffn2.fc2.weight": "layers.3.residual_group.layers.1.convffn2.fc2.weight",
+      "net.layers.3.residual_group.layers.1.convffn2.fc2.bias": "layers.3.residual_group.layers.1.convffn2.fc2.bias",
+      "net.layers.3.residual_group.layers.1.embeddingA.weight": "layers.3.residual_group.layers.1.embeddingA.weight",
+      "net.layers.3.residual_group.layers.2.scale1": "layers.3.residual_group.layers.2.scale1",
+      "net.layers.3.residual_group.layers.2.scale2": "layers.3.residual_group.layers.2.scale2",
+      "net.layers.3.residual_group.layers.2.norm1.affine.weight": "layers.3.residual_group.layers.2.norm1.weight",
+      "net.layers.3.residual_group.layers.2.norm1.affine.bias": "layers.3.residual_group.layers.2.norm1.bias",
+      "net.layers.3.residual_group.layers.2.norm2.affine.weight": "layers.3.residual_group.layers.2.norm2.weight",
+      "net.layers.3.residual_group.layers.2.norm2.affine.bias": "layers.3.residual_group.layers.2.norm2.bias",
+      "net.layers.3.residual_group.layers.2.norm3.affine.weight": "layers.3.residual_group.layers.2.norm3.weight",
+      "net.layers.3.residual_group.layers.2.norm3.affine.bias": "layers.3.residual_group.layers.2.norm3.bias",
+      "net.layers.3.residual_group.layers.2.norm4.affine.weight": "layers.3.residual_group.layers.2.norm4.weight",
+      "net.layers.3.residual_group.layers.2.norm4.affine.bias": "layers.3.residual_group.layers.2.norm4.bias",
+      "net.layers.3.residual_group.layers.2.wqkv.weight": "layers.3.residual_group.layers.2.wqkv.weight",
+      "net.layers.3.residual_group.layers.2.wqkv.bias": "layers.3.residual_group.layers.2.wqkv.bias",
+      "net.layers.3.residual_group.layers.2.win_mhsa.relative_position_bias_table": "layers.3.residual_group.layers.2.win_mhsa.relative_position_bias_table",
+      "net.layers.3.residual_group.layers.2.win_mhsa.proj.weight": "layers.3.residual_group.layers.2.win_mhsa.proj.weight",
+      "net.layers.3.residual_group.layers.2.win_mhsa.proj.bias": "layers.3.residual_group.layers.2.win_mhsa.proj.bias",
+      "net.layers.3.residual_group.layers.2.assm.selectiveScan.x_proj_weight": "layers.3.residual_group.layers.2.assm.selectiveScan.x_proj_weight",
+      "net.layers.3.residual_group.layers.2.assm.selectiveScan.dt_projs_weight": "layers.3.residual_group.layers.2.assm.selectiveScan.dt_projs_weight",
+      "net.layers.3.residual_group.layers.2.assm.selectiveScan.dt_projs_bias": "layers.3.residual_group.layers.2.assm.selectiveScan.dt_projs_bias",
+      "net.layers.3.residual_group.layers.2.assm.selectiveScan.A_logs": "layers.3.residual_group.layers.2.assm.selectiveScan.A_logs",
+      "net.layers.3.residual_group.layers.2.assm.selectiveScan.Ds": "layers.3.residual_group.layers.2.assm.selectiveScan.Ds",
+      "net.layers.3.residual_group.layers.2.assm.out_norm.affine.weight": "layers.3.residual_group.layers.2.assm.out_norm.weight",
+      "net.layers.3.residual_group.layers.2.assm.out_norm.affine.bias": "layers.3.residual_group.layers.2.assm.out_norm.bias",
+      "net.layers.3.residual_group.layers.2.assm.out_proj.weight": "layers.3.residual_group.layers.2.assm.out_proj.weight",
+      "net.layers.3.residual_group.layers.2.assm.out_proj.bias": "layers.3.residual_group.layers.2.assm.out_proj.bias",
+      "net.layers.3.residual_group.layers.2.assm.in_proj.0.weight": "layers.3.residual_group.layers.2.assm.in_proj.0.weight",
+      "net.layers.3.residual_group.layers.2.assm.in_proj.0.bias": "layers.3.residual_group.layers.2.assm.in_proj.0.bias",
+      "net.layers.3.residual_group.layers.2.assm.CPE.0.weight": "layers.3.residual_group.layers.2.assm.CPE.0.weight",
+      "net.layers.3.residual_group.layers.2.assm.CPE.0.bias": "layers.3.residual_group.layers.2.assm.CPE.0.bias",
+      "net.layers.3.residual_group.layers.2.assm.embeddingB.weight": "layers.3.residual_group.layers.2.assm.embeddingB.weight",
+      "net.layers.3.residual_group.layers.2.assm.route.0.weight": "layers.3.residual_group.layers.2.assm.route.0.weight",
+      "net.layers.3.residual_group.layers.2.assm.route.0.bias": "layers.3.residual_group.layers.2.assm.route.0.bias",
+      "net.layers.3.residual_group.layers.2.assm.route.2.weight": "layers.3.residual_group.layers.2.assm.route.2.weight",
+      "net.layers.3.residual_group.layers.2.assm.route.2.bias": "layers.3.residual_group.layers.2.assm.route.2.bias",
+      "net.layers.3.residual_group.layers.2.convffn1.fc1.weight": "layers.3.residual_group.layers.2.convffn1.fc1.weight",
+      "net.layers.3.residual_group.layers.2.convffn1.fc1.bias": "layers.3.residual_group.layers.2.convffn1.fc1.bias",
+      "net.layers.3.residual_group.layers.2.convffn1.sg.norm.affine.weight": "layers.3.residual_group.layers.2.convffn1.sg.norm.weight",
+      "net.layers.3.residual_group.layers.2.convffn1.sg.norm.affine.bias": "layers.3.residual_group.layers.2.convffn1.sg.norm.bias",
+      "net.layers.3.residual_group.layers.2.convffn1.sg.conv.weight": "layers.3.residual_group.layers.2.convffn1.sg.conv.weight",
+      "net.layers.3.residual_group.layers.2.convffn1.sg.conv.bias": "layers.3.residual_group.layers.2.convffn1.sg.conv.bias",
+      "net.layers.3.residual_group.layers.2.convffn1.fc2.weight": "layers.3.residual_group.layers.2.convffn1.fc2.weight",
+      "net.layers.3.residual_group.layers.2.convffn1.fc2.bias": "layers.3.residual_group.layers.2.convffn1.fc2.bias",
+      "net.layers.3.residual_group.layers.2.convffn2.fc1.weight": "layers.3.residual_group.layers.2.convffn2.fc1.weight",
+      "net.layers.3.residual_group.layers.2.convffn2.fc1.bias": "layers.3.residual_group.layers.2.convffn2.fc1.bias",
+      "net.layers.3.residual_group.layers.2.convffn2.sg.norm.affine.weight": "layers.3.residual_group.layers.2.convffn2.sg.norm.weight",
+      "net.layers.3.residual_group.layers.2.convffn2.sg.norm.affine.bias": "layers.3.residual_group.layers.2.convffn2.sg.norm.bias",
+      "net.layers.3.residual_group.layers.2.convffn2.sg.conv.weight": "layers.3.residual_group.layers.2.convffn2.sg.conv.weight",
+      "net.layers.3.residual_group.layers.2.convffn2.sg.conv.bias": "layers.3.residual_group.layers.2.convffn2.sg.conv.bias",
+      "net.layers.3.residual_group.layers.2.convffn2.fc2.weight": "layers.3.residual_group.layers.2.convffn2.fc2.weight",
+      "net.layers.3.residual_group.layers.2.convffn2.fc2.bias": "layers.3.residual_group.layers.2.convffn2.fc2.bias",
+      "net.layers.3.residual_group.layers.2.embeddingA.weight": "layers.3.residual_group.layers.2.embeddingA.weight",
+      "net.layers.3.residual_group.layers.3.scale1": "layers.3.residual_group.layers.3.scale1",
+      "net.layers.3.residual_group.layers.3.scale2": "layers.3.residual_group.layers.3.scale2",
+      "net.layers.3.residual_group.layers.3.norm1.affine.weight": "layers.3.residual_group.layers.3.norm1.weight",
+      "net.layers.3.residual_group.layers.3.norm1.affine.bias": "layers.3.residual_group.layers.3.norm1.bias",
+      "net.layers.3.residual_group.layers.3.norm2.affine.weight": "layers.3.residual_group.layers.3.norm2.weight",
+      "net.layers.3.residual_group.layers.3.norm2.affine.bias": "layers.3.residual_group.layers.3.norm2.bias",
+      "net.layers.3.residual_group.layers.3.norm3.affine.weight": "layers.3.residual_group.layers.3.norm3.weight",
+      "net.layers.3.residual_group.layers.3.norm3.affine.bias": "layers.3.residual_group.layers.3.norm3.bias",
+      "net.layers.3.residual_group.layers.3.norm4.affine.weight": "layers.3.residual_group.layers.3.norm4.weight",
+      "net.layers.3.residual_group.layers.3.norm4.affine.bias": "layers.3.residual_group.layers.3.norm4.bias",
+      "net.layers.3.residual_group.layers.3.wqkv.weight": "layers.3.residual_group.layers.3.wqkv.weight",
+      "net.layers.3.residual_group.layers.3.wqkv.bias": "layers.3.residual_group.layers.3.wqkv.bias",
+      "net.layers.3.residual_group.layers.3.win_mhsa.relative_position_bias_table": "layers.3.residual_group.layers.3.win_mhsa.relative_position_bias_table",
+      "net.layers.3.residual_group.layers.3.win_mhsa.proj.weight": "layers.3.residual_group.layers.3.win_mhsa.proj.weight",
+      "net.layers.3.residual_group.layers.3.win_mhsa.proj.bias": "layers.3.residual_group.layers.3.win_mhsa.proj.bias",
+      "net.layers.3.residual_group.layers.3.assm.selectiveScan.x_proj_weight": "layers.3.residual_group.layers.3.assm.selectiveScan.x_proj_weight",
+      "net.layers.3.residual_group.layers.3.assm.selectiveScan.dt_projs_weight": "layers.3.residual_group.layers.3.assm.selectiveScan.dt_projs_weight",
+      "net.layers.3.residual_group.layers.3.assm.selectiveScan.dt_projs_bias": "layers.3.residual_group.layers.3.assm.selectiveScan.dt_projs_bias",
+      "net.layers.3.residual_group.layers.3.assm.selectiveScan.A_logs": "layers.3.residual_group.layers.3.assm.selectiveScan.A_logs",
+      "net.layers.3.residual_group.layers.3.assm.selectiveScan.Ds": "layers.3.residual_group.layers.3.assm.selectiveScan.Ds",
+      "net.layers.3.residual_group.layers.3.assm.out_norm.affine.weight": "layers.3.residual_group.layers.3.assm.out_norm.weight",
+      "net.layers.3.residual_group.layers.3.assm.out_norm.affine.bias": "layers.3.residual_group.layers.3.assm.out_norm.bias",
+      "net.layers.3.residual_group.layers.3.assm.out_proj.weight": "layers.3.residual_group.layers.3.assm.out_proj.weight",
+      "net.layers.3.residual_group.layers.3.assm.out_proj.bias": "layers.3.residual_group.layers.3.assm.out_proj.bias",
+      "net.layers.3.residual_group.layers.3.assm.in_proj.0.weight": "layers.3.residual_group.layers.3.assm.in_proj.0.weight",
+      "net.layers.3.residual_group.layers.3.assm.in_proj.0.bias": "layers.3.residual_group.layers.3.assm.in_proj.0.bias",
+      "net.layers.3.residual_group.layers.3.assm.CPE.0.weight": "layers.3.residual_group.layers.3.assm.CPE.0.weight",
+      "net.layers.3.residual_group.layers.3.assm.CPE.0.bias": "layers.3.residual_group.layers.3.assm.CPE.0.bias",
+      "net.layers.3.residual_group.layers.3.assm.embeddingB.weight": "layers.3.residual_group.layers.3.assm.embeddingB.weight",
+      "net.layers.3.residual_group.layers.3.assm.route.0.weight": "layers.3.residual_group.layers.3.assm.route.0.weight",
+      "net.layers.3.residual_group.layers.3.assm.route.0.bias": "layers.3.residual_group.layers.3.assm.route.0.bias",
+      "net.layers.3.residual_group.layers.3.assm.route.2.weight": "layers.3.residual_group.layers.3.assm.route.2.weight",
+      "net.layers.3.residual_group.layers.3.assm.route.2.bias": "layers.3.residual_group.layers.3.assm.route.2.bias",
+      "net.layers.3.residual_group.layers.3.convffn1.fc1.weight": "layers.3.residual_group.layers.3.convffn1.fc1.weight",
+      "net.layers.3.residual_group.layers.3.convffn1.fc1.bias": "layers.3.residual_group.layers.3.convffn1.fc1.bias",
+      "net.layers.3.residual_group.layers.3.convffn1.sg.norm.affine.weight": "layers.3.residual_group.layers.3.convffn1.sg.norm.weight",
+      "net.layers.3.residual_group.layers.3.convffn1.sg.norm.affine.bias": "layers.3.residual_group.layers.3.convffn1.sg.norm.bias",
+      "net.layers.3.residual_group.layers.3.convffn1.sg.conv.weight": "layers.3.residual_group.layers.3.convffn1.sg.conv.weight",
+      "net.layers.3.residual_group.layers.3.convffn1.sg.conv.bias": "layers.3.residual_group.layers.3.convffn1.sg.conv.bias",
+      "net.layers.3.residual_group.layers.3.convffn1.fc2.weight": "layers.3.residual_group.layers.3.convffn1.fc2.weight",
+      "net.layers.3.residual_group.layers.3.convffn1.fc2.bias": "layers.3.residual_group.layers.3.convffn1.fc2.bias",
+      "net.layers.3.residual_group.layers.3.convffn2.fc1.weight": "layers.3.residual_group.layers.3.convffn2.fc1.weight",
+      "net.layers.3.residual_group.layers.3.convffn2.fc1.bias": "layers.3.residual_group.layers.3.convffn2.fc1.bias",
+      "net.layers.3.residual_group.layers.3.convffn2.sg.norm.affine.weight": "layers.3.residual_group.layers.3.convffn2.sg.norm.weight",
+      "net.layers.3.residual_group.layers.3.convffn2.sg.norm.affine.bias": "layers.3.residual_group.layers.3.convffn2.sg.norm.bias",
+      "net.layers.3.residual_group.layers.3.convffn2.sg.conv.weight": "layers.3.residual_group.layers.3.convffn2.sg.conv.weight",
+      "net.layers.3.residual_group.layers.3.convffn2.sg.conv.bias": "layers.3.residual_group.layers.3.convffn2.sg.conv.bias",
+      "net.layers.3.residual_group.layers.3.convffn2.fc2.weight": "layers.3.residual_group.layers.3.convffn2.fc2.weight",
+      "net.layers.3.residual_group.layers.3.convffn2.fc2.bias": "layers.3.residual_group.layers.3.convffn2.fc2.bias",
+      "net.layers.3.residual_group.layers.3.embeddingA.weight": "layers.3.residual_group.layers.3.embeddingA.weight",
+      "net.layers.3.residual_group.layers.4.scale1": "layers.3.residual_group.layers.4.scale1",
+      "net.layers.3.residual_group.layers.4.scale2": "layers.3.residual_group.layers.4.scale2",
+      "net.layers.3.residual_group.layers.4.norm1.affine.weight": "layers.3.residual_group.layers.4.norm1.weight",
+      "net.layers.3.residual_group.layers.4.norm1.affine.bias": "layers.3.residual_group.layers.4.norm1.bias",
+      "net.layers.3.residual_group.layers.4.norm2.affine.weight": "layers.3.residual_group.layers.4.norm2.weight",
+      "net.layers.3.residual_group.layers.4.norm2.affine.bias": "layers.3.residual_group.layers.4.norm2.bias",
+      "net.layers.3.residual_group.layers.4.norm3.affine.weight": "layers.3.residual_group.layers.4.norm3.weight",
+      "net.layers.3.residual_group.layers.4.norm3.affine.bias": "layers.3.residual_group.layers.4.norm3.bias",
+      "net.layers.3.residual_group.layers.4.norm4.affine.weight": "layers.3.residual_group.layers.4.norm4.weight",
+      "net.layers.3.residual_group.layers.4.norm4.affine.bias": "layers.3.residual_group.layers.4.norm4.bias",
+      "net.layers.3.residual_group.layers.4.wqkv.weight": "layers.3.residual_group.layers.4.wqkv.weight",
+      "net.layers.3.residual_group.layers.4.wqkv.bias": "layers.3.residual_group.layers.4.wqkv.bias",
+      "net.layers.3.residual_group.layers.4.win_mhsa.relative_position_bias_table": "layers.3.residual_group.layers.4.win_mhsa.relative_position_bias_table",
+      "net.layers.3.residual_group.layers.4.win_mhsa.proj.weight": "layers.3.residual_group.layers.4.win_mhsa.proj.weight",
+      "net.layers.3.residual_group.layers.4.win_mhsa.proj.bias": "layers.3.residual_group.layers.4.win_mhsa.proj.bias",
+      "net.layers.3.residual_group.layers.4.assm.selectiveScan.x_proj_weight": "layers.3.residual_group.layers.4.assm.selectiveScan.x_proj_weight",
+      "net.layers.3.residual_group.layers.4.assm.selectiveScan.dt_projs_weight": "layers.3.residual_group.layers.4.assm.selectiveScan.dt_projs_weight",
+      "net.layers.3.residual_group.layers.4.assm.selectiveScan.dt_projs_bias": "layers.3.residual_group.layers.4.assm.selectiveScan.dt_projs_bias",
+      "net.layers.3.residual_group.layers.4.assm.selectiveScan.A_logs": "layers.3.residual_group.layers.4.assm.selectiveScan.A_logs",
+      "net.layers.3.residual_group.layers.4.assm.selectiveScan.Ds": "layers.3.residual_group.layers.4.assm.selectiveScan.Ds",
+      "net.layers.3.residual_group.layers.4.assm.out_norm.affine.weight": "layers.3.residual_group.layers.4.assm.out_norm.weight",
+      "net.layers.3.residual_group.layers.4.assm.out_norm.affine.bias": "layers.3.residual_group.layers.4.assm.out_norm.bias",
+      "net.layers.3.residual_group.layers.4.assm.out_proj.weight": "layers.3.residual_group.layers.4.assm.out_proj.weight",
+      "net.layers.3.residual_group.layers.4.assm.out_proj.bias": "layers.3.residual_group.layers.4.assm.out_proj.bias",
+      "net.layers.3.residual_group.layers.4.assm.in_proj.0.weight": "layers.3.residual_group.layers.4.assm.in_proj.0.weight",
+      "net.layers.3.residual_group.layers.4.assm.in_proj.0.bias": "layers.3.residual_group.layers.4.assm.in_proj.0.bias",
+      "net.layers.3.residual_group.layers.4.assm.CPE.0.weight": "layers.3.residual_group.layers.4.assm.CPE.0.weight",
+      "net.layers.3.residual_group.layers.4.assm.CPE.0.bias": "layers.3.residual_group.layers.4.assm.CPE.0.bias",
+      "net.layers.3.residual_group.layers.4.assm.embeddingB.weight": "layers.3.residual_group.layers.4.assm.embeddingB.weight",
+      "net.layers.3.residual_group.layers.4.assm.route.0.weight": "layers.3.residual_group.layers.4.assm.route.0.weight",
+      "net.layers.3.residual_group.layers.4.assm.route.0.bias": "layers.3.residual_group.layers.4.assm.route.0.bias",
+      "net.layers.3.residual_group.layers.4.assm.route.2.weight": "layers.3.residual_group.layers.4.assm.route.2.weight",
+      "net.layers.3.residual_group.layers.4.assm.route.2.bias": "layers.3.residual_group.layers.4.assm.route.2.bias",
+      "net.layers.3.residual_group.layers.4.convffn1.fc1.weight": "layers.3.residual_group.layers.4.convffn1.fc1.weight",
+      "net.layers.3.residual_group.layers.4.convffn1.fc1.bias": "layers.3.residual_group.layers.4.convffn1.fc1.bias",
+      "net.layers.3.residual_group.layers.4.convffn1.sg.norm.affine.weight": "layers.3.residual_group.layers.4.convffn1.sg.norm.weight",
+      "net.layers.3.residual_group.layers.4.convffn1.sg.norm.affine.bias": "layers.3.residual_group.layers.4.convffn1.sg.norm.bias",
+      "net.layers.3.residual_group.layers.4.convffn1.sg.conv.weight": "layers.3.residual_group.layers.4.convffn1.sg.conv.weight",
+      "net.layers.3.residual_group.layers.4.convffn1.sg.conv.bias": "layers.3.residual_group.layers.4.convffn1.sg.conv.bias",
+      "net.layers.3.residual_group.layers.4.convffn1.fc2.weight": "layers.3.residual_group.layers.4.convffn1.fc2.weight",
+      "net.layers.3.residual_group.layers.4.convffn1.fc2.bias": "layers.3.residual_group.layers.4.convffn1.fc2.bias",
+      "net.layers.3.residual_group.layers.4.convffn2.fc1.weight": "layers.3.residual_group.layers.4.convffn2.fc1.weight",
+      "net.layers.3.residual_group.layers.4.convffn2.fc1.bias": "layers.3.residual_group.layers.4.convffn2.fc1.bias",
+      "net.layers.3.residual_group.layers.4.convffn2.sg.norm.affine.weight": "layers.3.residual_group.layers.4.convffn2.sg.norm.weight",
+      "net.layers.3.residual_group.layers.4.convffn2.sg.norm.affine.bias": "layers.3.residual_group.layers.4.convffn2.sg.norm.bias",
+      "net.layers.3.residual_group.layers.4.convffn2.sg.conv.weight": "layers.3.residual_group.layers.4.convffn2.sg.conv.weight",
+      "net.layers.3.residual_group.layers.4.convffn2.sg.conv.bias": "layers.3.residual_group.layers.4.convffn2.sg.conv.bias",
+      "net.layers.3.residual_group.layers.4.convffn2.fc2.weight": "layers.3.residual_group.layers.4.convffn2.fc2.weight",
+      "net.layers.3.residual_group.layers.4.convffn2.fc2.bias": "layers.3.residual_group.layers.4.convffn2.fc2.bias",
+      "net.layers.3.residual_group.layers.4.embeddingA.weight": "layers.3.residual_group.layers.4.embeddingA.weight",
+      "net.layers.3.conv.weight": "layers.3.conv.weight",
+      "net.layers.3.conv.bias": "layers.3.conv.bias",
+      "net.norm.affine.weight": "norm.weight",
+      "net.norm.affine.bias": "norm.bias",
+      "net.conv_after_body.weight": "conv_after_body.weight",
+      "net.conv_after_body.bias": "conv_after_body.bias",
+      "net.upsample.0.weight": "upsample.0.weight",
+      "net.upsample.0.bias": "upsample.0.bias"
+    }
+  },
+  "gdnsq_config": {
+    "data_dir": "./data",
+    "batch_size": 1,
+    "workers": 0,
+    "randaugment": true,
+    "ra_magnitude": 9,
+    "random_erasing_prob": 0.0,
+    "device": "cuda",
+    "config_json_path": "configs/gdnsq/mambair_x2_w4a4.json",
+    "fp_checkpoint": "artifacts/checkpoints/ts_surgery_mambair_x2_topk256_fast_fp16.pt",
+    "output": "artifacts/checkpoints/ts_gdnsq_mambair_x2_w4a4.pt",
+    "top_k": null,
+    "eps": null,
+    "seed": 0,
+    "validation_items": 4,
+    "calibration_batches": null,
+    "blocks": null,
+    "attention_products": true,
+    "initial_bits": 10,
+    "weight_bits": 4,
+    "activation_bits": 4,
+    "convergence_steps": 400,
+    "anneal_steps": 100,
+    "learning_rate": 0.0001,
+    "quantizer_lr": 0.045,
+    "lr_decay": 0.9985,
+    "scale": 2,
+    "sr_download": false,
+    "train_hr": null,
+    "train_lr": null,
+    "val_hr": null,
+    "val_lr": null,
+    "max_train_items": 16,
+    "max_val_items": null,
+    "patch_size": 32,
+    "train_repeat": 1
+  },
+  "calibration_images": 12,
+  "train_images": 12,
+  "validation_indices_in_trainval": [
+    6,
+    9,
+    10,
+    12
+  ],
+  "history": [
+    {
+      "step": 1,
+      "teacher_l1": 0.00013268487236928195,
+      "penalty": 12.0,
+      "temperature": 0.045,
+      "weight_bits_mean": 10.000000953674316,
+      "weight_bits_max": 10.000000953674316,
+      "activation_bits_mean": 10.0,
+      "activation_bits_max": 10.0
+    },
+    {
+      "step": 100,
+      "teacher_l1": 0.001403579255566001,
+      "penalty": 10.122623443603516,
+      "temperature": 4.5,
+      "weight_bits_mean": 9.378872871398926,
+      "weight_bits_max": 9.979327201843262,
+      "activation_bits_mean": 8.743749618530273,
+      "activation_bits_max": 9.147665023803711
+    },
+    {
+      "step": 200,
+      "teacher_l1": 0.0020867499988526106,
+      "penalty": 4.722095489501953,
+      "temperature": 9.0,
+      "weight_bits_mean": 7.079916954040527,
+      "weight_bits_max": 9.069341659545898,
+      "activation_bits_mean": 5.642093181610107,
+      "activation_bits_max": 6.613035678863525
+    },
+    {
+      "step": 300,
+      "teacher_l1": 0.01655796729028225,
+      "penalty": 0.028306307271122932,
+      "temperature": 13.5,
+      "weight_bits_mean": 3.7492520809173584,
+      "weight_bits_max": 6.473285675048828,
+      "activation_bits_mean": 3.62886643409729,
+      "activation_bits_max": 3.9894115924835205
+    },
+    {
+      "step": 400,
+      "teacher_l1": 0.004279504530131817,
+      "penalty": 9.643535122449975e-06,
+      "temperature": 18.0,
+      "weight_bits_mean": 3.6380887031555176,
+      "weight_bits_max": 4.045346260070801,
+      "activation_bits_mean": 3.7117276191711426,
+      "activation_bits_max": 3.9936275482177734
+    },
+    {
+      "step": 500,
+      "teacher_l1": 0.0497460775077343,
+      "penalty": 1.3966548976895865e-05,
+      "temperature": 18.0,
+      "weight_bits_mean": 3.651846170425415,
+      "weight_bits_max": 4.031753063201904,
+      "activation_bits_mean": 3.749267578125,
+      "activation_bits_max": 3.996338367462158
+    }
+  ],
+  "validation_psnr": 37.40598917007446,
+  "validation_extra_metrics": {
+    "ssim": 0.9286574870347977
+  },
+  "validation_loss": 0.01652672392083332,
+  "reload_logits_match": true,
+  "codes_by_quantizer": {
+    "net.layers.0.residual_group.layers.0.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9945905208587646
+    },
+    "net.layers.0.residual_group.layers.0.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.907214879989624
+    },
+    "net.layers.0.residual_group.layers.0.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9929561614990234
+    },
+    "net.layers.0.residual_group.layers.0.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 10,
+      "estimated_bits_max_before_hardening": 3.7884011268615723
+    },
+    "net.layers.0.residual_group.layers.0.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 2,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5418903827667236
+    },
+    "net.layers.0.residual_group.layers.0.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 5,
+      "code_max": 10,
+      "estimated_bits_max_before_hardening": 3.497976303100586
+    },
+    "net.layers.0.residual_group.layers.0.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 5,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.536275625228882
+    },
+    "net.layers.0.residual_group.layers.0.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8393242359161377
+    },
+    "net.layers.0.residual_group.layers.0.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.999617099761963
+    },
+    "net.layers.0.residual_group.layers.0.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.692938804626465
+    },
+    "net.layers.0.residual_group.layers.0.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.984426259994507
+    },
+    "net.layers.0.residual_group.layers.0.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8418591022491455
+    },
+    "net.layers.0.residual_group.layers.0.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.988720655441284
+    },
+    "net.layers.0.residual_group.layers.0.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8565642833709717
+    },
+    "net.layers.0.residual_group.layers.0.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9823527336120605
+    },
+    "net.layers.0.residual_group.layers.0.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.911787748336792
+    },
+    "net.layers.0.residual_group.layers.1.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9717421531677246
+    },
+    "net.layers.0.residual_group.layers.1.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.7806456089019775
+    },
+    "net.layers.0.residual_group.layers.1.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.98454213142395
+    },
+    "net.layers.0.residual_group.layers.1.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.6370463371276855
+    },
+    "net.layers.0.residual_group.layers.1.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.830200433731079
+    },
+    "net.layers.0.residual_group.layers.1.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.731633424758911
+    },
+    "net.layers.0.residual_group.layers.1.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 6,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.613402843475342
+    },
+    "net.layers.0.residual_group.layers.1.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.7938554286956787
+    },
+    "net.layers.0.residual_group.layers.1.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9938037395477295
+    },
+    "net.layers.0.residual_group.layers.1.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.606755018234253
+    },
+    "net.layers.0.residual_group.layers.1.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.915069818496704
+    },
+    "net.layers.0.residual_group.layers.1.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 7,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.7600672245025635
+    },
+    "net.layers.0.residual_group.layers.1.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.98891544342041
+    },
+    "net.layers.0.residual_group.layers.1.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5696346759796143
+    },
+    "net.layers.0.residual_group.layers.1.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.0023674964904785
+    },
+    "net.layers.0.residual_group.layers.1.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.641017198562622
+    },
+    "net.layers.0.residual_group.layers.2.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9920880794525146
+    },
+    "net.layers.0.residual_group.layers.2.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.809448719024658
+    },
+    "net.layers.0.residual_group.layers.2.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.003556728363037
+    },
+    "net.layers.0.residual_group.layers.2.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 2,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.7641563415527344
+    },
+    "net.layers.0.residual_group.layers.2.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 2,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5356433391571045
+    },
+    "net.layers.0.residual_group.layers.2.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 8,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5255990028381348
+    },
+    "net.layers.0.residual_group.layers.2.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 2,
+      "code_max": 6,
+      "estimated_bits_max_before_hardening": 3.4484543800354004
+    },
+    "net.layers.0.residual_group.layers.2.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.614558219909668
+    },
+    "net.layers.0.residual_group.layers.2.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9904298782348633
+    },
+    "net.layers.0.residual_group.layers.2.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.9002599716186523
+    },
+    "net.layers.0.residual_group.layers.2.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9752390384674072
+    },
+    "net.layers.0.residual_group.layers.2.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.737333297729492
+    },
+    "net.layers.0.residual_group.layers.2.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.955806255340576
+    },
+    "net.layers.0.residual_group.layers.2.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 4,
+      "code_max": 10,
+      "estimated_bits_max_before_hardening": 3.4546921253204346
+    },
+    "net.layers.0.residual_group.layers.2.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9997873306274414
+    },
+    "net.layers.0.residual_group.layers.2.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5629167556762695
+    },
+    "net.layers.0.residual_group.layers.3.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9939124584198
+    },
+    "net.layers.0.residual_group.layers.3.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.991835832595825
+    },
+    "net.layers.0.residual_group.layers.3.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.997513771057129
+    },
+    "net.layers.0.residual_group.layers.3.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.6234970092773438
+    },
+    "net.layers.0.residual_group.layers.3.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 10,
+      "estimated_bits_max_before_hardening": 3.520036220550537
+    },
+    "net.layers.0.residual_group.layers.3.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 1,
+      "estimated_bits_max_before_hardening": 3.5894412994384766
+    },
+    "net.layers.0.residual_group.layers.3.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 1,
+      "code_max": 5,
+      "estimated_bits_max_before_hardening": 3.5055477619171143
+    },
+    "net.layers.0.residual_group.layers.3.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.7786290645599365
+    },
+    "net.layers.0.residual_group.layers.3.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9704911708831787
+    },
+    "net.layers.0.residual_group.layers.3.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.937812328338623
+    },
+    "net.layers.0.residual_group.layers.3.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8674156665802
+    },
+    "net.layers.0.residual_group.layers.3.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.603403091430664
+    },
+    "net.layers.0.residual_group.layers.3.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9811887741088867
+    },
+    "net.layers.0.residual_group.layers.3.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8262476921081543
+    },
+    "net.layers.0.residual_group.layers.3.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.958094358444214
+    },
+    "net.layers.0.residual_group.layers.3.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.772585868835449
+    },
+    "net.layers.0.residual_group.layers.4.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.969467878341675
+    },
+    "net.layers.0.residual_group.layers.4.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.79536509513855
+    },
+    "net.layers.0.residual_group.layers.4.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9678027629852295
+    },
+    "net.layers.0.residual_group.layers.4.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.742337703704834
+    },
+    "net.layers.0.residual_group.layers.4.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.6250152587890625
+    },
+    "net.layers.0.residual_group.layers.4.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5794837474823
+    },
+    "net.layers.0.residual_group.layers.4.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 6,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.673741340637207
+    },
+    "net.layers.0.residual_group.layers.4.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.738431453704834
+    },
+    "net.layers.0.residual_group.layers.4.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.73368763923645
+    },
+    "net.layers.0.residual_group.layers.4.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 6,
+      "estimated_bits_max_before_hardening": 3.5757696628570557
+    },
+    "net.layers.0.residual_group.layers.4.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.724876642227173
+    },
+    "net.layers.0.residual_group.layers.4.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 5,
+      "code_max": 8,
+      "estimated_bits_max_before_hardening": 3.7713656425476074
+    },
+    "net.layers.0.residual_group.layers.4.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.999861240386963
+    },
+    "net.layers.0.residual_group.layers.4.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.703840732574463
+    },
+    "net.layers.0.residual_group.layers.4.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9983623027801514
+    },
+    "net.layers.0.residual_group.layers.4.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8101396560668945
+    },
+    "net.layers.1.residual_group.layers.0.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9058494567871094
+    },
+    "net.layers.1.residual_group.layers.0.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.705984354019165
+    },
+    "net.layers.1.residual_group.layers.0.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.00115966796875
+    },
+    "net.layers.1.residual_group.layers.0.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.7545435428619385
+    },
+    "net.layers.1.residual_group.layers.0.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 9,
+      "estimated_bits_max_before_hardening": 3.53310489654541
+    },
+    "net.layers.1.residual_group.layers.0.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 3,
+      "code_max": 10,
+      "estimated_bits_max_before_hardening": 3.4282946586608887
+    },
+    "net.layers.1.residual_group.layers.0.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 6,
+      "code_max": 9,
+      "estimated_bits_max_before_hardening": 3.590446710586548
+    },
+    "net.layers.1.residual_group.layers.0.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.676870346069336
+    },
+    "net.layers.1.residual_group.layers.0.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.953204870223999
+    },
+    "net.layers.1.residual_group.layers.0.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.865779161453247
+    },
+    "net.layers.1.residual_group.layers.0.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9884166717529297
+    },
+    "net.layers.1.residual_group.layers.0.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8498525619506836
+    },
+    "net.layers.1.residual_group.layers.0.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9311788082122803
+    },
+    "net.layers.1.residual_group.layers.0.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.785356283187866
+    },
+    "net.layers.1.residual_group.layers.0.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.916748285293579
+    },
+    "net.layers.1.residual_group.layers.0.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.6465651988983154
+    },
+    "net.layers.1.residual_group.layers.1.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9955263137817383
+    },
+    "net.layers.1.residual_group.layers.1.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9450061321258545
+    },
+    "net.layers.1.residual_group.layers.1.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9815831184387207
+    },
+    "net.layers.1.residual_group.layers.1.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 10,
+      "estimated_bits_max_before_hardening": 3.486994743347168
+    },
+    "net.layers.1.residual_group.layers.1.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.629138946533203
+    },
+    "net.layers.1.residual_group.layers.1.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5723204612731934
+    },
+    "net.layers.1.residual_group.layers.1.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 2,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.7252357006073
+    },
+    "net.layers.1.residual_group.layers.1.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.7472779750823975
+    },
+    "net.layers.1.residual_group.layers.1.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.946683883666992
+    },
+    "net.layers.1.residual_group.layers.1.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.7821288108825684
+    },
+    "net.layers.1.residual_group.layers.1.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.982783794403076
+    },
+    "net.layers.1.residual_group.layers.1.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.774423360824585
+    },
+    "net.layers.1.residual_group.layers.1.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.972191095352173
+    },
+    "net.layers.1.residual_group.layers.1.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.702958106994629
+    },
+    "net.layers.1.residual_group.layers.1.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9121041297912598
+    },
+    "net.layers.1.residual_group.layers.1.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.6697471141815186
+    },
+    "net.layers.1.residual_group.layers.2.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9951608180999756
+    },
+    "net.layers.1.residual_group.layers.2.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.855414867401123
+    },
+    "net.layers.1.residual_group.layers.2.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.989163398742676
+    },
+    "net.layers.1.residual_group.layers.2.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.766364336013794
+    },
+    "net.layers.1.residual_group.layers.2.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.6530542373657227
+    },
+    "net.layers.1.residual_group.layers.2.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.774390459060669
+    },
+    "net.layers.1.residual_group.layers.2.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.6624293327331543
+    },
+    "net.layers.1.residual_group.layers.2.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8997623920440674
+    },
+    "net.layers.1.residual_group.layers.2.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9966187477111816
+    },
+    "net.layers.1.residual_group.layers.2.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.643162488937378
+    },
+    "net.layers.1.residual_group.layers.2.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9985387325286865
+    },
+    "net.layers.1.residual_group.layers.2.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5725104808807373
+    },
+    "net.layers.1.residual_group.layers.2.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9808132648468018
+    },
+    "net.layers.1.residual_group.layers.2.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 3,
+      "estimated_bits_max_before_hardening": 3.685354709625244
+    },
+    "net.layers.1.residual_group.layers.2.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9035696983337402
+    },
+    "net.layers.1.residual_group.layers.2.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 7,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.6151907444000244
+    },
+    "net.layers.1.residual_group.layers.3.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.897465705871582
+    },
+    "net.layers.1.residual_group.layers.3.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5377304553985596
+    },
+    "net.layers.1.residual_group.layers.3.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.989328384399414
+    },
+    "net.layers.1.residual_group.layers.3.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 10,
+      "estimated_bits_max_before_hardening": 3.486463785171509
+    },
+    "net.layers.1.residual_group.layers.3.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 10,
+      "estimated_bits_max_before_hardening": 3.4675142765045166
+    },
+    "net.layers.1.residual_group.layers.3.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 10,
+      "estimated_bits_max_before_hardening": 3.5194923877716064
+    },
+    "net.layers.1.residual_group.layers.3.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 0,
+      "estimated_bits_max_before_hardening": 3.4744014739990234
+    },
+    "net.layers.1.residual_group.layers.3.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.637254238128662
+    },
+    "net.layers.1.residual_group.layers.3.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.001625061035156
+    },
+    "net.layers.1.residual_group.layers.3.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8045196533203125
+    },
+    "net.layers.1.residual_group.layers.3.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9670398235321045
+    },
+    "net.layers.1.residual_group.layers.3.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.964970111846924
+    },
+    "net.layers.1.residual_group.layers.3.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.950847625732422
+    },
+    "net.layers.1.residual_group.layers.3.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 2,
+      "estimated_bits_max_before_hardening": 3.639012575149536
+    },
+    "net.layers.1.residual_group.layers.3.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.966099500656128
+    },
+    "net.layers.1.residual_group.layers.3.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.862882375717163
+    },
+    "net.layers.1.residual_group.layers.4.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.014286041259766
+    },
+    "net.layers.1.residual_group.layers.4.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 3,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.6873204708099365
+    },
+    "net.layers.1.residual_group.layers.4.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.996203660964966
+    },
+    "net.layers.1.residual_group.layers.4.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 7,
+      "estimated_bits_max_before_hardening": 3.0198466777801514
+    },
+    "net.layers.1.residual_group.layers.4.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8588268756866455
+    },
+    "net.layers.1.residual_group.layers.4.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8002898693084717
+    },
+    "net.layers.1.residual_group.layers.4.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 3,
+      "estimated_bits_max_before_hardening": 3.8413236141204834
+    },
+    "net.layers.1.residual_group.layers.4.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.875391721725464
+    },
+    "net.layers.1.residual_group.layers.4.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.79714298248291
+    },
+    "net.layers.1.residual_group.layers.4.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 10,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5385632514953613
+    },
+    "net.layers.1.residual_group.layers.4.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9967615604400635
+    },
+    "net.layers.1.residual_group.layers.4.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 10,
+      "estimated_bits_max_before_hardening": 3.4913361072540283
+    },
+    "net.layers.1.residual_group.layers.4.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.979545831680298
+    },
+    "net.layers.1.residual_group.layers.4.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.652578115463257
+    },
+    "net.layers.1.residual_group.layers.4.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9977128505706787
+    },
+    "net.layers.1.residual_group.layers.4.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.683253049850464
+    },
+    "net.layers.2.residual_group.layers.0.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.98480486869812
+    },
+    "net.layers.2.residual_group.layers.0.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9636857509613037
+    },
+    "net.layers.2.residual_group.layers.0.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9916958808898926
+    },
+    "net.layers.2.residual_group.layers.0.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8657290935516357
+    },
+    "net.layers.2.residual_group.layers.0.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8585565090179443
+    },
+    "net.layers.2.residual_group.layers.0.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.875159502029419
+    },
+    "net.layers.2.residual_group.layers.0.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 2,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.7055270671844482
+    },
+    "net.layers.2.residual_group.layers.0.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.7816545963287354
+    },
+    "net.layers.2.residual_group.layers.0.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9896717071533203
+    },
+    "net.layers.2.residual_group.layers.0.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 6,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.559540033340454
+    },
+    "net.layers.2.residual_group.layers.0.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9327392578125
+    },
+    "net.layers.2.residual_group.layers.0.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5727710723876953
+    },
+    "net.layers.2.residual_group.layers.0.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9760100841522217
+    },
+    "net.layers.2.residual_group.layers.0.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9964168071746826
+    },
+    "net.layers.2.residual_group.layers.0.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.97741961479187
+    },
+    "net.layers.2.residual_group.layers.0.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.7809500694274902
+    },
+    "net.layers.2.residual_group.layers.1.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9865739345550537
+    },
+    "net.layers.2.residual_group.layers.1.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9227852821350098
+    },
+    "net.layers.2.residual_group.layers.1.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.994938611984253
+    },
+    "net.layers.2.residual_group.layers.1.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.831583261489868
+    },
+    "net.layers.2.residual_group.layers.1.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.90065598487854
+    },
+    "net.layers.2.residual_group.layers.1.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.665327310562134
+    },
+    "net.layers.2.residual_group.layers.1.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.738431930541992
+    },
+    "net.layers.2.residual_group.layers.1.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.7546801567077637
+    },
+    "net.layers.2.residual_group.layers.1.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.01883602142334
+    },
+    "net.layers.2.residual_group.layers.1.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8897910118103027
+    },
+    "net.layers.2.residual_group.layers.1.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.98569655418396
+    },
+    "net.layers.2.residual_group.layers.1.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.820270538330078
+    },
+    "net.layers.2.residual_group.layers.1.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9018280506134033
+    },
+    "net.layers.2.residual_group.layers.1.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.7559211254119873
+    },
+    "net.layers.2.residual_group.layers.1.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8808274269104004
+    },
+    "net.layers.2.residual_group.layers.1.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.728105306625366
+    },
+    "net.layers.2.residual_group.layers.2.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.004635810852051
+    },
+    "net.layers.2.residual_group.layers.2.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8559091091156006
+    },
+    "net.layers.2.residual_group.layers.2.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.000500679016113
+    },
+    "net.layers.2.residual_group.layers.2.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5890798568725586
+    },
+    "net.layers.2.residual_group.layers.2.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5972888469696045
+    },
+    "net.layers.2.residual_group.layers.2.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5798938274383545
+    },
+    "net.layers.2.residual_group.layers.2.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 5,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.759093999862671
+    },
+    "net.layers.2.residual_group.layers.2.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.7923107147216797
+    },
+    "net.layers.2.residual_group.layers.2.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.969691038131714
+    },
+    "net.layers.2.residual_group.layers.2.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8773839473724365
+    },
+    "net.layers.2.residual_group.layers.2.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.971529960632324
+    },
+    "net.layers.2.residual_group.layers.2.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.953639268875122
+    },
+    "net.layers.2.residual_group.layers.2.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9849510192871094
+    },
+    "net.layers.2.residual_group.layers.2.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8160758018493652
+    },
+    "net.layers.2.residual_group.layers.2.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9625837802886963
+    },
+    "net.layers.2.residual_group.layers.2.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.7423036098480225
+    },
+    "net.layers.2.residual_group.layers.3.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9910638332366943
+    },
+    "net.layers.2.residual_group.layers.3.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.972764015197754
+    },
+    "net.layers.2.residual_group.layers.3.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.989274740219116
+    },
+    "net.layers.2.residual_group.layers.3.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.713580369949341
+    },
+    "net.layers.2.residual_group.layers.3.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8092706203460693
+    },
+    "net.layers.2.residual_group.layers.3.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8203389644622803
+    },
+    "net.layers.2.residual_group.layers.3.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.874558925628662
+    },
+    "net.layers.2.residual_group.layers.3.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.904540538787842
+    },
+    "net.layers.2.residual_group.layers.3.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9906811714172363
+    },
+    "net.layers.2.residual_group.layers.3.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.911633253097534
+    },
+    "net.layers.2.residual_group.layers.3.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9679784774780273
+    },
+    "net.layers.2.residual_group.layers.3.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9523472785949707
+    },
+    "net.layers.2.residual_group.layers.3.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9765610694885254
+    },
+    "net.layers.2.residual_group.layers.3.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8674509525299072
+    },
+    "net.layers.2.residual_group.layers.3.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.977646589279175
+    },
+    "net.layers.2.residual_group.layers.3.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.738394021987915
+    },
+    "net.layers.2.residual_group.layers.4.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.005297660827637
+    },
+    "net.layers.2.residual_group.layers.4.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9308316707611084
+    },
+    "net.layers.2.residual_group.layers.4.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.005827903747559
+    },
+    "net.layers.2.residual_group.layers.4.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.7073140144348145
+    },
+    "net.layers.2.residual_group.layers.4.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9516713619232178
+    },
+    "net.layers.2.residual_group.layers.4.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.873213052749634
+    },
+    "net.layers.2.residual_group.layers.4.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 2,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8667571544647217
+    },
+    "net.layers.2.residual_group.layers.4.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8918302059173584
+    },
+    "net.layers.2.residual_group.layers.4.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.976223945617676
+    },
+    "net.layers.2.residual_group.layers.4.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5667340755462646
+    },
+    "net.layers.2.residual_group.layers.4.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.91672420501709
+    },
+    "net.layers.2.residual_group.layers.4.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.541170120239258
+    },
+    "net.layers.2.residual_group.layers.4.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9868698120117188
+    },
+    "net.layers.2.residual_group.layers.4.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.949366807937622
+    },
+    "net.layers.2.residual_group.layers.4.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.969888925552368
+    },
+    "net.layers.2.residual_group.layers.4.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8538525104522705
+    },
+    "net.layers.3.residual_group.layers.0.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.00004243850708
+    },
+    "net.layers.3.residual_group.layers.0.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9905076026916504
+    },
+    "net.layers.3.residual_group.layers.0.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.981499195098877
+    },
+    "net.layers.3.residual_group.layers.0.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.6358280181884766
+    },
+    "net.layers.3.residual_group.layers.0.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.727872133255005
+    },
+    "net.layers.3.residual_group.layers.0.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8838751316070557
+    },
+    "net.layers.3.residual_group.layers.0.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 2,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9412951469421387
+    },
+    "net.layers.3.residual_group.layers.0.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9219911098480225
+    },
+    "net.layers.3.residual_group.layers.0.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9763200283050537
+    },
+    "net.layers.3.residual_group.layers.0.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.7434072494506836
+    },
+    "net.layers.3.residual_group.layers.0.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9847805500030518
+    },
+    "net.layers.3.residual_group.layers.0.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.782872200012207
+    },
+    "net.layers.3.residual_group.layers.0.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.990360975265503
+    },
+    "net.layers.3.residual_group.layers.0.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8991448879241943
+    },
+    "net.layers.3.residual_group.layers.0.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.985597848892212
+    },
+    "net.layers.3.residual_group.layers.0.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.894695281982422
+    },
+    "net.layers.3.residual_group.layers.1.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9872002601623535
+    },
+    "net.layers.3.residual_group.layers.1.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9902830123901367
+    },
+    "net.layers.3.residual_group.layers.1.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.986219644546509
+    },
+    "net.layers.3.residual_group.layers.1.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9445786476135254
+    },
+    "net.layers.3.residual_group.layers.1.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.8917853832244873
+    },
+    "net.layers.3.residual_group.layers.1.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.869912624359131
+    },
+    "net.layers.3.residual_group.layers.1.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 2,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.7769391536712646
+    },
+    "net.layers.3.residual_group.layers.1.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.948657989501953
+    },
+    "net.layers.3.residual_group.layers.1.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9853920936584473
+    },
+    "net.layers.3.residual_group.layers.1.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8058481216430664
+    },
+    "net.layers.3.residual_group.layers.1.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9804487228393555
+    },
+    "net.layers.3.residual_group.layers.1.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9405386447906494
+    },
+    "net.layers.3.residual_group.layers.1.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9823875427246094
+    },
+    "net.layers.3.residual_group.layers.1.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.7508301734924316
+    },
+    "net.layers.3.residual_group.layers.1.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9996490478515625
+    },
+    "net.layers.3.residual_group.layers.1.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8491313457489014
+    },
+    "net.layers.3.residual_group.layers.2.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9578075408935547
+    },
+    "net.layers.3.residual_group.layers.2.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.964418411254883
+    },
+    "net.layers.3.residual_group.layers.2.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9913265705108643
+    },
+    "net.layers.3.residual_group.layers.2.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5408272743225098
+    },
+    "net.layers.3.residual_group.layers.2.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.528191328048706
+    },
+    "net.layers.3.residual_group.layers.2.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 10,
+      "estimated_bits_max_before_hardening": 3.5061933994293213
+    },
+    "net.layers.3.residual_group.layers.2.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 4,
+      "code_max": 10,
+      "estimated_bits_max_before_hardening": 3.5740509033203125
+    },
+    "net.layers.3.residual_group.layers.2.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.6787166595458984
+    },
+    "net.layers.3.residual_group.layers.2.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9744439125061035
+    },
+    "net.layers.3.residual_group.layers.2.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9808452129364014
+    },
+    "net.layers.3.residual_group.layers.2.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.989645481109619
+    },
+    "net.layers.3.residual_group.layers.2.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.853581190109253
+    },
+    "net.layers.3.residual_group.layers.2.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.986562490463257
+    },
+    "net.layers.3.residual_group.layers.2.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.9239518642425537
+    },
+    "net.layers.3.residual_group.layers.2.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9997832775115967
+    },
+    "net.layers.3.residual_group.layers.2.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.922142267227173
+    },
+    "net.layers.3.residual_group.layers.3.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.998490571975708
+    },
+    "net.layers.3.residual_group.layers.3.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9888479709625244
+    },
+    "net.layers.3.residual_group.layers.3.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9953956604003906
+    },
+    "net.layers.3.residual_group.layers.3.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.7352967262268066
+    },
+    "net.layers.3.residual_group.layers.3.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8239378929138184
+    },
+    "net.layers.3.residual_group.layers.3.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8362553119659424
+    },
+    "net.layers.3.residual_group.layers.3.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 2,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.740689992904663
+    },
+    "net.layers.3.residual_group.layers.3.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.8549535274505615
+    },
+    "net.layers.3.residual_group.layers.3.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.991358518600464
+    },
+    "net.layers.3.residual_group.layers.3.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.797377586364746
+    },
+    "net.layers.3.residual_group.layers.3.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.996891498565674
+    },
+    "net.layers.3.residual_group.layers.3.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.882936954498291
+    },
+    "net.layers.3.residual_group.layers.3.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.999051332473755
+    },
+    "net.layers.3.residual_group.layers.3.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.871323823928833
+    },
+    "net.layers.3.residual_group.layers.3.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9988903999328613
+    },
+    "net.layers.3.residual_group.layers.3.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.7490339279174805
+    },
+    "net.layers.3.residual_group.layers.4.wqkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9964494705200195
+    },
+    "net.layers.3.residual_group.layers.4.wqkv.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 11,
+      "estimated_bits_max_before_hardening": 3.5794472694396973
+    },
+    "net.layers.3.residual_group.layers.4.win_mhsa.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9944183826446533
+    },
+    "net.layers.3.residual_group.layers.4.win_mhsa.proj.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 9,
+      "estimated_bits_max_before_hardening": 3.3523545265197754
+    },
+    "net.layers.3.residual_group.layers.4.win_mhsa.dot.qk_matmul.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 13,
+      "estimated_bits_max_before_hardening": 3.7556655406951904
+    },
+    "net.layers.3.residual_group.layers.4.win_mhsa.dot.qk_matmul.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.661827325820923
+    },
+    "net.layers.3.residual_group.layers.4.win_mhsa.sparse_mix.a": {
+      "target_bits": 4,
+      "code_min": 6,
+      "code_max": 12,
+      "estimated_bits_max_before_hardening": 3.817143440246582
+    },
+    "net.layers.3.residual_group.layers.4.win_mhsa.sparse_mix.b": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 14,
+      "estimated_bits_max_before_hardening": 3.903050661087036
+    },
+    "net.layers.3.residual_group.layers.4.convffn1.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.989630699157715
+    },
+    "net.layers.3.residual_group.layers.4.convffn1.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9606361389160156
+    },
+    "net.layers.3.residual_group.layers.4.convffn1.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.001608848571777
+    },
+    "net.layers.3.residual_group.layers.4.convffn1.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.97635817527771
+    },
+    "net.layers.3.residual_group.layers.4.convffn2.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9902262687683105
+    },
+    "net.layers.3.residual_group.layers.4.convffn2.fc1.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9923770427703857
+    },
+    "net.layers.3.residual_group.layers.4.convffn2.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9799561500549316
+    },
+    "net.layers.3.residual_group.layers.4.convffn2.fc2.a": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9585154056549072
+    }
+  }
+}

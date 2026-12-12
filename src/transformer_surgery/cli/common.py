@@ -46,17 +46,10 @@ class RunConfig:
 
 @dataclass
 class AdapterRunConfig(RunConfig):
-    """Stages that run through a model adapter (surgery, distill, PTQ)."""
+    """Model, dataset and device options shared by surgery and PTQ."""
 
     model_key: str = DEFAULT_MODEL_KEY
     reference_checkpoint: Optional[str] = None
-    # Causal LM (Pythia) fields; ignored by vision / SR adapters.
-    context_length: int = 128
-    hf_model_id: str = "EleutherAI/pythia-70m"
-    dataset_name: str = "wikitext"
-    dataset_config: str = "wikitext-2-raw-v1"
-    max_train_tokens: Optional[int] = None
-    max_val_tokens: Optional[int] = None
     # Super-resolution (MambaIR) fields; ignored by classification adapters.
     scale: int = 2
     train_hr: Optional[str] = None
@@ -73,12 +66,6 @@ class AdapterRunConfig(RunConfig):
 FIELD_HELP_COMMON: Dict[str, str] = {
     "model_key": f"Model adapter key. Default: {DEFAULT_MODEL_KEY}.",
     "reference_checkpoint": "Reference/teacher checkpoint path.",
-    "context_length": "Fixed token window length for causal-LM surgery (Pythia).",
-    "hf_model_id": "Hugging Face model id or local path for the causal-LM reference.",
-    "dataset_name": "HF datasets name for LM evaluation (default wikitext).",
-    "dataset_config": "HF datasets config name (default wikitext-2-raw-v1).",
-    "max_train_tokens": "Optional cap on concatenated train tokens before windowing.",
-    "max_val_tokens": "Optional cap on concatenated validation tokens before windowing.",
 }
 
 

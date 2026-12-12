@@ -1,0 +1,2655 @@
+{
+  "dataset": "Set5",
+  "images": 5,
+  "scale": 2,
+  "scan_backend": "torch",
+  "torch_version": "2.12.0+cu126",
+  "results": {
+    "fp16": {
+      "checkpoint": "artifacts/checkpoints/ts_surgery_mambair_x2_topk256_fast_fp16.pt",
+      "trials": [
+        {
+          "seed": 0,
+          "psnr_db": 38.26907653808594,
+          "ssim": 0.9661846160888672,
+          "l1": 0.010272766742855311
+        },
+        {
+          "seed": 1,
+          "psnr_db": 38.26904296875,
+          "ssim": 0.9661820292472839,
+          "l1": 0.010274296905845404
+        },
+        {
+          "seed": 2,
+          "psnr_db": 38.268891143798825,
+          "ssim": 0.966183352470398,
+          "l1": 0.010275074932724237
+        }
+      ],
+      "psnr_mean_db": 38.269003550211586,
+      "psnr_std_db": 9.878322884780076e-05,
+      "ssim_mean": 0.966183332602183,
+      "psnr_change_db": 0.0,
+      "ssim_change": 0.0
+    },
+    "ptq-w8a8": {
+      "checkpoint": "artifacts/checkpoints/ts_ptq_mambair_x2_fp16_w8a8.pt",
+      "trials": [
+        {
+          "seed": 0,
+          "psnr_db": 38.244195556640626,
+          "ssim": 0.9660220384597779,
+          "l1": 0.010308627039194107
+        },
+        {
+          "seed": 1,
+          "psnr_db": 38.23633575439453,
+          "ssim": 0.9659878015518188,
+          "l1": 0.010313996393233538
+        },
+        {
+          "seed": 2,
+          "psnr_db": 38.237422943115234,
+          "ssim": 0.9659963488578797,
+          "l1": 0.010314054600894452
+        }
+      ],
+      "psnr_mean_db": 38.2393180847168,
+      "psnr_std_db": 0.004258848917772463,
+      "ssim_mean": 0.9660020629564922,
+      "psnr_change_db": -0.029685465494786456,
+      "ssim_change": -0.00018126964569087356
+    },
+    "gdnsq-w4a4": {
+      "checkpoint": "artifacts/checkpoints/ts_gdnsq_mambair_x2_w4a4.pt",
+      "trials": [
+        {
+          "seed": 0,
+          "psnr_db": 36.4075927734375,
+          "ssim": 0.9576077103614807,
+          "l1": 0.012663409300148486
+        },
+        {
+          "seed": 1,
+          "psnr_db": 36.400699615478516,
+          "ssim": 0.9575612902641296,
+          "l1": 0.012677812948822975
+        },
+        {
+          "seed": 2,
+          "psnr_db": 36.4034309387207,
+          "ssim": 0.9575790405273438,
+          "l1": 0.012674973346292973
+        }
+      ],
+      "psnr_mean_db": 36.403907775878906,
+      "psnr_std_db": 0.003471229885567914,
+      "ssim_mean": 0.957582680384318,
+      "codes_by_quantizer": {
+        "net.layers.0.residual_group.layers.0.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9945905208587646,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.0.residual_group.layers.0.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.907214879989624,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.0.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9929561614990234,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.0.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 10,
+          "estimated_bits_max_before_hardening": 3.7884011268615723,
+          "observed_levels_per_grid_min": 11,
+          "observed_levels_per_grid_max": 11
+        },
+        "net.layers.0.residual_group.layers.0.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 2,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5418903827667236,
+          "observed_levels_per_grid_min": 10,
+          "observed_levels_per_grid_max": 10
+        },
+        "net.layers.0.residual_group.layers.0.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 5,
+          "code_max": 10,
+          "estimated_bits_max_before_hardening": 3.497976303100586,
+          "observed_levels_per_grid_min": 6,
+          "observed_levels_per_grid_max": 6
+        },
+        "net.layers.0.residual_group.layers.0.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 5,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.536275625228882,
+          "observed_levels_per_grid_min": 7,
+          "observed_levels_per_grid_max": 7
+        },
+        "net.layers.0.residual_group.layers.0.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8393242359161377,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.0.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.999617099761963,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.0.residual_group.layers.0.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.692938804626465,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.0.residual_group.layers.0.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.984426259994507,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.0.residual_group.layers.0.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8418591022491455,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.0.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.988720655441284,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.0.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8565642833709717,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.0.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9823527336120605,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.0.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.911787748336792,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.1.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9717421531677246,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.1.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.7806456089019775,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.1.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.98454213142395,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.1.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.6370463371276855,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.0.residual_group.layers.1.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.830200433731079,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.1.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.731633424758911,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.0.residual_group.layers.1.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 6,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.613402843475342,
+          "observed_levels_per_grid_min": 6,
+          "observed_levels_per_grid_max": 6
+        },
+        "net.layers.0.residual_group.layers.1.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.7938554286956787,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.1.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9938037395477295,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.0.residual_group.layers.1.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.606755018234253,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.0.residual_group.layers.1.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.915069818496704,
+          "observed_levels_per_grid_min": 3,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.0.residual_group.layers.1.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 3,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.7600672245025635,
+          "observed_levels_per_grid_min": 11,
+          "observed_levels_per_grid_max": 11
+        },
+        "net.layers.0.residual_group.layers.1.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.98891544342041,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.1.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5696346759796143,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.0.residual_group.layers.1.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 4.0023674964904785,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.1.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.641017198562622,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.0.residual_group.layers.2.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9920880794525146,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.0.residual_group.layers.2.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.809448719024658,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.2.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 4.003556728363037,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.2.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.7641563415527344,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.2.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5356433391571045,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.0.residual_group.layers.2.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 8,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5255990028381348,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 4
+        },
+        "net.layers.0.residual_group.layers.2.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 2,
+          "code_max": 10,
+          "estimated_bits_max_before_hardening": 3.4484543800354004,
+          "observed_levels_per_grid_min": 9,
+          "observed_levels_per_grid_max": 9
+        },
+        "net.layers.0.residual_group.layers.2.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.614558219909668,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.0.residual_group.layers.2.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9904298782348633,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.2.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9002599716186523,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.2.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9752390384674072,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.0.residual_group.layers.2.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.737333297729492,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.0.residual_group.layers.2.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.955806255340576,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.2.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 4,
+          "code_max": 10,
+          "estimated_bits_max_before_hardening": 3.4546921253204346,
+          "observed_levels_per_grid_min": 7,
+          "observed_levels_per_grid_max": 7
+        },
+        "net.layers.0.residual_group.layers.2.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9997873306274414,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.0.residual_group.layers.2.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5629167556762695,
+          "observed_levels_per_grid_min": 10,
+          "observed_levels_per_grid_max": 10
+        },
+        "net.layers.0.residual_group.layers.3.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9939124584198,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.0.residual_group.layers.3.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.991835832595825,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.0.residual_group.layers.3.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.997513771057129,
+          "observed_levels_per_grid_min": 5,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.0.residual_group.layers.3.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.6234970092773438,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.0.residual_group.layers.3.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 10,
+          "estimated_bits_max_before_hardening": 3.520036220550537,
+          "observed_levels_per_grid_min": 11,
+          "observed_levels_per_grid_max": 11
+        },
+        "net.layers.0.residual_group.layers.3.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 4,
+          "estimated_bits_max_before_hardening": 3.5894412994384766,
+          "observed_levels_per_grid_min": 5,
+          "observed_levels_per_grid_max": 5
+        },
+        "net.layers.0.residual_group.layers.3.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 1,
+          "code_max": 5,
+          "estimated_bits_max_before_hardening": 3.5055477619171143,
+          "observed_levels_per_grid_min": 5,
+          "observed_levels_per_grid_max": 5
+        },
+        "net.layers.0.residual_group.layers.3.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.7786290645599365,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.3.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9704911708831787,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.3.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.937812328338623,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.3.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8674156665802,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.3.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.603403091430664,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.0.residual_group.layers.3.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9811887741088867,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.3.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8262476921081543,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.3.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.958094358444214,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.3.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.772585868835449,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.4.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.969467878341675,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.4.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.79536509513855,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.0.residual_group.layers.4.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9678027629852295,
+          "observed_levels_per_grid_min": 5,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.4.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.742337703704834,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.0.residual_group.layers.4.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.6250152587890625,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.0.residual_group.layers.4.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5794837474823,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.0.residual_group.layers.4.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 6,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.673741340637207,
+          "observed_levels_per_grid_min": 7,
+          "observed_levels_per_grid_max": 7
+        },
+        "net.layers.0.residual_group.layers.4.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.738431453704834,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.0.residual_group.layers.4.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.73368763923645,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.0.residual_group.layers.4.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 9,
+          "estimated_bits_max_before_hardening": 3.5757696628570557,
+          "observed_levels_per_grid_min": 10,
+          "observed_levels_per_grid_max": 10
+        },
+        "net.layers.0.residual_group.layers.4.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.724876642227173,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.0.residual_group.layers.4.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 5,
+          "code_max": 8,
+          "estimated_bits_max_before_hardening": 3.7713656425476074,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 4
+        },
+        "net.layers.0.residual_group.layers.4.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.999861240386963,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.0.residual_group.layers.4.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.703840732574463,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.0.residual_group.layers.4.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9983623027801514,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.0.residual_group.layers.4.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8101396560668945,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.0.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9058494567871094,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.0.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.705984354019165,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.0.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 4.00115966796875,
+          "observed_levels_per_grid_min": 3,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.0.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.7545435428619385,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.0.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.53310489654541,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.1.residual_group.layers.0.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 1,
+          "code_max": 10,
+          "estimated_bits_max_before_hardening": 3.4282946586608887,
+          "observed_levels_per_grid_min": 10,
+          "observed_levels_per_grid_max": 10
+        },
+        "net.layers.1.residual_group.layers.0.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 6,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.590446710586548,
+          "observed_levels_per_grid_min": 6,
+          "observed_levels_per_grid_max": 6
+        },
+        "net.layers.1.residual_group.layers.0.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.676870346069336,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.0.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.953204870223999,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.0.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.865779161453247,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.0.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9884166717529297,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.0.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8498525619506836,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.0.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9311788082122803,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.0.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.785356283187866,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.0.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.916748285293579,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.1.residual_group.layers.0.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.6465651988983154,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.1.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9955263137817383,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.1.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9450061321258545,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.1.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9815831184387207,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.1.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 10,
+          "estimated_bits_max_before_hardening": 3.486994743347168,
+          "observed_levels_per_grid_min": 11,
+          "observed_levels_per_grid_max": 11
+        },
+        "net.layers.1.residual_group.layers.1.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.629138946533203,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.1.residual_group.layers.1.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5723204612731934,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.1.residual_group.layers.1.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 2,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.7252357006073,
+          "observed_levels_per_grid_min": 11,
+          "observed_levels_per_grid_max": 11
+        },
+        "net.layers.1.residual_group.layers.1.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.7472779750823975,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.1.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.946683883666992,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.1.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.7821288108825684,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.1.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.982783794403076,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.1.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.774423360824585,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.1.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.972191095352173,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.1.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.702958106994629,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.1.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9121041297912598,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.1.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.6697471141815186,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.2.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9951608180999756,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.2.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.855414867401123,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.2.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.989163398742676,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.2.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.766364336013794,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.2.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.6530542373657227,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.2.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.774390459060669,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.2.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.6624293327331543,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.2.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8997623920440674,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.2.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9966187477111816,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.2.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.643162488937378,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.1.residual_group.layers.2.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9985387325286865,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.2.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5725104808807373,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.1.residual_group.layers.2.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9808132648468018,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.2.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 6,
+          "estimated_bits_max_before_hardening": 3.685354709625244,
+          "observed_levels_per_grid_min": 7,
+          "observed_levels_per_grid_max": 7
+        },
+        "net.layers.1.residual_group.layers.2.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9035696983337402,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.2.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 7,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.6151907444000244,
+          "observed_levels_per_grid_min": 5,
+          "observed_levels_per_grid_max": 5
+        },
+        "net.layers.1.residual_group.layers.3.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.897465705871582,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.3.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5377304553985596,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.1.residual_group.layers.3.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.989328384399414,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.1.residual_group.layers.3.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 10,
+          "estimated_bits_max_before_hardening": 3.486463785171509,
+          "observed_levels_per_grid_min": 11,
+          "observed_levels_per_grid_max": 11
+        },
+        "net.layers.1.residual_group.layers.3.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 10,
+          "estimated_bits_max_before_hardening": 3.4675142765045166,
+          "observed_levels_per_grid_min": 11,
+          "observed_levels_per_grid_max": 11
+        },
+        "net.layers.1.residual_group.layers.3.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 10,
+          "estimated_bits_max_before_hardening": 3.5194923877716064,
+          "observed_levels_per_grid_min": 11,
+          "observed_levels_per_grid_max": 11
+        },
+        "net.layers.1.residual_group.layers.3.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 0,
+          "estimated_bits_max_before_hardening": 3.4744014739990234,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 1
+        },
+        "net.layers.1.residual_group.layers.3.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.637254238128662,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.1.residual_group.layers.3.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 4.001625061035156,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.3.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8045196533203125,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.3.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9670398235321045,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.3.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.964970111846924,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.1.residual_group.layers.3.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.950847625732422,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.3.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 6,
+          "estimated_bits_max_before_hardening": 3.639012575149536,
+          "observed_levels_per_grid_min": 7,
+          "observed_levels_per_grid_max": 7
+        },
+        "net.layers.1.residual_group.layers.3.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.966099500656128,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.3.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.862882375717163,
+          "observed_levels_per_grid_min": 8,
+          "observed_levels_per_grid_max": 8
+        },
+        "net.layers.1.residual_group.layers.4.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 4.014286041259766,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.4.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.6873204708099365,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.4.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.996203660964966,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.4.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 7,
+          "estimated_bits_max_before_hardening": 3.0198466777801514,
+          "observed_levels_per_grid_min": 8,
+          "observed_levels_per_grid_max": 8
+        },
+        "net.layers.1.residual_group.layers.4.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8588268756866455,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.4.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8002898693084717,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.4.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8413236141204834,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.4.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.875391721725464,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.4.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.79714298248291,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.4.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 4,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5385632514953613,
+          "observed_levels_per_grid_min": 8,
+          "observed_levels_per_grid_max": 8
+        },
+        "net.layers.1.residual_group.layers.4.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9967615604400635,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.4.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 10,
+          "estimated_bits_max_before_hardening": 3.4913361072540283,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 4
+        },
+        "net.layers.1.residual_group.layers.4.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.979545831680298,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.1.residual_group.layers.4.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.652578115463257,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.1.residual_group.layers.4.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9977128505706787,
+          "observed_levels_per_grid_min": 3,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.1.residual_group.layers.4.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.683253049850464,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.0.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.98480486869812,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.0.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9636857509613037,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.2.residual_group.layers.0.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9916958808898926,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.0.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8657290935516357,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.0.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8585565090179443,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.0.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.875159502029419,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.0.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 2,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.7055270671844482,
+          "observed_levels_per_grid_min": 11,
+          "observed_levels_per_grid_max": 11
+        },
+        "net.layers.2.residual_group.layers.0.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.7816545963287354,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.0.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9896717071533203,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.2.residual_group.layers.0.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 1,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.559540033340454,
+          "observed_levels_per_grid_min": 11,
+          "observed_levels_per_grid_max": 11
+        },
+        "net.layers.2.residual_group.layers.0.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9327392578125,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.0.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5727710723876953,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.2.residual_group.layers.0.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9760100841522217,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.0.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9964168071746826,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.2.residual_group.layers.0.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.97741961479187,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.0.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.7809500694274902,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.1.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9865739345550537,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.1.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9227852821350098,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.1.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.994938611984253,
+          "observed_levels_per_grid_min": 7,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.1.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.831583261489868,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.1.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.90065598487854,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.1.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.665327310562134,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.1.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.738431930541992,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.1.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.7546801567077637,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.1.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 4.01883602142334,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.1.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8897910118103027,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.1.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.98569655418396,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.1.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.820270538330078,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.1.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9018280506134033,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.1.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.7559211254119873,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.1.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8808274269104004,
+          "observed_levels_per_grid_min": 3,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.2.residual_group.layers.1.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.728105306625366,
+          "observed_levels_per_grid_min": 11,
+          "observed_levels_per_grid_max": 11
+        },
+        "net.layers.2.residual_group.layers.2.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 4.004635810852051,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.2.residual_group.layers.2.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8559091091156006,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.2.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 4.000500679016113,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.2.residual_group.layers.2.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5890798568725586,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.2.residual_group.layers.2.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5972888469696045,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.2.residual_group.layers.2.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5798938274383545,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.2.residual_group.layers.2.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 5,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.759093999862671,
+          "observed_levels_per_grid_min": 9,
+          "observed_levels_per_grid_max": 9
+        },
+        "net.layers.2.residual_group.layers.2.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.7923107147216797,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.2.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.969691038131714,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.2.residual_group.layers.2.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8773839473724365,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.2.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.971529960632324,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.2.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.953639268875122,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.2.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9849510192871094,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.2.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8160758018493652,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.2.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9625837802886963,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.2.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.7423036098480225,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.3.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9910638332366943,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.3.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.972764015197754,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.2.residual_group.layers.3.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.989274740219116,
+          "observed_levels_per_grid_min": 3,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.3.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.713580369949341,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.3.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8092706203460693,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.3.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8203389644622803,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.3.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.874558925628662,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.3.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.904540538787842,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.3.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9906811714172363,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.3.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.911633253097534,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.3.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9679784774780273,
+          "observed_levels_per_grid_min": 3,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.3.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9523472785949707,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.3.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9765610694885254,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.3.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8674509525299072,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.3.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.977646589279175,
+          "observed_levels_per_grid_min": 3,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.2.residual_group.layers.3.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.738394021987915,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.4.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 4.005297660827637,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.2.residual_group.layers.4.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9308316707611084,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.4.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 4.005827903747559,
+          "observed_levels_per_grid_min": 6,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.4.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.7073140144348145,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.4.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9516713619232178,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.4.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.873213052749634,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.4.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 2,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8667571544647217,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.4.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8918302059173584,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.4.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.976223945617676,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.2.residual_group.layers.4.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5667340755462646,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.2.residual_group.layers.4.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.91672420501709,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.4.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.541170120239258,
+          "observed_levels_per_grid_min": 9,
+          "observed_levels_per_grid_max": 9
+        },
+        "net.layers.2.residual_group.layers.4.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9868698120117188,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.2.residual_group.layers.4.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.949366807937622,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.2.residual_group.layers.4.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.969888925552368,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.2.residual_group.layers.4.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8538525104522705,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.0.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 4.00004243850708,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.0.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9905076026916504,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.0.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.981499195098877,
+          "observed_levels_per_grid_min": 5,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.0.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.6358280181884766,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.3.residual_group.layers.0.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.727872133255005,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.3.residual_group.layers.0.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8838751316070557,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.0.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 2,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9412951469421387,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.3.residual_group.layers.0.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9219911098480225,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.0.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9763200283050537,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.0.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.7434072494506836,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.3.residual_group.layers.0.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9847805500030518,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.3.residual_group.layers.0.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.782872200012207,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.0.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.990360975265503,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.0.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8991448879241943,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.0.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.985597848892212,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.3.residual_group.layers.0.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.894695281982422,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.1.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9872002601623535,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.1.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9902830123901367,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.1.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.986219644546509,
+          "observed_levels_per_grid_min": 7,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.1.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9445786476135254,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.1.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.8917853832244873,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.1.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.869912624359131,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.1.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 2,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.7769391536712646,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.3.residual_group.layers.1.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.948657989501953,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.1.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9853920936584473,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.1.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8058481216430664,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.1.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9804487228393555,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.3.residual_group.layers.1.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9405386447906494,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.1.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9823875427246094,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.1.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.7508301734924316,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.3.residual_group.layers.1.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9996490478515625,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.1.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8491313457489014,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.2.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9578075408935547,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.2.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.964418411254883,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.2.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9913265705108643,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.2.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5408272743225098,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.3.residual_group.layers.2.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.528191328048706,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.3.residual_group.layers.2.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 10,
+          "estimated_bits_max_before_hardening": 3.5061933994293213,
+          "observed_levels_per_grid_min": 11,
+          "observed_levels_per_grid_max": 11
+        },
+        "net.layers.3.residual_group.layers.2.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 4,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5740509033203125,
+          "observed_levels_per_grid_min": 8,
+          "observed_levels_per_grid_max": 8
+        },
+        "net.layers.3.residual_group.layers.2.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.6787166595458984,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.3.residual_group.layers.2.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9744439125061035,
+          "observed_levels_per_grid_min": 5,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.2.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9808452129364014,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.2.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.989645481109619,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.2.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.853581190109253,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.2.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.986562490463257,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.2.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.9239518642425537,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.2.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9997832775115967,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.2.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.922142267227173,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.3.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.998490571975708,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.3.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9888479709625244,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.3.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9953956604003906,
+          "observed_levels_per_grid_min": 4,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.3.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.7352967262268066,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.3.residual_group.layers.3.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8239378929138184,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.3.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8362553119659424,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.3.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 2,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.740689992904663,
+          "observed_levels_per_grid_min": 11,
+          "observed_levels_per_grid_max": 11
+        },
+        "net.layers.3.residual_group.layers.3.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.8549535274505615,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.3.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.991358518600464,
+          "observed_levels_per_grid_min": 3,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.3.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.797377586364746,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.3.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.996891498565674,
+          "observed_levels_per_grid_min": 5,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.3.residual_group.layers.3.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.882936954498291,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.3.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.999051332473755,
+          "observed_levels_per_grid_min": 3,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.3.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.871323823928833,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.3.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9988903999328613,
+          "observed_levels_per_grid_min": 3,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.3.residual_group.layers.3.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.7490339279174805,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.3.residual_group.layers.4.wqkv.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9964494705200195,
+          "observed_levels_per_grid_min": 1,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.4.wqkv.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 11,
+          "estimated_bits_max_before_hardening": 3.5794472694396973,
+          "observed_levels_per_grid_min": 12,
+          "observed_levels_per_grid_max": 12
+        },
+        "net.layers.3.residual_group.layers.4.win_mhsa.proj.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9944183826446533,
+          "observed_levels_per_grid_min": 6,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.4.win_mhsa.proj.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 9,
+          "estimated_bits_max_before_hardening": 3.3523545265197754,
+          "observed_levels_per_grid_min": 10,
+          "observed_levels_per_grid_max": 10
+        },
+        "net.layers.3.residual_group.layers.4.win_mhsa.dot.qk_matmul.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.7556655406951904,
+          "observed_levels_per_grid_min": 14,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.4.win_mhsa.dot.qk_matmul.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 12,
+          "estimated_bits_max_before_hardening": 3.661827325820923,
+          "observed_levels_per_grid_min": 13,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.3.residual_group.layers.4.win_mhsa.sparse_mix.a": {
+          "target_bits": 4,
+          "code_min": 6,
+          "code_max": 13,
+          "estimated_bits_max_before_hardening": 3.817143440246582,
+          "observed_levels_per_grid_min": 8,
+          "observed_levels_per_grid_max": 8
+        },
+        "net.layers.3.residual_group.layers.4.win_mhsa.sparse_mix.b": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 14,
+          "estimated_bits_max_before_hardening": 3.903050661087036,
+          "observed_levels_per_grid_min": 15,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.4.convffn1.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.989630699157715,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.4.convffn1.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9606361389160156,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.4.convffn1.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 4.001608848571777,
+          "observed_levels_per_grid_min": 5,
+          "observed_levels_per_grid_max": 13
+        },
+        "net.layers.3.residual_group.layers.4.convffn1.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.97635817527771,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.4.convffn2.fc1.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9902262687683105,
+          "observed_levels_per_grid_min": 2,
+          "observed_levels_per_grid_max": 15
+        },
+        "net.layers.3.residual_group.layers.4.convffn2.fc1.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9923770427703857,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        },
+        "net.layers.3.residual_group.layers.4.convffn2.fc2.w": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9799561500549316,
+          "observed_levels_per_grid_min": 7,
+          "observed_levels_per_grid_max": 14
+        },
+        "net.layers.3.residual_group.layers.4.convffn2.fc2.a": {
+          "target_bits": 4,
+          "code_min": 0,
+          "code_max": 15,
+          "estimated_bits_max_before_hardening": 3.9585154056549072,
+          "observed_levels_per_grid_min": 16,
+          "observed_levels_per_grid_max": 16
+        }
+      },
+      "psnr_change_db": -1.86509577433268,
+      "ssim_change": -0.00860065221786499
+    }
+  }
+}

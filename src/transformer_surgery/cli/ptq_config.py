@@ -16,8 +16,8 @@ class PTQSurgeryConfig(AdapterRunConfig):
     """Post-training quantization of a surgery checkpoint."""
 
     batch_size: int = 32
-    fp_checkpoint: str = "artifacts/checkpoints/ts_distill_64_fast_jeffreys.pt"
-    output: str = "artifacts/checkpoints/ts_ptq_64_fast_jeffreys_8bit.pt"
+    fp_checkpoint: str = "artifacts/checkpoints/ts_surgery_topk64_fast_fp16.pt"
+    output: str = "artifacts/checkpoints/ts_ptq_deit_pet_fp16_w8a8.pt"
     wrap_linear_conv: bool = True
     wrap_affine: bool = False
     wrap_matmul: bool = False
@@ -140,11 +140,14 @@ FIELD_HELP_PTQ: Dict[str, str] = {
 }
 
 
+CLI_PTQ_CONFIG_DEFAULT = "configs/ptq/deit_pet_fp16_w8a8.json"
+
+
 def parse_ptq_config(argv: Optional[Sequence[str]] = None) -> PTQSurgeryConfig:
     return parse_cli_config(
         PTQSurgeryConfig,
         description="Standalone PTQ for surgery checkpoints",
-        config_default="configs/ptq/64_fast_jeffreys_8bit.json",
+        config_default=CLI_PTQ_CONFIG_DEFAULT,
         field_help=FIELD_HELP_PTQ,
         argv=argv,
     )

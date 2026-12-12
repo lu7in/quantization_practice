@@ -115,7 +115,7 @@ FIELD_HELP_SURGERY: Dict[str, str] = {
     "log_dir": "Directory for model structure dumps.",
 }
 
-CLI_SURGERY_CONFIG_DEFAULT = "configs/surgery/topk64_fast.json"
+CLI_SURGERY_CONFIG_DEFAULT = "configs/surgery/topk64_fast_fp16.json"
 
 
 def parse_surgery_config(argv: Optional[Sequence[str]] = None) -> SurgeryConfig:

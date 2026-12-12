@@ -1,4 +1,4 @@
-"""Model adapters for DeiT-Tiny (Oxford-IIIT Pet and ImageNet-1k classification)."""
+"""DeiT-Tiny model adapter for Oxford-IIIT Pet classification."""
 
 from __future__ import annotations
 
@@ -43,17 +43,3 @@ class DeiTTinyPetAdapter(SurgeryModelAdapter):
     def reference_key(self, key: str) -> str:
         # The student's final norm is timm's ``norm`` (timm's ``fc_norm`` is an identity for token pooling).
         return re.sub(r"^fc_norm\.", "norm.", super().reference_key(key))
-
-
-class DeiTTinyImageNetAdapter(DeiTTinyPetAdapter):
-    key = "deit_tiny_imagenet"
-    dataset_name = "ImageNet-1k"
-    num_classes = 1000
-
-    def build_loaders(self, cfg: Any) -> Tuple[DataLoader, DataLoader]:
-        from transformer_surgery.models.imagenet import build_imagenet_loaders
-
-        return build_imagenet_loaders(cfg)
-
-    def build_selection_loader(self, cfg: Any) -> DataLoader:
-        raise NotImplementedError("ImageNet-1k runs use the released weights and are not trained here")

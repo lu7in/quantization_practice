@@ -7,6 +7,7 @@ import math
 from statistics import mean, stdev
 
 import torch
+from torch.utils.data import DataLoader
 
 from transformer_surgery.cli.common import apply_device_from_config
 from transformer_surgery.cli.gdnsq import MambaIRGDNSQConfig, audit_codes, load_gdnsq_checkpoint
@@ -14,6 +15,8 @@ from transformer_surgery.internal.reporting import write_json
 from transformer_surgery.internal.util import set_seed
 from transformer_surgery.models.adapters import get_model_adapter, load_surgery_student_checkpoint
 from transformer_surgery.models.mambair.arch import SCAN_BACKEND
+from transformer_surgery.models.mambair.download import default_sr_paths
+from transformer_surgery.models.mambair.loaders import PairedSRDataset
 from transformer_surgery.ptq import load_ptq_checkpoint
 
 
@@ -44,7 +47,9 @@ def main():
     cfg = MambaIRGDNSQConfig.load(args.config)
     apply_device_from_config(cfg)
     adapter = get_model_adapter("mambair_lightsr")
-    _, test = adapter.build_loaders(cfg)
+    paths = default_sr_paths(cfg.data_dir, cfg.scale)
+    pairs = PairedSRDataset(cfg.val_hr or paths["val_hr"], cfg.val_lr or paths["val_lr"], cfg.scale, train=False)
+    test = DataLoader(pairs, batch_size=1, num_workers=cfg.workers)
     if len(test.dataset) != 5:
         raise RuntimeError("Expected five paired images for the Set5 benchmark")
     seeds = (0, 1, 2)  # The upstream router samples Gumbel noise in eval mode.

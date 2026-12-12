@@ -6,6 +6,6 @@ machine. Import the surgery model from its submodule when needed:
     from transformer_surgery.models.deit_tiny.surgery_model import DeiTTinySurgeryModel
 """
 
-from transformer_surgery.models.deit_tiny.adapter import DeiTTinyImageNetAdapter, DeiTTinyPetAdapter
+from transformer_surgery.models.deit_tiny.adapter import DeiTTinyPetAdapter
 
-__all__ = ["DeiTTinyImageNetAdapter", "DeiTTinyPetAdapter"]
+__all__ = ["DeiTTinyPetAdapter"]

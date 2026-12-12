@@ -101,11 +101,11 @@ def mambair_sensitivity(training_record):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/coursework"))
+    parser.add_argument("--deit-history", type=Path, default=Path("results/ts_gdnsq_pet_w4a4.json"))
     parser.add_argument("--mambair-history", type=Path)
     args = parser.parse_args()
     args.output_dir.mkdir(exist_ok=True, parents=True)
-    fp = Path("artifacts/metadata/ts_gdnsq_pet_w4a4.json")
-    record = json.loads(fp.read_text(encoding="utf-8"))
+    record = json.loads(args.deit_history.read_text(encoding="utf-8"))
     plot_bit_widths(record["history"], args.output_dir / "deit_gdnsq_bitwidth.png")
     if args.mambair_history:
         record_sr = json.loads(args.mambair_history.read_text(encoding="utf-8"))

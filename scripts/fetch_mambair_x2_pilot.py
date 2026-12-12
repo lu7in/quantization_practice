@@ -102,10 +102,14 @@ def _set5(folder, subpath, suffix):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default="data/mambair_x2_pilot")
+    parser.add_argument("--set5-only", action="store_true", help="Fetch just the evaluation pairs.")
     args = parser.parse_args()
     paths = {key: Path(path) for key, path in default_sr_paths(args.root, 2).items()}
     _set5(paths["val_hr"], "HR", "")
     _set5(paths["val_lr"], "LR_bicubic/X2", "x2")
+    if args.set5_only:
+        print(f"Ready: five Set5 ×2 pairs under {args.root}", flush=True)
+        return
     _div2k("DIV2K_train_LR_bicubic_X2.zip", paths["train_lr"], "x2")
     _div2k("DIV2K_train_HR.zip", paths["train_hr"], "")
     print(f"Ready: 16 DIV2K training pairs and five Set5 ×2 pairs under {args.root}", flush=True)

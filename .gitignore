@@ -4,17 +4,25 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+*.egg-info/
 .codex
 .cursor
 
 data/
 logs/
-models/
+/models/
 mambal/
-!src/transformer_surgery/models/
-!src/transformer_surgery/models/*.py
-artifacts/
+/artifacts/*
+!/artifacts/checkpoints/
+/artifacts/checkpoints/*
+!/artifacts/checkpoints/ts_pretrain_pet_deit_tiny.pt
+!/artifacts/checkpoints/ts_surgery_topk64_fast_fp16.pt
+!/artifacts/checkpoints/ts_surgery_mambair_x2_topk256_fast_fp16.pt
+!/artifacts/checkpoints/ts_ptq_deit_pet_fp16_w8a8.pt
+!/artifacts/checkpoints/ts_ptq_deit_pet_fp16_w4a4.pt
+!/artifacts/checkpoints/ts_ptq_mambair_x2_fp16_w8a8.pt
+!/artifacts/checkpoints/ts_gdnsq_pet_w4a4.pt
+!/artifacts/checkpoints/ts_gdnsq_pet_w4a8.pt
+!/artifacts/checkpoints/ts_gdnsq_pet_w8a4.pt
+!/artifacts/checkpoints/ts_gdnsq_mambair_x2_w4a4.pt
 *_meta.json
-
-# Third-party NPU toolchain sources (mixed licenses); rebuild with docs/npu/fetch_sources.sh
-docs/npu/*/sources/

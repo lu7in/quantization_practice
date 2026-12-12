@@ -1,5 +1,5 @@
 """
-Model adapter registry for surgery/distillation/PTQ.
+Model adapter registry for surgery, GDNSQ and PTQ.
 
 The processing code is model-agnostic; concrete adapters own dataset loaders, checkpoint
 construction, surgery-model reconstruction, calibration, and task metrics. Adapter implementations
@@ -161,7 +161,7 @@ class SurgeryModelAdapter:
         return "accuracy"
 
     def next_stage_hint(self) -> str:
-        return "Next: run the distill stage."
+        return "Next: see README.md for the GDNSQ and PTQ commands."
 
     def evaluate(self, model: nn.Module, val_loader: DataLoader, cfg: Any) -> Tuple[float, float, Dict[str, float]]:
         """Return ``(primary, loss, extra_metrics)`` for a standalone model on ``val_loader``."""
@@ -248,14 +248,8 @@ def load_surgery_student_checkpoint(
 
 
 # Concrete adapters (heavy imports stay lazy inside each adapter's methods).
-from transformer_surgery.models.deit_tiny.adapter import (  # noqa: E402
-    DeiTTinyImageNetAdapter,
-    DeiTTinyPetAdapter,
-)
+from transformer_surgery.models.deit_tiny.adapter import DeiTTinyPetAdapter  # noqa: E402
 from transformer_surgery.models.mambair.adapter import MambaIRLightSRAdapter  # noqa: E402
-from transformer_surgery.models.pythia.adapter import Pythia70MWikiText2Adapter  # noqa: E402
 
 register_model_adapter(DeiTTinyPetAdapter())
-register_model_adapter(DeiTTinyImageNetAdapter())
 register_model_adapter(MambaIRLightSRAdapter())
-register_model_adapter(Pythia70MWikiText2Adapter())

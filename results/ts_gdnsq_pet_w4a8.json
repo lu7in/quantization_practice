@@ -1,0 +1,1646 @@
+{
+  "surgery": {
+    "data_dir": "./data",
+    "batch_size": 16,
+    "workers": 0,
+    "randaugment": true,
+    "ra_magnitude": 9,
+    "random_erasing_prob": 0.0,
+    "device": "cuda",
+    "config_json_path": "configs/surgery/topk64_fast_fp16.json",
+    "model_key": "deit_tiny_pet",
+    "reference_checkpoint": "artifacts/checkpoints/ts_pretrain_pet_deit_tiny.pt",
+    "context_length": 128,
+    "hf_model_id": "EleutherAI/pythia-70m",
+    "dataset_name": "wikitext",
+    "dataset_config": "wikitext-2-raw-v1",
+    "max_train_tokens": null,
+    "max_val_tokens": null,
+    "scale": 2,
+    "train_hr": null,
+    "train_lr": null,
+    "val_hr": null,
+    "val_lr": null,
+    "patch_size": 64,
+    "train_repeat": 1,
+    "max_train_items": null,
+    "max_val_items": null,
+    "sr_download": true,
+    "top_k": 64,
+    "eps": 1e-06,
+    "gibbs_tail_prob_eps": 0.15076964643203478,
+    "gibbs_tail_calibration_batches": null,
+    "disable_calib_gibbs_tail_prob": false,
+    "use_exact_tail_mass": false,
+    "gelu": "tanh",
+    "hadamard": false,
+    "strict_product": "norm",
+    "support_routing": "topk",
+    "routing_clusters": 32,
+    "routing_calibration_batches": 20,
+    "routing_max_samples": 65536,
+    "routing_kmeans_iters": 30,
+    "routing_seed": 0,
+    "routing_eval_batches": null,
+    "calibration_seed": 0,
+    "fold_key_mean": false,
+    "fold_output_mean": false,
+    "fold_calibration_batches": 16,
+    "weight_bits": null,
+    "weight_quant_exclude": [],
+    "surgery_dtype": "float16",
+    "disable_layernorm_replacement": false,
+    "disable_attention_surgery": false,
+    "disable_softmax_replacement": false,
+    "allow_matmul": true,
+    "pre_ft_checkpoint": "artifacts/checkpoints/ts_surgery_topk64_fast_fp16.pt",
+    "log_dir": "artifacts/logs",
+    "patient": "DeiT-Tiny",
+    "dataset": "Oxford-IIIT Pet",
+    "meta_ref": "ts_surgery_topk64_fast_fp16.json",
+    "mapping": {
+      "cls_token": "cls_token",
+      "pos_embed": "pos_embed",
+      "patch_embed.proj.weight": "patch_embed.proj.weight",
+      "patch_embed.proj.bias": "patch_embed.proj.bias",
+      "blocks.0.norm1.affine.weight": "blocks.0.norm1.weight",
+      "blocks.0.norm1.affine.bias": "blocks.0.norm1.bias",
+      "blocks.0.norm2.affine.weight": "blocks.0.norm2.weight",
+      "blocks.0.norm2.affine.bias": "blocks.0.norm2.bias",
+      "blocks.0.attn.qkv.weight": "blocks.0.attn.qkv.weight",
+      "blocks.0.attn.qkv.bias": "blocks.0.attn.qkv.bias",
+      "blocks.0.attn.proj.weight": "blocks.0.attn.proj.weight",
+      "blocks.0.attn.proj.bias": "blocks.0.attn.proj.bias",
+      "blocks.0.mlp.fc1.weight": "blocks.0.mlp.fc1.weight",
+      "blocks.0.mlp.fc1.bias": "blocks.0.mlp.fc1.bias",
+      "blocks.0.mlp.fc2.weight": "blocks.0.mlp.fc2.weight",
+      "blocks.0.mlp.fc2.bias": "blocks.0.mlp.fc2.bias",
+      "blocks.1.norm1.affine.weight": "blocks.1.norm1.weight",
+      "blocks.1.norm1.affine.bias": "blocks.1.norm1.bias",
+      "blocks.1.norm2.affine.weight": "blocks.1.norm2.weight",
+      "blocks.1.norm2.affine.bias": "blocks.1.norm2.bias",
+      "blocks.1.attn.qkv.weight": "blocks.1.attn.qkv.weight",
+      "blocks.1.attn.qkv.bias": "blocks.1.attn.qkv.bias",
+      "blocks.1.attn.proj.weight": "blocks.1.attn.proj.weight",
+      "blocks.1.attn.proj.bias": "blocks.1.attn.proj.bias",
+      "blocks.1.mlp.fc1.weight": "blocks.1.mlp.fc1.weight",
+      "blocks.1.mlp.fc1.bias": "blocks.1.mlp.fc1.bias",
+      "blocks.1.mlp.fc2.weight": "blocks.1.mlp.fc2.weight",
+      "blocks.1.mlp.fc2.bias": "blocks.1.mlp.fc2.bias",
+      "blocks.2.norm1.affine.weight": "blocks.2.norm1.weight",
+      "blocks.2.norm1.affine.bias": "blocks.2.norm1.bias",
+      "blocks.2.norm2.affine.weight": "blocks.2.norm2.weight",
+      "blocks.2.norm2.affine.bias": "blocks.2.norm2.bias",
+      "blocks.2.attn.qkv.weight": "blocks.2.attn.qkv.weight",
+      "blocks.2.attn.qkv.bias": "blocks.2.attn.qkv.bias",
+      "blocks.2.attn.proj.weight": "blocks.2.attn.proj.weight",
+      "blocks.2.attn.proj.bias": "blocks.2.attn.proj.bias",
+      "blocks.2.mlp.fc1.weight": "blocks.2.mlp.fc1.weight",
+      "blocks.2.mlp.fc1.bias": "blocks.2.mlp.fc1.bias",
+      "blocks.2.mlp.fc2.weight": "blocks.2.mlp.fc2.weight",
+      "blocks.2.mlp.fc2.bias": "blocks.2.mlp.fc2.bias",
+      "blocks.3.norm1.affine.weight": "blocks.3.norm1.weight",
+      "blocks.3.norm1.affine.bias": "blocks.3.norm1.bias",
+      "blocks.3.norm2.affine.weight": "blocks.3.norm2.weight",
+      "blocks.3.norm2.affine.bias": "blocks.3.norm2.bias",
+      "blocks.3.attn.qkv.weight": "blocks.3.attn.qkv.weight",
+      "blocks.3.attn.qkv.bias": "blocks.3.attn.qkv.bias",
+      "blocks.3.attn.proj.weight": "blocks.3.attn.proj.weight",
+      "blocks.3.attn.proj.bias": "blocks.3.attn.proj.bias",
+      "blocks.3.mlp.fc1.weight": "blocks.3.mlp.fc1.weight",
+      "blocks.3.mlp.fc1.bias": "blocks.3.mlp.fc1.bias",
+      "blocks.3.mlp.fc2.weight": "blocks.3.mlp.fc2.weight",
+      "blocks.3.mlp.fc2.bias": "blocks.3.mlp.fc2.bias",
+      "blocks.4.norm1.affine.weight": "blocks.4.norm1.weight",
+      "blocks.4.norm1.affine.bias": "blocks.4.norm1.bias",
+      "blocks.4.norm2.affine.weight": "blocks.4.norm2.weight",
+      "blocks.4.norm2.affine.bias": "blocks.4.norm2.bias",
+      "blocks.4.attn.qkv.weight": "blocks.4.attn.qkv.weight",
+      "blocks.4.attn.qkv.bias": "blocks.4.attn.qkv.bias",
+      "blocks.4.attn.proj.weight": "blocks.4.attn.proj.weight",
+      "blocks.4.attn.proj.bias": "blocks.4.attn.proj.bias",
+      "blocks.4.mlp.fc1.weight": "blocks.4.mlp.fc1.weight",
+      "blocks.4.mlp.fc1.bias": "blocks.4.mlp.fc1.bias",
+      "blocks.4.mlp.fc2.weight": "blocks.4.mlp.fc2.weight",
+      "blocks.4.mlp.fc2.bias": "blocks.4.mlp.fc2.bias",
+      "blocks.5.norm1.affine.weight": "blocks.5.norm1.weight",
+      "blocks.5.norm1.affine.bias": "blocks.5.norm1.bias",
+      "blocks.5.norm2.affine.weight": "blocks.5.norm2.weight",
+      "blocks.5.norm2.affine.bias": "blocks.5.norm2.bias",
+      "blocks.5.attn.qkv.weight": "blocks.5.attn.qkv.weight",
+      "blocks.5.attn.qkv.bias": "blocks.5.attn.qkv.bias",
+      "blocks.5.attn.proj.weight": "blocks.5.attn.proj.weight",
+      "blocks.5.attn.proj.bias": "blocks.5.attn.proj.bias",
+      "blocks.5.mlp.fc1.weight": "blocks.5.mlp.fc1.weight",
+      "blocks.5.mlp.fc1.bias": "blocks.5.mlp.fc1.bias",
+      "blocks.5.mlp.fc2.weight": "blocks.5.mlp.fc2.weight",
+      "blocks.5.mlp.fc2.bias": "blocks.5.mlp.fc2.bias",
+      "blocks.6.norm1.affine.weight": "blocks.6.norm1.weight",
+      "blocks.6.norm1.affine.bias": "blocks.6.norm1.bias",
+      "blocks.6.norm2.affine.weight": "blocks.6.norm2.weight",
+      "blocks.6.norm2.affine.bias": "blocks.6.norm2.bias",
+      "blocks.6.attn.qkv.weight": "blocks.6.attn.qkv.weight",
+      "blocks.6.attn.qkv.bias": "blocks.6.attn.qkv.bias",
+      "blocks.6.attn.proj.weight": "blocks.6.attn.proj.weight",
+      "blocks.6.attn.proj.bias": "blocks.6.attn.proj.bias",
+      "blocks.6.mlp.fc1.weight": "blocks.6.mlp.fc1.weight",
+      "blocks.6.mlp.fc1.bias": "blocks.6.mlp.fc1.bias",
+      "blocks.6.mlp.fc2.weight": "blocks.6.mlp.fc2.weight",
+      "blocks.6.mlp.fc2.bias": "blocks.6.mlp.fc2.bias",
+      "blocks.7.norm1.affine.weight": "blocks.7.norm1.weight",
+      "blocks.7.norm1.affine.bias": "blocks.7.norm1.bias",
+      "blocks.7.norm2.affine.weight": "blocks.7.norm2.weight",
+      "blocks.7.norm2.affine.bias": "blocks.7.norm2.bias",
+      "blocks.7.attn.qkv.weight": "blocks.7.attn.qkv.weight",
+      "blocks.7.attn.qkv.bias": "blocks.7.attn.qkv.bias",
+      "blocks.7.attn.proj.weight": "blocks.7.attn.proj.weight",
+      "blocks.7.attn.proj.bias": "blocks.7.attn.proj.bias",
+      "blocks.7.mlp.fc1.weight": "blocks.7.mlp.fc1.weight",
+      "blocks.7.mlp.fc1.bias": "blocks.7.mlp.fc1.bias",
+      "blocks.7.mlp.fc2.weight": "blocks.7.mlp.fc2.weight",
+      "blocks.7.mlp.fc2.bias": "blocks.7.mlp.fc2.bias",
+      "blocks.8.norm1.affine.weight": "blocks.8.norm1.weight",
+      "blocks.8.norm1.affine.bias": "blocks.8.norm1.bias",
+      "blocks.8.norm2.affine.weight": "blocks.8.norm2.weight",
+      "blocks.8.norm2.affine.bias": "blocks.8.norm2.bias",
+      "blocks.8.attn.qkv.weight": "blocks.8.attn.qkv.weight",
+      "blocks.8.attn.qkv.bias": "blocks.8.attn.qkv.bias",
+      "blocks.8.attn.proj.weight": "blocks.8.attn.proj.weight",
+      "blocks.8.attn.proj.bias": "blocks.8.attn.proj.bias",
+      "blocks.8.mlp.fc1.weight": "blocks.8.mlp.fc1.weight",
+      "blocks.8.mlp.fc1.bias": "blocks.8.mlp.fc1.bias",
+      "blocks.8.mlp.fc2.weight": "blocks.8.mlp.fc2.weight",
+      "blocks.8.mlp.fc2.bias": "blocks.8.mlp.fc2.bias",
+      "blocks.9.norm1.affine.weight": "blocks.9.norm1.weight",
+      "blocks.9.norm1.affine.bias": "blocks.9.norm1.bias",
+      "blocks.9.norm2.affine.weight": "blocks.9.norm2.weight",
+      "blocks.9.norm2.affine.bias": "blocks.9.norm2.bias",
+      "blocks.9.attn.qkv.weight": "blocks.9.attn.qkv.weight",
+      "blocks.9.attn.qkv.bias": "blocks.9.attn.qkv.bias",
+      "blocks.9.attn.proj.weight": "blocks.9.attn.proj.weight",
+      "blocks.9.attn.proj.bias": "blocks.9.attn.proj.bias",
+      "blocks.9.mlp.fc1.weight": "blocks.9.mlp.fc1.weight",
+      "blocks.9.mlp.fc1.bias": "blocks.9.mlp.fc1.bias",
+      "blocks.9.mlp.fc2.weight": "blocks.9.mlp.fc2.weight",
+      "blocks.9.mlp.fc2.bias": "blocks.9.mlp.fc2.bias",
+      "blocks.10.norm1.affine.weight": "blocks.10.norm1.weight",
+      "blocks.10.norm1.affine.bias": "blocks.10.norm1.bias",
+      "blocks.10.norm2.affine.weight": "blocks.10.norm2.weight",
+      "blocks.10.norm2.affine.bias": "blocks.10.norm2.bias",
+      "blocks.10.attn.qkv.weight": "blocks.10.attn.qkv.weight",
+      "blocks.10.attn.qkv.bias": "blocks.10.attn.qkv.bias",
+      "blocks.10.attn.proj.weight": "blocks.10.attn.proj.weight",
+      "blocks.10.attn.proj.bias": "blocks.10.attn.proj.bias",
+      "blocks.10.mlp.fc1.weight": "blocks.10.mlp.fc1.weight",
+      "blocks.10.mlp.fc1.bias": "blocks.10.mlp.fc1.bias",
+      "blocks.10.mlp.fc2.weight": "blocks.10.mlp.fc2.weight",
+      "blocks.10.mlp.fc2.bias": "blocks.10.mlp.fc2.bias",
+      "blocks.11.norm1.affine.weight": "blocks.11.norm1.weight",
+      "blocks.11.norm1.affine.bias": "blocks.11.norm1.bias",
+      "blocks.11.norm2.affine.weight": "blocks.11.norm2.weight",
+      "blocks.11.norm2.affine.bias": "blocks.11.norm2.bias",
+      "blocks.11.attn.qkv.weight": "blocks.11.attn.qkv.weight",
+      "blocks.11.attn.qkv.bias": "blocks.11.attn.qkv.bias",
+      "blocks.11.attn.proj.weight": "blocks.11.attn.proj.weight",
+      "blocks.11.attn.proj.bias": "blocks.11.attn.proj.bias",
+      "blocks.11.mlp.fc1.weight": "blocks.11.mlp.fc1.weight",
+      "blocks.11.mlp.fc1.bias": "blocks.11.mlp.fc1.bias",
+      "blocks.11.mlp.fc2.weight": "blocks.11.mlp.fc2.weight",
+      "blocks.11.mlp.fc2.bias": "blocks.11.mlp.fc2.bias",
+      "fc_norm.affine.weight": "norm.weight",
+      "fc_norm.affine.bias": "norm.bias",
+      "head.weight": "head.weight",
+      "head.bias": "head.bias"
+    }
+  },
+  "gdnsq_config": {
+    "data_dir": "./data",
+    "batch_size": 4,
+    "workers": 0,
+    "randaugment": true,
+    "ra_magnitude": 9,
+    "random_erasing_prob": 0.0,
+    "device": "cuda",
+    "config_json_path": "configs/gdnsq/deit_pet_w4a4.json",
+    "fp_checkpoint": "artifacts/checkpoints/ts_surgery_topk64_fast_fp16.pt",
+    "output": "artifacts/checkpoints/ts_gdnsq_pet_w4a8.pt",
+    "top_k": null,
+    "eps": null,
+    "seed": 0,
+    "validation_items": 368,
+    "calibration_batches": null,
+    "blocks": null,
+    "attention_products": true,
+    "initial_bits": 10,
+    "weight_bits": 4,
+    "activation_bits": 8,
+    "convergence_steps": 1200,
+    "anneal_steps": 300,
+    "learning_rate": 0.0003,
+    "quantizer_lr": 0.02,
+    "lr_decay": 0.9985
+  },
+  "calibration_images": 3312,
+  "train_images": 3312,
+  "validation_indices_in_trainval": [
+    45,
+    58,
+    78,
+    81,
+    91,
+    92,
+    110,
+    127,
+    133,
+    137,
+    140,
+    177,
+    182,
+    195,
+    199,
+    203,
+    208,
+    212,
+    227,
+    235,
+    247,
+    261,
+    272,
+    277,
+    300,
+    319,
+    328,
+    338,
+    346,
+    361,
+    364,
+    385,
+    389,
+    402,
+    403,
+    419,
+    428,
+    439,
+    444,
+    450,
+    455,
+    461,
+    466,
+    475,
+    484,
+    489,
+    494,
+    496,
+    499,
+    519,
+    525,
+    533,
+    541,
+    542,
+    558,
+    563,
+    569,
+    579,
+    588,
+    597,
+    607,
+    629,
+    651,
+    653,
+    667,
+    675,
+    676,
+    687,
+    704,
+    707,
+    710,
+    717,
+    718,
+    729,
+    758,
+    761,
+    775,
+    788,
+    794,
+    804,
+    809,
+    826,
+    876,
+    881,
+    894,
+    900,
+    908,
+    919,
+    969,
+    970,
+    971,
+    974,
+    981,
+    986,
+    994,
+    999,
+    1004,
+    1007,
+    1017,
+    1018,
+    1042,
+    1092,
+    1095,
+    1123,
+    1126,
+    1158,
+    1176,
+    1178,
+    1194,
+    1199,
+    1206,
+    1207,
+    1211,
+    1234,
+    1261,
+    1270,
+    1292,
+    1299,
+    1303,
+    1305,
+    1310,
+    1317,
+    1318,
+    1330,
+    1335,
+    1339,
+    1347,
+    1362,
+    1375,
+    1378,
+    1382,
+    1387,
+    1408,
+    1413,
+    1419,
+    1425,
+    1447,
+    1448,
+    1455,
+    1460,
+    1465,
+    1471,
+    1475,
+    1481,
+    1496,
+    1503,
+    1516,
+    1526,
+    1530,
+    1533,
+    1545,
+    1557,
+    1591,
+    1606,
+    1616,
+    1629,
+    1636,
+    1652,
+    1661,
+    1663,
+    1670,
+    1685,
+    1687,
+    1697,
+    1703,
+    1704,
+    1706,
+    1709,
+    1713,
+    1730,
+    1739,
+    1740,
+    1760,
+    1772,
+    1773,
+    1779,
+    1789,
+    1807,
+    1828,
+    1829,
+    1837,
+    1844,
+    1858,
+    1898,
+    1906,
+    1924,
+    1935,
+    1937,
+    1939,
+    1955,
+    1967,
+    1968,
+    1985,
+    1986,
+    2008,
+    2025,
+    2030,
+    2039,
+    2040,
+    2043,
+    2070,
+    2088,
+    2103,
+    2110,
+    2112,
+    2113,
+    2116,
+    2136,
+    2139,
+    2141,
+    2145,
+    2165,
+    2168,
+    2193,
+    2198,
+    2213,
+    2248,
+    2249,
+    2253,
+    2258,
+    2264,
+    2283,
+    2302,
+    2307,
+    2317,
+    2322,
+    2324,
+    2329,
+    2332,
+    2334,
+    2335,
+    2346,
+    2355,
+    2359,
+    2362,
+    2363,
+    2365,
+    2369,
+    2373,
+    2376,
+    2377,
+    2387,
+    2401,
+    2405,
+    2414,
+    2420,
+    2423,
+    2425,
+    2426,
+    2439,
+    2455,
+    2464,
+    2480,
+    2487,
+    2542,
+    2555,
+    2560,
+    2568,
+    2579,
+    2583,
+    2589,
+    2592,
+    2598,
+    2599,
+    2612,
+    2621,
+    2622,
+    2624,
+    2644,
+    2690,
+    2715,
+    2721,
+    2752,
+    2761,
+    2765,
+    2772,
+    2781,
+    2788,
+    2792,
+    2794,
+    2809,
+    2815,
+    2837,
+    2846,
+    2849,
+    2851,
+    2864,
+    2869,
+    2871,
+    2878,
+    2883,
+    2886,
+    2887,
+    2899,
+    2901,
+    2903,
+    2914,
+    2998,
+    3018,
+    3020,
+    3028,
+    3035,
+    3036,
+    3054,
+    3059,
+    3060,
+    3077,
+    3090,
+    3122,
+    3124,
+    3125,
+    3128,
+    3143,
+    3165,
+    3168,
+    3173,
+    3180,
+    3201,
+    3204,
+    3210,
+    3250,
+    3251,
+    3270,
+    3272,
+    3302,
+    3311,
+    3312,
+    3316,
+    3322,
+    3331,
+    3343,
+    3347,
+    3359,
+    3376,
+    3378,
+    3381,
+    3399,
+    3405,
+    3407,
+    3411,
+    3437,
+    3444,
+    3463,
+    3474,
+    3476,
+    3483,
+    3495,
+    3501,
+    3521,
+    3526,
+    3527,
+    3528,
+    3537,
+    3539,
+    3540,
+    3552,
+    3555,
+    3565,
+    3577,
+    3595,
+    3601,
+    3616,
+    3634,
+    3636,
+    3637,
+    3658,
+    3670,
+    3676
+  ],
+  "history": [
+    {
+      "step": 1,
+      "jeffreys": 0.00026306547806598246,
+      "penalty": 8.0,
+      "temperature": 0.02,
+      "weight_bits_mean": 10.0,
+      "weight_bits_max": 10.000000953674316,
+      "activation_bits_mean": 10.0,
+      "activation_bits_max": 10.0
+    },
+    {
+      "step": 100,
+      "jeffreys": 0.9655779600143433,
+      "penalty": 7.254818916320801,
+      "temperature": 2.0,
+      "weight_bits_mean": 9.839019775390625,
+      "weight_bits_max": 10.114307403564453,
+      "activation_bits_mean": 9.415799140930176,
+      "activation_bits_max": 9.835832595825195
+    },
+    {
+      "step": 200,
+      "jeffreys": 1.914138674736023,
+      "penalty": 5.106265544891357,
+      "temperature": 4.0,
+      "weight_bits_mean": 8.96410846710205,
+      "weight_bits_max": 10.002607345581055,
+      "activation_bits_mean": 8.102106094360352,
+      "activation_bits_max": 8.661907196044922
+    },
+    {
+      "step": 300,
+      "jeffreys": 1.3458216190338135,
+      "penalty": 3.694140911102295,
+      "temperature": 6.0,
+      "weight_bits_mean": 7.694140911102295,
+      "weight_bits_max": 9.615869522094727,
+      "activation_bits_mean": 7.883607387542725,
+      "activation_bits_max": 7.994223594665527
+    },
+    {
+      "step": 400,
+      "jeffreys": 1.2880463600158691,
+      "penalty": 2.2095370292663574,
+      "temperature": 8.0,
+      "weight_bits_mean": 6.205803871154785,
+      "weight_bits_max": 9.224442481994629,
+      "activation_bits_mean": 7.904730796813965,
+      "activation_bits_max": 7.992258548736572
+    },
+    {
+      "step": 500,
+      "jeffreys": 4.487946033477783,
+      "penalty": 0.8215333223342896,
+      "temperature": 10.0,
+      "weight_bits_mean": 4.789519309997559,
+      "weight_bits_max": 8.492070198059082,
+      "activation_bits_mean": 7.90536642074585,
+      "activation_bits_max": 7.997828960418701
+    },
+    {
+      "step": 600,
+      "jeffreys": 3.5128860473632812,
+      "penalty": 0.16650861501693726,
+      "temperature": 12.0,
+      "weight_bits_mean": 4.068180084228516,
+      "weight_bits_max": 7.5564985275268555,
+      "activation_bits_mean": 7.886186122894287,
+      "activation_bits_max": 7.998604774475098
+    },
+    {
+      "step": 700,
+      "jeffreys": 1.9634917974472046,
+      "penalty": 0.017934922128915787,
+      "temperature": 14.0,
+      "weight_bits_mean": 3.8592257499694824,
+      "weight_bits_max": 6.627828598022461,
+      "activation_bits_mean": 7.869037628173828,
+      "activation_bits_max": 7.993712902069092
+    },
+    {
+      "step": 800,
+      "jeffreys": 3.2115561962127686,
+      "penalty": 0.0030764557886868715,
+      "temperature": 16.0,
+      "weight_bits_mean": 3.8061881065368652,
+      "weight_bits_max": 6.062575340270996,
+      "activation_bits_mean": 7.8432416915893555,
+      "activation_bits_max": 7.995265007019043
+    },
+    {
+      "step": 900,
+      "jeffreys": 0.3873089849948883,
+      "penalty": 0.0009895673720166087,
+      "temperature": 18.0,
+      "weight_bits_mean": 3.7744829654693604,
+      "weight_bits_max": 5.472564697265625,
+      "activation_bits_mean": 7.818233489990234,
+      "activation_bits_max": 7.994233131408691
+    },
+    {
+      "step": 1000,
+      "jeffreys": 1.623433232307434,
+      "penalty": 0.0004638716927729547,
+      "temperature": 20.0,
+      "weight_bits_mean": 3.7493369579315186,
+      "weight_bits_max": 5.258093357086182,
+      "activation_bits_mean": 7.81257438659668,
+      "activation_bits_max": 7.996113300323486
+    },
+    {
+      "step": 1100,
+      "jeffreys": 4.0550127029418945,
+      "penalty": 0.00041046724072657526,
+      "temperature": 22.0,
+      "weight_bits_mean": 3.727658987045288,
+      "weight_bits_max": 4.983270168304443,
+      "activation_bits_mean": 7.795388698577881,
+      "activation_bits_max": 7.999026298522949
+    },
+    {
+      "step": 1200,
+      "jeffreys": 1.4147999286651611,
+      "penalty": 0.00021521476446650922,
+      "temperature": 24.0,
+      "weight_bits_mean": 3.7062759399414062,
+      "weight_bits_max": 4.265186309814453,
+      "activation_bits_mean": 7.75502872467041,
+      "activation_bits_max": 7.979853630065918
+    },
+    {
+      "step": 1300,
+      "jeffreys": 1.8953204154968262,
+      "penalty": 7.328066567424685e-05,
+      "temperature": 24.0,
+      "weight_bits_mean": 3.6911516189575195,
+      "weight_bits_max": 4.095753192901611,
+      "activation_bits_mean": 7.718008995056152,
+      "activation_bits_max": 7.970901012420654
+    },
+    {
+      "step": 1400,
+      "jeffreys": 1.2886772155761719,
+      "penalty": 0.0001321415911661461,
+      "temperature": 24.0,
+      "weight_bits_mean": 3.6815593242645264,
+      "weight_bits_max": 4.147728443145752,
+      "activation_bits_mean": 7.711097717285156,
+      "activation_bits_max": 7.981227874755859
+    },
+    {
+      "step": 1500,
+      "jeffreys": 0.9208661317825317,
+      "penalty": 4.9513200792716816e-05,
+      "temperature": 24.0,
+      "weight_bits_mean": 3.673631429672241,
+      "weight_bits_max": 4.107994079589844,
+      "activation_bits_mean": 7.710482597351074,
+      "activation_bits_max": 7.987884044647217
+    }
+  ],
+  "validation_top1": 0.6766304347826086,
+  "validation_loss": 1.0166757345685493,
+  "reload_logits_match": true,
+  "codes_by_quantizer": {
+    "blocks.0.attn.qkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.035985469818115
+    },
+    "blocks.0.attn.qkv.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 227,
+      "estimated_bits_max_before_hardening": 7.880074501037598
+    },
+    "blocks.0.attn.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.011845588684082
+    },
+    "blocks.0.attn.proj.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 189,
+      "estimated_bits_max_before_hardening": 7.56661319732666
+    },
+    "blocks.0.attn.dot.qk_matmul.a": {
+      "target_bits": 8,
+      "code_min": 26,
+      "code_max": 190,
+      "estimated_bits_max_before_hardening": 7.574412822723389
+    },
+    "blocks.0.attn.dot.qk_matmul.b": {
+      "target_bits": 8,
+      "code_min": 10,
+      "code_max": 202,
+      "estimated_bits_max_before_hardening": 7.663586139678955
+    },
+    "blocks.0.attn.sparse_mix.a": {
+      "target_bits": 8,
+      "code_min": 13,
+      "code_max": 197,
+      "estimated_bits_max_before_hardening": 7.632246494293213
+    },
+    "blocks.0.attn.sparse_mix.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 215,
+      "estimated_bits_max_before_hardening": 7.75614595413208
+    },
+    "blocks.0.mlp.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.108975887298584
+    },
+    "blocks.0.mlp.fc1.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 184,
+      "estimated_bits_max_before_hardening": 7.5347442626953125
+    },
+    "blocks.0.mlp.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.046836853027344
+    },
+    "blocks.0.mlp.fc2.a": {
+      "target_bits": 8,
+      "code_min": 1,
+      "code_max": 177,
+      "estimated_bits_max_before_hardening": 7.475650787353516
+    },
+    "blocks.1.attn.qkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.033294200897217
+    },
+    "blocks.1.attn.qkv.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 217,
+      "estimated_bits_max_before_hardening": 7.767439365386963
+    },
+    "blocks.1.attn.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.003564357757568
+    },
+    "blocks.1.attn.proj.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 169,
+      "estimated_bits_max_before_hardening": 7.411747932434082
+    },
+    "blocks.1.attn.dot.qk_matmul.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 209,
+      "estimated_bits_max_before_hardening": 7.713024616241455
+    },
+    "blocks.1.attn.dot.qk_matmul.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 185,
+      "estimated_bits_max_before_hardening": 7.541032791137695
+    },
+    "blocks.1.attn.sparse_mix.a": {
+      "target_bits": 8,
+      "code_min": 56,
+      "code_max": 194,
+      "estimated_bits_max_before_hardening": 7.610843181610107
+    },
+    "blocks.1.attn.sparse_mix.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 199,
+      "estimated_bits_max_before_hardening": 7.645386695861816
+    },
+    "blocks.1.mlp.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.000326633453369
+    },
+    "blocks.1.mlp.fc1.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 224,
+      "estimated_bits_max_before_hardening": 7.813240051269531
+    },
+    "blocks.1.mlp.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.007439613342285
+    },
+    "blocks.1.mlp.fc2.a": {
+      "target_bits": 8,
+      "code_min": 25,
+      "code_max": 173,
+      "estimated_bits_max_before_hardening": 7.445631504058838
+    },
+    "blocks.2.attn.qkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.021316051483154
+    },
+    "blocks.2.attn.qkv.a": {
+      "target_bits": 8,
+      "code_min": 5,
+      "code_max": 234,
+      "estimated_bits_max_before_hardening": 7.874008655548096
+    },
+    "blocks.2.attn.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.006847858428955
+    },
+    "blocks.2.attn.proj.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 205,
+      "estimated_bits_max_before_hardening": 7.686107635498047
+    },
+    "blocks.2.attn.dot.qk_matmul.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 202,
+      "estimated_bits_max_before_hardening": 7.751501560211182
+    },
+    "blocks.2.attn.dot.qk_matmul.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 201,
+      "estimated_bits_max_before_hardening": 7.6553053855896
+    },
+    "blocks.2.attn.sparse_mix.a": {
+      "target_bits": 8,
+      "code_min": 13,
+      "code_max": 251,
+      "estimated_bits_max_before_hardening": 7.974880218505859
+    },
+    "blocks.2.attn.sparse_mix.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 224,
+      "estimated_bits_max_before_hardening": 7.812897205352783
+    },
+    "blocks.2.mlp.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.007837772369385
+    },
+    "blocks.2.mlp.fc1.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 182,
+      "estimated_bits_max_before_hardening": 7.514497756958008
+    },
+    "blocks.2.mlp.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.009078025817871
+    },
+    "blocks.2.mlp.fc2.a": {
+      "target_bits": 8,
+      "code_min": 52,
+      "code_max": 192,
+      "estimated_bits_max_before_hardening": 7.59395694732666
+    },
+    "blocks.3.attn.qkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.026919364929199
+    },
+    "blocks.3.attn.qkv.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 197,
+      "estimated_bits_max_before_hardening": 7.643087863922119
+    },
+    "blocks.3.attn.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.012126922607422
+    },
+    "blocks.3.attn.proj.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 249,
+      "estimated_bits_max_before_hardening": 7.966843605041504
+    },
+    "blocks.3.attn.dot.qk_matmul.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 246,
+      "estimated_bits_max_before_hardening": 7.94992208480835
+    },
+    "blocks.3.attn.dot.qk_matmul.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 238,
+      "estimated_bits_max_before_hardening": 7.9885993003845215
+    },
+    "blocks.3.attn.sparse_mix.a": {
+      "target_bits": 8,
+      "code_min": 19,
+      "code_max": 182,
+      "estimated_bits_max_before_hardening": 7.514840126037598
+    },
+    "blocks.3.attn.sparse_mix.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 218,
+      "estimated_bits_max_before_hardening": 7.77695894241333
+    },
+    "blocks.3.mlp.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.003395080566406
+    },
+    "blocks.3.mlp.fc1.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 251,
+      "estimated_bits_max_before_hardening": 7.979699611663818
+    },
+    "blocks.3.mlp.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.048267364501953
+    },
+    "blocks.3.mlp.fc2.a": {
+      "target_bits": 8,
+      "code_min": 7,
+      "code_max": 244,
+      "estimated_bits_max_before_hardening": 7.937438011169434
+    },
+    "blocks.4.attn.qkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.009185314178467
+    },
+    "blocks.4.attn.qkv.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 216,
+      "estimated_bits_max_before_hardening": 7.764284133911133
+    },
+    "blocks.4.attn.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.003767967224121
+    },
+    "blocks.4.attn.proj.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 218,
+      "estimated_bits_max_before_hardening": 7.775895595550537
+    },
+    "blocks.4.attn.dot.qk_matmul.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 243,
+      "estimated_bits_max_before_hardening": 7.933071613311768
+    },
+    "blocks.4.attn.dot.qk_matmul.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 226,
+      "estimated_bits_max_before_hardening": 7.829341411590576
+    },
+    "blocks.4.attn.sparse_mix.a": {
+      "target_bits": 8,
+      "code_min": 59,
+      "code_max": 242,
+      "estimated_bits_max_before_hardening": 7.9222540855407715
+    },
+    "blocks.4.attn.sparse_mix.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 238,
+      "estimated_bits_max_before_hardening": 7.903547286987305
+    },
+    "blocks.4.mlp.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.00255823135376
+    },
+    "blocks.4.mlp.fc1.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 204,
+      "estimated_bits_max_before_hardening": 7.682297706604004
+    },
+    "blocks.4.mlp.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.0137505531311035
+    },
+    "blocks.4.mlp.fc2.a": {
+      "target_bits": 8,
+      "code_min": 30,
+      "code_max": 191,
+      "estimated_bits_max_before_hardening": 7.586158752441406
+    },
+    "blocks.5.attn.qkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.002772808074951
+    },
+    "blocks.5.attn.qkv.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 234,
+      "estimated_bits_max_before_hardening": 7.912603855133057
+    },
+    "blocks.5.attn.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.003941059112549
+    },
+    "blocks.5.attn.proj.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 198,
+      "estimated_bits_max_before_hardening": 7.635581016540527
+    },
+    "blocks.5.attn.dot.qk_matmul.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 232,
+      "estimated_bits_max_before_hardening": 7.866434574127197
+    },
+    "blocks.5.attn.dot.qk_matmul.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 195,
+      "estimated_bits_max_before_hardening": 7.616000652313232
+    },
+    "blocks.5.attn.sparse_mix.a": {
+      "target_bits": 8,
+      "code_min": 57,
+      "code_max": 196,
+      "estimated_bits_max_before_hardening": 7.624468803405762
+    },
+    "blocks.5.attn.sparse_mix.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 238,
+      "estimated_bits_max_before_hardening": 7.899188041687012
+    },
+    "blocks.5.mlp.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.012165546417236
+    },
+    "blocks.5.mlp.fc1.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 189,
+      "estimated_bits_max_before_hardening": 7.572803497314453
+    },
+    "blocks.5.mlp.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.0081610679626465
+    },
+    "blocks.5.mlp.fc2.a": {
+      "target_bits": 8,
+      "code_min": 29,
+      "code_max": 210,
+      "estimated_bits_max_before_hardening": 7.7176971435546875
+    },
+    "blocks.6.attn.qkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.015800476074219
+    },
+    "blocks.6.attn.qkv.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 194,
+      "estimated_bits_max_before_hardening": 7.604531288146973
+    },
+    "blocks.6.attn.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.000330924987793
+    },
+    "blocks.6.attn.proj.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 187,
+      "estimated_bits_max_before_hardening": 7.552734851837158
+    },
+    "blocks.6.attn.dot.qk_matmul.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 177,
+      "estimated_bits_max_before_hardening": 7.479604721069336
+    },
+    "blocks.6.attn.dot.qk_matmul.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 188,
+      "estimated_bits_max_before_hardening": 7.566024303436279
+    },
+    "blocks.6.attn.sparse_mix.a": {
+      "target_bits": 8,
+      "code_min": 30,
+      "code_max": 176,
+      "estimated_bits_max_before_hardening": 7.469877243041992
+    },
+    "blocks.6.attn.sparse_mix.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 211,
+      "estimated_bits_max_before_hardening": 7.730206489562988
+    },
+    "blocks.6.mlp.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.018142223358154
+    },
+    "blocks.6.mlp.fc1.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 200,
+      "estimated_bits_max_before_hardening": 7.64996862411499
+    },
+    "blocks.6.mlp.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.9991695880889893
+    },
+    "blocks.6.mlp.fc2.a": {
+      "target_bits": 8,
+      "code_min": 31,
+      "code_max": 246,
+      "estimated_bits_max_before_hardening": 7.946800231933594
+    },
+    "blocks.7.attn.qkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.001392841339111
+    },
+    "blocks.7.attn.qkv.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 237,
+      "estimated_bits_max_before_hardening": 7.89693021774292
+    },
+    "blocks.7.attn.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.000738620758057
+    },
+    "blocks.7.attn.proj.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 201,
+      "estimated_bits_max_before_hardening": 7.660550117492676
+    },
+    "blocks.7.attn.dot.qk_matmul.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 213,
+      "estimated_bits_max_before_hardening": 7.742480754852295
+    },
+    "blocks.7.attn.dot.qk_matmul.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 225,
+      "estimated_bits_max_before_hardening": 7.817859172821045
+    },
+    "blocks.7.attn.sparse_mix.a": {
+      "target_bits": 8,
+      "code_min": 31,
+      "code_max": 217,
+      "estimated_bits_max_before_hardening": 7.7696332931518555
+    },
+    "blocks.7.attn.sparse_mix.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 188,
+      "estimated_bits_max_before_hardening": 7.564412593841553
+    },
+    "blocks.7.mlp.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.0201096534729
+    },
+    "blocks.7.mlp.fc1.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 210,
+      "estimated_bits_max_before_hardening": 7.778007984161377
+    },
+    "blocks.7.mlp.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.00305700302124
+    },
+    "blocks.7.mlp.fc2.a": {
+      "target_bits": 8,
+      "code_min": 13,
+      "code_max": 198,
+      "estimated_bits_max_before_hardening": 7.634054660797119
+    },
+    "blocks.8.attn.qkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.017514705657959
+    },
+    "blocks.8.attn.qkv.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 204,
+      "estimated_bits_max_before_hardening": 7.677483081817627
+    },
+    "blocks.8.attn.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.004037857055664
+    },
+    "blocks.8.attn.proj.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 240,
+      "estimated_bits_max_before_hardening": 7.91332483291626
+    },
+    "blocks.8.attn.dot.qk_matmul.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 203,
+      "estimated_bits_max_before_hardening": 7.673755168914795
+    },
+    "blocks.8.attn.dot.qk_matmul.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 193,
+      "estimated_bits_max_before_hardening": 7.59898042678833
+    },
+    "blocks.8.attn.sparse_mix.a": {
+      "target_bits": 8,
+      "code_min": 7,
+      "code_max": 169,
+      "estimated_bits_max_before_hardening": 7.407470226287842
+    },
+    "blocks.8.attn.sparse_mix.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 225,
+      "estimated_bits_max_before_hardening": 7.820456027984619
+    },
+    "blocks.8.mlp.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.022623538970947
+    },
+    "blocks.8.mlp.fc1.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 212,
+      "estimated_bits_max_before_hardening": 7.731775283813477
+    },
+    "blocks.8.mlp.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.007748603820801
+    },
+    "blocks.8.mlp.fc2.a": {
+      "target_bits": 8,
+      "code_min": 13,
+      "code_max": 222,
+      "estimated_bits_max_before_hardening": 7.8001251220703125
+    },
+    "blocks.9.attn.qkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.0091233253479
+    },
+    "blocks.9.attn.qkv.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 218,
+      "estimated_bits_max_before_hardening": 7.775594234466553
+    },
+    "blocks.9.attn.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.0041704177856445
+    },
+    "blocks.9.attn.proj.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 200,
+      "estimated_bits_max_before_hardening": 7.65375280380249
+    },
+    "blocks.9.attn.dot.qk_matmul.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 212,
+      "estimated_bits_max_before_hardening": 7.73632287979126
+    },
+    "blocks.9.attn.dot.qk_matmul.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 211,
+      "estimated_bits_max_before_hardening": 7.725530624389648
+    },
+    "blocks.9.attn.sparse_mix.a": {
+      "target_bits": 8,
+      "code_min": 50,
+      "code_max": 203,
+      "estimated_bits_max_before_hardening": 7.669487953186035
+    },
+    "blocks.9.attn.sparse_mix.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 207,
+      "estimated_bits_max_before_hardening": 7.700294017791748
+    },
+    "blocks.9.mlp.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.0026164054870605
+    },
+    "blocks.9.mlp.fc1.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 230,
+      "estimated_bits_max_before_hardening": 7.850154399871826
+    },
+    "blocks.9.mlp.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.008542537689209
+    },
+    "blocks.9.mlp.fc2.a": {
+      "target_bits": 8,
+      "code_min": 12,
+      "code_max": 191,
+      "estimated_bits_max_before_hardening": 7.585468292236328
+    },
+    "blocks.10.attn.qkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.001221656799316
+    },
+    "blocks.10.attn.qkv.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 197,
+      "estimated_bits_max_before_hardening": 7.631152153015137
+    },
+    "blocks.10.attn.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.998746633529663
+    },
+    "blocks.10.attn.proj.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 240,
+      "estimated_bits_max_before_hardening": 7.914636135101318
+    },
+    "blocks.10.attn.dot.qk_matmul.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 188,
+      "estimated_bits_max_before_hardening": 7.558745384216309
+    },
+    "blocks.10.attn.dot.qk_matmul.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 233,
+      "estimated_bits_max_before_hardening": 7.870838165283203
+    },
+    "blocks.10.attn.sparse_mix.a": {
+      "target_bits": 8,
+      "code_min": 5,
+      "code_max": 233,
+      "estimated_bits_max_before_hardening": 7.870802879333496
+    },
+    "blocks.10.attn.sparse_mix.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 201,
+      "estimated_bits_max_before_hardening": 7.661560535430908
+    },
+    "blocks.10.mlp.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.003810405731201
+    },
+    "blocks.10.mlp.fc1.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 186,
+      "estimated_bits_max_before_hardening": 7.548264026641846
+    },
+    "blocks.10.mlp.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.008985996246338
+    },
+    "blocks.10.mlp.fc2.a": {
+      "target_bits": 8,
+      "code_min": 29,
+      "code_max": 232,
+      "estimated_bits_max_before_hardening": 7.863644599914551
+    },
+    "blocks.11.attn.qkv.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.008434295654297
+    },
+    "blocks.11.attn.qkv.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 190,
+      "estimated_bits_max_before_hardening": 7.577844619750977
+    },
+    "blocks.11.attn.proj.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.008275508880615
+    },
+    "blocks.11.attn.proj.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 248,
+      "estimated_bits_max_before_hardening": 7.959039211273193
+    },
+    "blocks.11.attn.dot.qk_matmul.a": {
+      "target_bits": 8,
+      "code_min": 7,
+      "code_max": 235,
+      "estimated_bits_max_before_hardening": 7.882848739624023
+    },
+    "blocks.11.attn.dot.qk_matmul.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 203,
+      "estimated_bits_max_before_hardening": 7.671177864074707
+    },
+    "blocks.11.attn.sparse_mix.a": {
+      "target_bits": 8,
+      "code_min": 48,
+      "code_max": 232,
+      "estimated_bits_max_before_hardening": 7.866564750671387
+    },
+    "blocks.11.attn.sparse_mix.b": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 236,
+      "estimated_bits_max_before_hardening": 7.891201019287109
+    },
+    "blocks.11.mlp.fc1.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 4.000338554382324
+    },
+    "blocks.11.mlp.fc1.a": {
+      "target_bits": 8,
+      "code_min": 0,
+      "code_max": 170,
+      "estimated_bits_max_before_hardening": 7.41575813293457
+    },
+    "blocks.11.mlp.fc2.w": {
+      "target_bits": 4,
+      "code_min": 0,
+      "code_max": 15,
+      "estimated_bits_max_before_hardening": 3.998575210571289
+    },
+    "blocks.11.mlp.fc2.a": {
+      "target_bits": 8,
+      "code_min": 64,
+      "code_max": 119,
+      "estimated_bits_max_before_hardening": 6.912603378295898
+    }
+  }
+}

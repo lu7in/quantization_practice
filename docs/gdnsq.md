@@ -1,11 +1,17 @@
-# GDNSQ on the DeiT-Tiny surgery graph
+# GDNSQ experiments on DeiT-Tiny and MambaIRv2-Light
 
-Run from the repository root with the FP16 Oxford-IIIT Pet checkpoint produced by
-`configs/surgery/topk64_fast_fp16.json`.
+Run from the repository root after [setting up the environment](../README.md#повторить-оценку-готовых-моделей).
+The Pet reference checkpoint is included. The following commands rebuild the
+FP16 checkpoint and train GDNSQ W4A4.
 
 ```powershell
-.\.venv\Scripts\python.exe -m transformer_surgery.cli.gdnsq --config configs/gdnsq/deit_pet_w4a4.json
+$python = ".\.venv\Scripts\python.exe"
+& $python -m transformer_surgery.cli.surgery --config configs/surgery/topk64_fast_fp16.json
+& $python -m transformer_surgery.cli.gdnsq --config configs/gdnsq/deit_pet_w4a4.json
 ```
+
+To retrain the Pet reference classifier from its ImageNet initialization, run
+`& $python -m transformer_surgery.cli.pretrain_pet --config configs/pretrain/pet_deit_tiny.json`.
 
 The runner takes its min–max observations and training batches from the training
 portion of a seeded split of Pet `trainval`. It reports Top-1 and cross-entropy
@@ -47,7 +53,7 @@ same prepared FP16 checkpoint. The PTQ configs target the same internal
 projections, MLP linears and QK/PV products as GDNSQ. PTQ observes the gathered
 V operand at the PV product and calibrates on all of `trainval`. GDNSQ
 quantizes V before gathering and reserves part of `trainval` for validation.
-[PTQ documentation](ptq.md)
+[PTQ implementation](../src/transformer_surgery/ptq.py)
 
 ```powershell
 $python = ".\.venv\Scripts\python.exe"
@@ -58,7 +64,8 @@ $python = ".\.venv\Scripts\python.exe"
 & $python scripts/evaluate_deit_pet_quantization.py
 ```
 
-The comparison evaluates all checkpoints on the same 3,669 test images with
+The [published comparison](../results/deit_pet_quantization_test.json) evaluates all
+checkpoints on the same 3,669 test images with
 the Pet evaluation transforms and float32 cross-entropy. Its JSON records
 Top-1, loss, change in Top-1 from FP16, the realized code range for each
 quantizer and the observed number of occupied GDNSQ levels per grid.
@@ -108,10 +115,6 @@ seeds control the upstream stochastic router.
 
 ```powershell
 $python = ".\.venv\Scripts\python.exe"
-& $python -m pip install einops scikit-image matplotlib
-New-Item -ItemType Directory -Force -Path mambal/softmax | Out-Null
-git clone https://github.com/csguoh/MambaIR.git mambal/softmax/MambaIR
-git -C mambal/softmax/MambaIR checkout 33d7b3460c4665229334cc8de38c7f4c766ed3be
 curl.exe -fL -o mambal/softmax/mambairv2_lightSR_x2.pth https://huggingface.co/cguoh/MambaIR/resolve/e43ef295891f79037e9e2f4d4918fde54ae7791d/MambaIRv2_ckpt/mambairv2_lightSR_x2.pth
 & $python scripts/fetch_mambair_x2_pilot.py
 & $python -m transformer_surgery.cli.surgery --config configs/surgery/mambair_x2_topk256_fast_fp16.json
@@ -119,6 +122,8 @@ curl.exe -fL -o mambal/softmax/mambairv2_lightSR_x2.pth https://huggingface.co/c
 & $python -m transformer_surgery.cli.gdnsq_mambair --config configs/gdnsq/mambair_x2_w4a4.json
 & $python scripts/evaluate_mambair_quantization.py --ptq-checkpoint artifacts/checkpoints/ts_ptq_mambair_x2_fp16_w8a8.pt
 ```
+
+The architecture checkout follows the [README setup](../README.md#повторить-оценку-готовых-моделей).
 
 | Mode | Set5 PSNR | Set5 SSIM | PSNR change vs FP16 |
 | --- | ---: | ---: | ---: |
@@ -129,12 +134,14 @@ curl.exe -fL -o mambal/softmax/mambairv2_lightSR_x2.pth https://huggingface.co/c
 On Set5, all 120 weight quantizers and all 200 activation quantizers in
 GDNSQ W4A4 emitted codes in 0–15. Both quantized runs cover the same 160
 operators. The comparison and per-quantizer audit are written to
-`artifacts/metadata/mambair_x2_quantization_set5.json`.
+`artifacts/metadata/mambair_x2_quantization_set5.json`. The original report is
+available in [results](../results/mambair_x2_quantization_set5.json).
 
 ## Coursework figures and block sensitivity
 
 ```powershell
-& $python scripts/summarize_deit_coursework.py --mambair-history artifacts/metadata/ts_gdnsq_mambair_x2_w4a4.json
+& $python scripts/fetch_mambair_x2_pilot.py
+& $python scripts/summarize_deit_coursework.py --mambair-history results/ts_gdnsq_mambair_x2_w4a4.json
 ```
 
 The script writes the training bit-width figures and the DeiT block-level

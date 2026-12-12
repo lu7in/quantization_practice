@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class PackageSmokeTests(unittest.TestCase):
     def test_imports(self) -> None:
         import transformer_surgery
-        from transformer_surgery import distill, models, ops, ptq, surgery
+        from transformer_surgery import models, ops, ptq, surgery
         from transformer_surgery.internal import util
         from transformer_surgery.internal import reporting
         from transformer_surgery.models import pet
@@ -24,29 +24,24 @@ class PackageSmokeTests(unittest.TestCase):
         self.assertTrue(transformer_surgery.__all__)
         self.assertTrue(hasattr(models, "DeiTTinySurgeryModel"))
         self.assertEqual(get_model_adapter("deit_tiny_pet").patient_name, "DeiT-Tiny")
-        self.assertEqual(get_model_adapter("pythia_70m_wikitext2").patient_name, "Pythia-70M")
+        self.assertEqual(get_model_adapter("mambair_lightsr").patient_name, "MambaIRv2-Light")
         self.assertTrue(hasattr(ops, "AffineContract"))
         self.assertTrue(hasattr(ops, "SurgeryAttention"))
-        self.assertTrue(hasattr(ops, "SurgeryCausalAttention"))
         self.assertFalse(hasattr(ops, "RoutingMax"))
         self.assertEqual(pet.PET_NUM_CLASSES, 37)
         self.assertTrue(hasattr(reporting, "traceable_artifact_path"))
         self.assertTrue(hasattr(surgery, "surgery"))
-        self.assertTrue(hasattr(distill, "run_distill"))
         self.assertTrue(hasattr(ptq, "run_ptq"))
         self.assertIsNone(importlib.util.find_spec("transformer_surgery.pet"))
         self.assertIsNone(importlib.util.find_spec(".".join(("transformer_surgery", "pipe" + "line"))))
 
     def test_configs_load(self) -> None:
-        from transformer_surgery.cli.distill_config import (
-            CLI_JEFFREYS_CONFIG_DEFAULT,
-            JeffreysDistillConfig,
-        )
+        from transformer_surgery.cli.gdnsq import GDNSQConfig, MambaIRGDNSQConfig
         from transformer_surgery.cli.pretrain_config import (
             CLI_PRETRAIN_CONFIG_DEFAULT,
             PretrainPetConfig,
         )
-        from transformer_surgery.cli.ptq_config import PTQSurgeryConfig
+        from transformer_surgery.cli.ptq_config import CLI_PTQ_CONFIG_DEFAULT, PTQSurgeryConfig
         from transformer_surgery.cli.surgery_config import (
             CLI_SURGERY_CONFIG_DEFAULT,
             SurgeryConfig,
@@ -55,8 +50,7 @@ class PackageSmokeTests(unittest.TestCase):
         defaults = [
             CLI_PRETRAIN_CONFIG_DEFAULT,
             CLI_SURGERY_CONFIG_DEFAULT,
-            CLI_JEFFREYS_CONFIG_DEFAULT,
-            "configs/ptq/64_fast_jeffreys_8bit.json",
+            CLI_PTQ_CONFIG_DEFAULT,
         ]
         for path in defaults:
             self.assertTrue((ROOT / path).is_file(), path)
@@ -67,10 +61,8 @@ class PackageSmokeTests(unittest.TestCase):
             cfg = SurgeryConfig.load(path)
             lim = cfg.gibbs_tail_calibration_batches
             self.assertTrue(lim is None or lim >= 1)
-        for path in glob.glob(str(ROOT / "configs/distill/*.json")):
-            cfg = JeffreysDistillConfig.load(path)
-            self.assertEqual(cfg.base_seed, 42)
-            self.assertGreaterEqual(cfg.num_trainings, 1)
+        GDNSQConfig.load(str(ROOT / "configs/gdnsq/deit_pet_w4a4.json"))
+        MambaIRGDNSQConfig.load(str(ROOT / "configs/gdnsq/mambair_x2_w4a4.json"))
         for path in glob.glob(str(ROOT / "configs/ptq/*.json")):
             PTQSurgeryConfig.load(path)
         self.assertFalse(SurgeryConfig.load(str(ROOT / CLI_SURGERY_CONFIG_DEFAULT)).disable_calib_gibbs_tail_prob)
@@ -366,93 +358,22 @@ class PackageSmokeTests(unittest.TestCase):
 
         from transformer_surgery.cli.ptq_config import PTQSurgeryConfig
         from transformer_surgery.cli.surgery_config import SurgeryConfig
-        from transformer_surgery.internal.util import matches_ops, set_surgery_dtype
+        from transformer_surgery.internal.util import set_surgery_dtype
         from transformer_surgery.internal.weight_transforms import (
-            OUTPUT_SCALE,
             apply_ptq_folds,
             apply_weight_transforms,
-            install_output_scales,
         )
         from transformer_surgery.models import DeiTTinySurgeryModel
-        from transformer_surgery.models.pythia.surgery_model import PythiaArch, PythiaSurgeryModel
         from transformer_surgery.ops import qkv_rows
-        from transformer_surgery.ptq import _build_node_selection
 
         self.assertEqual(qkv_rows(2, 3, 1, heads_first=False).tolist(), [[6, 7, 8], [9, 10, 11]])
         self.assertEqual(qkv_rows(2, 3, 1, heads_first=True).tolist(), [[3, 4, 5], [12, 13, 14]])
         self.assertEqual(qkv_rows(2, 3, 0, heads_first=True).tolist(), [[0, 1, 2], [9, 10, 11]])
         folds = dict(fold_key_mean=True, fold_output_mean=True, fold_calibration_batches=None)  # surgery
         ptq_folds = PTQSurgeryConfig(fold_qk_balance=True, fold_linear_split_alpha=0.8, fold_calibration_batches=None)
-        arch = PythiaArch(vocab_size=128, hidden_size=32, num_hidden_layers=2, num_attention_heads=4,
-                          intermediate_size=64)
-        ids = torch.randint(0, 128, (2, 16), generator=torch.Generator().manual_seed(1))
         set_surgery_dtype(torch.float32)
         try:
             torch.manual_seed(0)
-            base = dict(top_k=16, gibbs_tail_prob_eps=0.0, allow_matmul=True, context_length=16)
-            # Key fold alone: the common offset leaves the unrotated key bias, the RoPE dims stay.
-            model = PythiaSurgeryModel(SurgeryConfig(**base), arch).eval()
-            qkv, rot = model.layers[1].attention.query_key_value, model.layers[1].attention.rotary_ndims
-            rows = qkv_rows(4, 8, 1, heads_first=True)
-            with torch.no_grad():
-                qkv.bias[rows] += 30.0  # a common key offset, as in Pythia-70M blocks 3-5
-            bias = qkv.bias.detach().clone()
-            record = apply_weight_transforms(model, [(ids, ids)] * 2, SurgeryConfig(fold_key_mean=True))
-            folded = qkv.bias.detach()
-            self.assertEqual(record.fold_batches, 2)
-            self.assertTrue(torch.equal(folded[rows[:, :rot]], bias[rows[:, :rot]]))
-            self.assertGreater(float((bias[rows[:, rot:]] - folded[rows[:, rot:]]).min()), 20.0)
-
-            # Surgery and PTQ folds with the tanh GELU: same log-probabilities; the split reaches every declared
-            # Linear input.
-            cfg = SurgeryConfig(**base, gelu="tanh", **folds)
-            model = PythiaSurgeryModel(cfg, arch).eval()
-            x = torch.linspace(-3.0, 3.0, 9)
-            self.assertTrue(torch.equal(model.layers[0].mlp.act(x), F.gelu(x, approximate="tanh")))
-            with torch.no_grad():
-                model.layers[1].attention.query_key_value.bias[rows] += 30.0
-                model.layers[0].post_attention_layernorm.affine.weight[3] *= 50.0  # an outlier input channel
-                before = F.log_softmax(model(ids), -1)
-                record = apply_weight_transforms(model, [(ids, ids)] * 2, cfg)
-                self.assertTrue(record.output_mean_folded)
-                record = apply_ptq_folds(model, [(ids, ids)] * 2, ptq_folds)
-                after = F.log_softmax(model(ids), -1)
-            self.assertTrue(torch.allclose(before, after, atol=1e-4))
-            self.assertEqual(len(record.qk_balance_alpha_range_by_node), 2)
-            absorbed = sorted(v.split(" of ")[0] for v in record.linear_split_producer.values())
-            self.assertEqual(absorbed, ["LayerNorm gamma, beta"] * 5 + ["output scale node"] * 2 + ["v rows"] * 2)
-            self.assertLess(float(model.lm_head.weight.detach().mean(0).abs().max()), 1e-6)
-            # The output scale nodes come back from a checkpoint state dict.
-            state = model.state_dict()
-            self.assertEqual(sum(k.endswith(OUTPUT_SCALE) for k in state), 2)
-            rebuilt = PythiaSurgeryModel(cfg, arch).eval()
-            install_output_scales(rebuilt, state)
-            rebuilt.load_state_dict(state, strict=True)
-            with torch.no_grad():
-                self.assertTrue(torch.allclose(rebuilt(ids), model(ids), atol=1e-6))
-            # Without per-layer ops the nonlinear producers are left to a per-channel output quantizer.
-            plain = PythiaSurgeryModel(SurgeryConfig(**base), arch).eval()
-            record = apply_ptq_folds(plain, [(ids, ids)], PTQSurgeryConfig(fold_linear_split_alpha=0.8, per_layer_ops=[]))
-            self.assertEqual(sum(v.startswith("skipped") for v in record.linear_split_producer.values()), 2)
-
-            # Op lists match class names, enclosing ops and path components.
-            self.assertTrue(matches_ops(model, "layers.0.input_layernorm.mean_u", ["RewrittenLayerNorm"]))
-            self.assertTrue(matches_ops(model, "layers.0.residual_contract", ["residual_contract"]))
-            self.assertTrue(matches_ops(model, "layers.0.mlp.dense_4h_to_h", ["*"]))
-            self.assertFalse(matches_ops(model, "layers.0.attention.query_key_value", ["dense"]))
-            selected = _build_node_selection(model, PTQSurgeryConfig(
-                wrap_affine=True, wrap_matmul=True, float_ops=["RewrittenLayerNorm", "residual_contract"]))
-            self.assertTrue(selected)
-            self.assertFalse([n for n in selected if "layernorm" in n or n.endswith("residual_contract")])
-
-            head = model.lm_head.weight.detach().clone()
-            record = apply_weight_transforms(model, [], SurgeryConfig(weight_bits=4, weight_quant_exclude=["lm_head"]))
-            self.assertEqual((record.weight_quantized_modules, record.weight_float_modules), (9, ["lm_head"]))
-            for w in (model.layers[0].mlp.dense_h_to_4h.weight.detach(), model.embed_in.weight.detach()):
-                codes = w / (w.abs().amax(1, keepdim=True) / 7)  # output channels, embedding rows
-                self.assertTrue(torch.allclose(codes, codes.round(), atol=1e-4))
-            self.assertTrue(torch.equal(model.lm_head.weight, head))
-
             deit = DeiTTinySurgeryModel(SurgeryConfig(allow_matmul=True, gelu="tanh"), num_classes=37, depth=1).eval()
             x = torch.randn(2, 3, 224, 224)
             with torch.no_grad():
@@ -841,97 +762,22 @@ class PackageSmokeTests(unittest.TestCase):
             traceable_log_path,
         )
 
-        pretrain_cfg = ROOT / "configs/pretrain/pet_deit_tiny.json"
-        surgery_cfg = ROOT / "configs/surgery/topk64_fast.json"
-        distill_cfg = ROOT / "configs/distill/64_fast_jeffreys.json"
-        ptq_cfg = ROOT / "configs/ptq/64_fast_jeffreys_8bit.json"
-        self.assertTrue(
-            traceable_artifact_path(
-                "artifacts/checkpoints/anything.pt",
-                str(pretrain_cfg),
-                "ts-pretrain-pet",
-            ).endswith("artifacts/checkpoints/ts_pretrain_pet_deit_tiny.pt")
-        )
-        surgery_pt = traceable_artifact_path(
-            "artifacts/checkpoints/anything.pt",
-            str(surgery_cfg),
-            "ts-surgery",
-            extension=".pt",
-        )
-        self.assertTrue(
-            surgery_pt.endswith("artifacts/checkpoints/ts_surgery_topk64_fast.pt")
-        )
-        self.assertTrue(
-            traceable_artifact_path(
-                "artifacts/checkpoints/anything.pt",
-                str(distill_cfg),
-                "ts-distill",
-                extension=".pt",
-            ).endswith("artifacts/checkpoints/ts_distill_64_fast_jeffreys.pt")
-        )
-        self.assertTrue(
-            traceable_artifact_path(
-                "artifacts/checkpoints/anything.pt",
-                str(ptq_cfg),
-                "ts-ptq",
-                extension=".pt",
-            ).endswith("artifacts/checkpoints/ts_ptq_64_fast_jeffreys_8bit.pt")
-        )
-        self.assertTrue(
-            metadata_path_for_checkpoint(surgery_pt).endswith(
-                "artifacts/metadata/ts_surgery_topk64_fast.json"
-            )
-        )
-        self.assertTrue(
-            traceable_log_path("artifacts/logs", str(surgery_cfg), "ts-surgery", "model_after_surgery").endswith(
-                "artifacts/logs/ts_surgery_topk64_fast_model_after_surgery.txt"
-            )
-        )
-        self.assertTrue(
-            traceable_log_path("artifacts/logs", str(ptq_cfg), "ts-ptq", "model_after_ptq").endswith(
-                "artifacts/logs/ts_ptq_64_fast_jeffreys_8bit_model_after_ptq.txt"
-            )
-        )
+        for directory, config, tool, stem in (
+            ("pretrain", "pet_deit_tiny", "ts-pretrain-pet", "ts_pretrain_pet_deit_tiny"),
+            ("surgery", "topk64_fast_fp16", "ts-surgery", "ts_surgery_topk64_fast_fp16"),
+            ("ptq", "deit_pet_fp16_w8a8", "ts-ptq", "ts_ptq_deit_pet_fp16_w8a8"),
+        ):
+            config_path = str(ROOT / "configs" / directory / (config + ".json"))
+            checkpoint = traceable_artifact_path("artifacts/checkpoints/anything.pt", config_path, tool)
+            self.assertEqual(Path(checkpoint), ROOT / "artifacts" / "checkpoints" / (stem + ".pt"))
+            self.assertEqual(Path(metadata_path_for_checkpoint(checkpoint)),
+                             ROOT / "artifacts" / "metadata" / (stem + ".json"))
+            self.assertEqual(Path(traceable_log_path("artifacts/logs", config_path, tool, "model")),
+                             ROOT / "artifacts" / "logs" / (stem + "_model.txt"))
 
-    def test_distill_repeat_metadata_helpers(self) -> None:
-        from dataclasses import asdict
-
-        from transformer_surgery.distill import DistillRun, DistillSummary, distill_metadata
-        from transformer_surgery.models.adapters import get_model_adapter
-
-        # The saved run is the one with the highest training-split accuracy, not the best held-out accuracy.
-        runs = [
-            DistillRun(42, 0.5, 1.2, 0.4, val_acc=0.80, val_ce_mean=0.8, val_jeffreys_mean=0.2, selected_epoch=1,
-                       selection_primary=0.95),
-            DistillRun(43, 0.5, 1.2, 0.4, val_acc=0.60, val_ce_mean=1.0, val_jeffreys_mean=0.3, selected_epoch=2,
-                       selection_primary=0.97, run_index=1),
-        ]
-        meta = distill_metadata(get_model_adapter("deit_tiny_pet"), DistillSummary.of(runs))
-        cal = meta["calibration"]
-        self.assertEqual(meta["patient"], "DeiT-Tiny")
-        self.assertEqual(cal["student_post_distill_runs"], [asdict(r) for r in runs])
-        self.assertEqual(cal["student_post_distill_best_run_index"], 1)
-        self.assertEqual(cal["student_post_distill_best_seed"], 43)
-        self.assertEqual(cal["student_post_distill_val_acc"], 0.60)
-        self.assertAlmostEqual(cal["student_post_distill_val_acc_mean"], 0.70)
-        self.assertAlmostEqual(cal["student_post_distill_val_acc_std"], math.sqrt(0.02))
-
-    def test_distill_objective_and_selection_loaders(self) -> None:
+    def test_mambair_selection_center_crop(self) -> None:
         import torch
-        import torch.nn as nn
 
-        from transformer_surgery.cli.distill_config import JeffreysDistillConfig
-        from transformer_surgery.distill import distill_objective
-        from transformer_surgery.models.adapters import get_model_adapter
-
-        class Fake:
-            def eval_student_vs_teacher(self, teacher, student, loader, *, temperature=1.0):
-                return 0.9, 2.0, 0.5
-
-        cfg = JeffreysDistillConfig(distill_weight=0.25)
-        self.assertAlmostEqual(distill_objective(Fake(), nn.Identity(), nn.Identity(), [], cfg), 0.75 * 2.0 + 0.25 * 0.5)
-        with self.assertRaises(NotImplementedError):
-            get_model_adapter("deit_tiny_imagenet").build_selection_loader(cfg)
         from transformer_surgery.models.mambair.loaders import PairedSRDataset
 
         ds = PairedSRDataset.__new__(PairedSRDataset)
@@ -947,7 +793,8 @@ class PackageSmokeTests(unittest.TestCase):
         modules = [
             "transformer_surgery.cli.pretrain_pet",
             "transformer_surgery.cli.surgery",
-            "transformer_surgery.cli.distill",
+            "transformer_surgery.cli.gdnsq",
+            "transformer_surgery.cli.gdnsq_mambair",
             "transformer_surgery.cli.ptq",
         ]
         for module in modules:
@@ -1019,144 +866,6 @@ class PackageSmokeTests(unittest.TestCase):
         self.assertEqual(applied.gibbs_tail_prob_eps_applied_by_block, [0.02, 0.03])
         self.assertAlmostEqual(float(calibrated.blocks[0].attn.gibbs.gibbs_tail_prob_eps.detach()), 0.02, places=3)
         self.assertTrue(calibrated.blocks[0].attn.gibbs.gibbs_tail_prob_eps.requires_grad)
-
-    def test_pythia_adapter_and_causal_attention(self) -> None:
-        import torch
-        from dataclasses import asdict
-        from types import SimpleNamespace
-
-        from transformer_surgery.cli.surgery_config import SurgeryConfig
-        from transformer_surgery.internal.util import get_surgery_dtype, set_surgery_dtype
-        from transformer_surgery.models.adapters import build_surgery_student, get_model_adapter
-        from transformer_surgery.models.pythia.surgery_model import PythiaArch, PythiaSurgeryModel
-        from transformer_surgery.ops import (
-            SurgeryCausalAttention,
-            build_causal_attn_mask,
-            build_causal_valid_key_mean_matrix,
-        )
-
-        adapter = get_model_adapter("pythia_70m_wikitext2")
-        self.assertEqual(adapter.patient_name, "Pythia-70M")
-        self.assertEqual(adapter.primary_metric_name(), "neg_nll")
-        self.assertIn("Surgery-only", adapter.next_stage_hint())
-
-        mask = build_causal_attn_mask(4)
-        self.assertTrue(torch.isneginf(mask[0, 0, 0, 3]))
-        self.assertEqual(float(mask[0, 0, 3, 0]), 0.0)
-        L = build_causal_valid_key_mean_matrix(3)
-        self.assertTrue(torch.allclose(L[2], torch.tensor([1 / 3, 1 / 3, 1 / 3])))
-
-        attn = SurgeryCausalAttention(
-            32, 4, 8, SurgeryConfig(top_k=8, allow_matmul=True, gibbs_tail_prob_eps=0.0), rotary_ndims=8
-        )
-        x = torch.randn(2, 8, 32)
-        y1 = attn(x)
-        x2 = x.clone()
-        x2[:, -1] += 5.0
-        y2 = attn(x2)
-        self.assertTrue(torch.allclose(y1[:, :-1], y2[:, :-1], atol=1e-5))
-
-        # Sparse exact-tail mass: top probs + q_tail ~= 1; early rows have ~0 tail.
-        sparse_cfg = SurgeryConfig(top_k=4, allow_matmul=True, use_exact_tail_mass=True, gibbs_tail_prob_eps=0.5)
-        sparse = SurgeryCausalAttention(32, 4, 16, sparse_cfg, rotary_ndims=8)
-        xs = torch.randn(1, 16, 32)
-        q, k, v = sparse._split_qkv(xs)
-        q, k = sparse._apply_rotary(q, k)
-        scores = sparse.dot(q, k) + sparse.causal_mask
-        probs, idx, q_tail = sparse.gibbs(scores)
-        query_pos = torch.arange(16).view(1, 1, 16, 1)
-        valid = idx <= query_pos
-        probs = probs * valid.to(probs.dtype)
-        self.assertTrue(torch.allclose(probs.sum(-1) + q_tail.squeeze(-1), torch.ones(1, 4, 16), atol=1e-4))
-        self.assertLess(float(q_tail[0, 0, :4].detach().abs().max()), 1e-3)
-        # After zeroing, no mass on future slots.
-        future_mass = (probs * (~valid).to(probs.dtype)).detach().abs().sum()
-        self.assertEqual(float(future_mass), 0.0)
-        _ = sparse(xs)  # full forward
-
-        # Synthetic reconstruct from a checkpoint record (no HF download).
-        cfg = SurgeryConfig(
-            model_key="pythia_70m_wikitext2", top_k=16, gibbs_tail_prob_eps=0.0, allow_matmul=True, context_length=16
-        )
-        arch = PythiaArch(vocab_size=128, hidden_size=32, num_hidden_layers=2, num_attention_heads=4, intermediate_size=64)
-        saved_dtype = get_surgery_dtype()
-        try:
-            set_surgery_dtype(torch.float32)
-            model = PythiaSurgeryModel(cfg, arch)
-            record = {**asdict(cfg), "surgery_dtype": "float32", "arch": asdict(arch)}
-            rebuilt, _ = build_surgery_student(record, SimpleNamespace(top_k=None, eps=None))
-        finally:
-            set_surgery_dtype(saved_dtype)
-        ids = torch.randint(0, 128, (2, 16))
-        self.assertEqual(tuple(model(ids).shape), (2, 16, 128))
-        rebuilt.load_state_dict(model.state_dict(), strict=True)
-        with torch.no_grad():
-            self.assertTrue(torch.allclose(model(ids), rebuilt(ids), atol=1e-6))
-
-        # Optional HF parity when transformers is installed.
-        try:
-            from transformers import GPTNeoXConfig, GPTNeoXForCausalLM
-        except ImportError:
-            return
-        hf_cfg = GPTNeoXConfig(
-            vocab_size=128,
-            hidden_size=32,
-            num_hidden_layers=2,
-            num_attention_heads=4,
-            intermediate_size=64,
-            max_position_embeddings=32,
-            rope_scaling={"rope_type": "default", "rope_theta": 10000, "partial_rotary_factor": 0.25},
-            use_parallel_residual=True,
-            attention_bias=True,
-            hidden_act="gelu",
-        )
-        ref = GPTNeoXForCausalLM(hf_cfg).eval()
-        scfg = SurgeryConfig(
-            top_k=16,
-            gibbs_tail_prob_eps=0.0,
-            disable_layernorm_replacement=True,
-            disable_attention_surgery=True,
-            disable_softmax_replacement=True,
-            allow_matmul=True,
-            context_length=16,
-        )
-        student = PythiaSurgeryModel(scfg, PythiaArch.from_hf_config(hf_cfg)).eval()
-        mapping = adapter.copy_reference_weights(student, ref)
-        self.assertEqual(len(mapping), len(ref.state_dict()))
-        with torch.no_grad():
-            a = ref(input_ids=ids, use_cache=False).logits
-            b = student(ids)
-        self.assertTrue(torch.allclose(a, b, atol=1e-5, rtol=1e-4))
-
-        # Configs load.
-        dense = ROOT / "configs/surgery/pythia_70m_topk128_fast_tailmass_exact.json"
-        sparse = ROOT / "configs/surgery/pythia_70m_topk32_fast_tailmass_exact.json"
-        self.assertTrue(dense.is_file())
-        self.assertTrue(sparse.is_file())
-        dcfg = SurgeryConfig.load(str(dense))
-        sc = SurgeryConfig.load(str(sparse))
-        self.assertEqual(dcfg.model_key, "pythia_70m_wikitext2")
-        self.assertEqual(dcfg.top_k, 128)
-        self.assertTrue(dcfg.use_exact_tail_mass)
-        self.assertTrue(sc.use_exact_tail_mass)
-        self.assertEqual(sc.top_k, 32)
-
-    def test_tokenize_and_window_helpers(self) -> None:
-        import torch
-
-        from transformer_surgery.models.pythia.loaders import tokenize_and_window
-
-        class _Tok:
-            def __call__(self, text, add_special_tokens=False, return_attention_mask=False):
-                # One id per character for determinism.
-                return {"input_ids": list(range(len(text)))}
-
-        x, y = tokenize_and_window("abcdefghij", tokenizer=_Tok(), context_length=4)
-        self.assertEqual(tuple(x.shape), (2, 4))  # tokens 0..9 -> windows at 0 and 4
-        self.assertTrue(torch.equal(x[0], torch.tensor([0, 1, 2, 3])))
-        self.assertTrue(torch.equal(y[0], torch.tensor([1, 2, 3, 4])))
-        self.assertTrue(torch.equal(x[1], torch.tensor([4, 5, 6, 7])))
-        self.assertTrue(torch.equal(y[1], torch.tensor([5, 6, 7, 8])))
 
 
 if __name__ == "__main__":

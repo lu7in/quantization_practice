@@ -1,0 +1,31 @@
+{
+  "holdout_patches": 4,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "gdnsq_psnr_db": 37.44421100616455,
+  "restore_one_group": [
+    {
+      "group_one_based": 1,
+      "psnr_db": 37.389281272888184,
+      "change_db": -0.05492973327636719
+    },
+    {
+      "group_one_based": 2,
+      "psnr_db": 37.965670585632324,
+      "change_db": 0.5214595794677734
+    },
+    {
+      "group_one_based": 3,
+      "psnr_db": 37.6201221148173,
+      "change_db": 0.17591110865274828
+    },
+    {
+      "group_one_based": 4,
+      "psnr_db": 37.93644491831461,
+      "change_db": 0.49223391215006274
+    }
+  ]
+}
